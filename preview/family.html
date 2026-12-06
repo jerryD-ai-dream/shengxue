@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="description" content="填写孩子的兴趣、学科表现和目标专业，免费生成可查依据的高一选科 AI 报告预览。"><title>家庭 AI 升学报告｜升学有据</title>
-  <link rel="stylesheet" href="family.css?v=20261206">
+  <link rel="stylesheet" href="family.css?v=20261207">
   <script defer src="planning-engine.js"></script>
-  <script defer src="pay-modal.js?v=20261204"></script>
+  <script defer src="pay-modal.js?v=20261207"></script>
   <script defer src="direction-catalog.js?v=20261206"></script>
-  <script defer src="selection-view.js?v=20261206c"></script>
-  <script defer src="family.js?v=20261206d"></script>
+  <script defer src="selection-view.js?v=20261207b"></script>
+  <script defer src="family.js?v=20261207b"></script>
 </head>
 <body>
   <header><a class="brand" href="index.html">升学<span>有据</span></a><nav aria-label="页面导航"><a href="index.html">首页</a><a href="account.html">我的报告</a></nav></header>
@@ -69,6 +69,10 @@
         <label>家庭能支持什么，孩子又在意什么？<textarea name="family" maxlength="200" placeholder="例如：每年预算约 3 万元，家长希望离家近；孩子愿意外出，介意长期轮夜班。"></textarea></label>
         <button class="quiet" type="submit" value="free">免费整理填写内容</button>
         <p class="muted" id="free-summary" role="status"></p>
+        <div class="recalc" id="recalc" hidden>
+          <button type="submit" value="recalc" class="quiet">只重算表格（不调用 AI，不计份数）</button>
+          <p class="muted">只改了学校开设的组合、方向或名次时用：组合表、方向表按新条件重新计算，另存一份；AI 解读还是上一次的。</p>
+        </div>
         <div class="generate">
           <h2>生成我家的完整分析</h2>
           <p id="scope-note">使用本阶段已开通的权益。点击生成后，填写内容将交给通义千问分析、复核，报告保存在当前账户。请省略姓名、电话和考生号。</p>

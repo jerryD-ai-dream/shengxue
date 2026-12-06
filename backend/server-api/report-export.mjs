@@ -102,6 +102,8 @@ function analysisTopHtml(a) {
   const mode = { '312': '3+1+2', '33': '六选三', '33-tech': '七选三' }[a.mode] || '';
   const colName = combo => comboText(combo) + (combo === a.bestFit ? '（成绩最匹配）' : '');
   let html = '';
+  // 只重算了表格（没有调用 AI）时写明，措辞与 selection-view.js 一致。
+  if (a.recalc) html += `<p class="muted"><strong>表格已于 ${esc(formatTime(a.recalc.at))} 按修改后的条件重新计算（没有调用 AI）。</strong>AI 解读是 ${esc(formatTime(a.recalc.aiAt))} 按当时的条件写的，可能和新表格对不上，以表格为准。</p>`;
   const lines = signalLines(a.signals);
   if (lines.length) html += `<div class="signals"><h2>先看这几件事</h2><ul>${lines.map(text => `<li>${esc(text)}</li>`).join('')}</ul><p class="muted">都是程序按官方选科要求和你们填写的内容算出来的，不是预测；下面逐项展开。</p></div>`;
   const p = a.profile;

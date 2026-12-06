@@ -92,6 +92,13 @@
   function renderTop(analysis, box, locked) {
     const columnName = combo => label(combo) + (combo === analysis.bestFit ? '（成绩最匹配）' : '');
     const modeName = { '312': '3+1+2', '33': '六选三', '33-tech': '七选三' }[analysis.mode] || '';
+    // 只重算了表格（没有调用 AI）时写明，措辞与 report-export.mjs 一致。
+    if (analysis.recalc) {
+      const time = value => { const d = new Date(value); return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }); };
+      const note = el('p', '', 'sv-note sv-recalc');
+      note.append(el('strong', `表格已于 ${time(analysis.recalc.at)} 按修改后的条件重新计算（没有调用 AI）。`), `AI 解读是 ${time(analysis.recalc.aiAt)} 按当时的条件写的，可能和新表格对不上，以表格为准。`);
+      box.append(note);
+    }
 
     // 0. 先看这几件事
     const lines = signalLines(analysis.signals);

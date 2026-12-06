@@ -11,6 +11,7 @@ const status = $('#status');
 const nav = $('#switch');
 const stageUrl = 'family.html?stage=' + stage;
 let localPreview = false;
+let lastReport = null; // 本页刚生成的高一报告 { id, provinceCode, examYear }，用来“只重算表格”
 let priority = '';
 const priorities = {
   就业: '先查目标岗位最近的应届招聘，核对本科学历、专业和工作内容，再回到本省招生计划找院校。',
@@ -490,11 +491,17 @@ form.addEventListener('input', () => {
   $('#free-summary').textContent = '';
   status.textContent = '';
   $('#access').replaceChildren();
+  syncRecalc();
 });
+form.addEventListener('change', syncRecalc);
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const profile = makeProfile();
   const name = form.elements.provinceCode.selectedOptions[0].textContent;
+  if (event.submitter?.value === 'recalc') {
+    if (lastReport) await recalcTables(name, profile);
+    return;
+  }
   if (event.submitter?.value !== 'generate') {
     const focus = stage === 'selection'
       ? [profile.selection.exams.length ? `${profile.selection.exams.length} 次考试名次` : '未填名次', profile.selection.directions.child.length ? '孩子想了解' + profile.selection.directions.child.map(id => directionName(id, profile.selection.directions.childFocus)).join('；') : '', profile.selection.directions.parent.length ? '家长希望保留' + profile.selection.directions.parent.map(id => directionName(id, profile.selection.directions.parentFocus)).join('；') : '', profile.selection.offered.length ? `学校开设 ${profile.selection.offered.length} 种组合` : '比较全部组合']
@@ -519,6 +526,7 @@ form.addEventListener('submit', async event => {
     if (stage === 'admission') submission.constraints = [...[workspace.rank && '自报省内位次：' + workspace.rank, priority && '优先条件：' + priority].filter(Boolean), ...profile.constraints];
     const response = await fetch('/api/reports/generate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ profile: submission, reportRequestId: crypto.randomUUID?.() }) });
     let data = await response.json().catch(()=>({}));
+    const remaining = data.remaining;
     // 生成是异步的：202 表示已开始，409 表示上一份还在跑，两种都等那个任务的结果。
     if ((response.status === 202 || response.status === 409) && data.jobId) data = await waitForReport(data.jobId, text => { status.textContent = text; });
     else if (!response.ok) {
@@ -533,7 +541,17 @@ form.addEventListener('submit', async event => {
       } else if (data.error === 'PROVINCE_NOT_COVERED') $('#access').append(provinceRequestLink(profile.provinceCode));
       throw Error(data.message || '报告服务暂时不可用，请稍后重试。');
     }
-    $('#report-meta').textContent = name + ' · ' + profile.examYear + ' 届 · AI 已复核';
+    showResult(data, name, profile);
+    const left = Number.isInteger(remaining) && data.unlocked ? `本期还可以生成 ${remaining} 份。` : '';
+    status.textContent = '报告已生成。' + left + (lastReport ? '之后只改学校开设的组合、方向或名次时，可以点“只重算表格”，不调用 AI，不计份数。' : '修改上方条件，可以重新分析。');
+    $('#report').scrollIntoView({ block: 'start' });
+  } catch (error) { status.textContent = error.message || '网络连接失败，请重试。'; }
+  finally { $('#fields').disabled = false; syncRecalc(); }
+});
+// 生成或重算完成后画报告和下面的按钮。高一记住这份报告，之后可以只重算表格。
+function showResult(data, name, profile) {
+    lastReport = stage === 'selection' && data.report?.analysis ? { id: data.reportId, provinceCode: profile.provinceCode, examYear: profile.examYear } : null;
+    $('#report-meta').textContent = name + ' · ' + profile.examYear + ' 届 · ' + (data.report?.analysis?.recalc ? '表格已按新条件重算' : 'AI 已复核');
     $('#report-heading').textContent = '我家的' + stageName + '报告';
     renderReport(data.report);
     const savedUrl = 'report-view.html?id=' + encodeURIComponent(data.reportId);
@@ -547,9 +565,25 @@ form.addEventListener('submit', async event => {
       unlock.onclick = () => window.openPayModal ? window.openPayModal({ stage, next: savedUrl }) : location.assign('redeem.html?stage=' + stage);
       $('#report-actions').replaceChildren(element('p', '这是预览版' + (more ? '，完整报告里还有 ' + more : '') + '。', 'locked-note'), unlock, link('稍后在“我的账号”查看 →', savedUrl));
     } else $('#report-actions').replaceChildren(link('打开已保存的报告与下载入口 →', savedUrl));
-    status.textContent = '报告已生成。修改上方条件，可以重新分析。';
+}
+// “只重算表格”按钮：本页已有一份高一报告、报名地和高考年份没变时才出现。
+function syncRecalc() {
+  const box = $('#recalc');
+  if (!box) return;
+  box.hidden = !(lastReport && form.elements.provinceCode.value === lastReport.provinceCode && Number(form.elements.examYear.value) === lastReport.examYear);
+}
+async function recalcTables(name, profile) {
+  $('#fields').disabled = true;
+  $('#access').replaceChildren();
+  status.textContent = '正在按新条件重算表格…';
+  try {
+    const response = await fetch('/api/reports/' + encodeURIComponent(lastReport.id) + '/recalc', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ selection: profile.selection }) });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw Error(data.message || '重算失败，请稍后再试。');
+    showResult(data, name, profile);
+    status.textContent = '表格已按新条件重算，没有调用 AI，不计份数。AI 解读还是上一次的；想让 AI 按新条件重新解读，点“生成 AI 报告”（计 1 份）。';
     $('#report').scrollIntoView({ block: 'start' });
   } catch (error) { status.textContent = error.message || '网络连接失败，请重试。'; }
-  finally { $('#fields').disabled = false; }
-});
+  finally { $('#fields').disabled = false; syncRecalc(); }
+}
 init().catch(error => { status.textContent = error.message; });

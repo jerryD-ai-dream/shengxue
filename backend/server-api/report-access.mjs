@@ -8,7 +8,7 @@ const dbRows = async (db, sql, bindings) => {
 };
 
 export async function activeEntitlement(db, userId, productId, provinceCode, now = new Date().toISOString()) {
-  const rows = await dbRows(db, `SELECT id, product_id, province_code, ends_at FROM entitlements
+  const rows = await dbRows(db, `SELECT id, product_id, province_code, starts_at, ends_at FROM entitlements
     WHERE user_id = ? AND product_id = ? AND status = 'active' AND starts_at <= ?
       AND (ends_at IS NULL OR ends_at > ?) AND (province_code IS NULL OR province_code = ?)
     ORDER BY created_at DESC LIMIT 1`, [userId, productId, now, now, provinceCode]);

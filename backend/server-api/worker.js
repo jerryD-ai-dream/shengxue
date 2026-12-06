@@ -9,6 +9,7 @@ import { bulkApprove, candidateSummary, drawSample, listSnapshots, pageCandidate
 import { listEntitlements, listProducts, provinceOpenMin, publicFactCoverage } from './catalog.mjs';
 import { listFeedback, markFeedbackDone, submitFeedback } from './feedback.mjs';
 import { customerStats, listCustomers } from './admin-customers.mjs';
+import { recalcReport } from './report-recalc.mjs';
 import { createJob, failJob, findJobByRequest, finishJob, readJob, requireNoRunningJob } from './report-jobs.mjs';
 import { issueCode, redeemCode, listCodes, revokeCode, sendCodeSms } from './redemption.mjs';
 import { alipayConfigured, closeOrder, createPagePayment, handleNotify, queryLatestPendingOrder, queryOrder, queryRefund, refundOrder, safeReturnPath } from './alipay-webpay.mjs';
@@ -64,16 +65,32 @@ function ipRateLimited(request, scope, limit, windowMs) {
   return bucket.count > limit;
 }
 
-// 每个账户每天可生成的 AI 报告份数（每份要调用两次大模型）。可用 REPORTS_DAILY_LIMIT 调整。
-async function requireReportQuota(db, userId, env, free = false) {
-  // 未开通的高一家庭可以免费生成预览报告，每天 1 份（REPORTS_FREE_DAILY_LIMIT，默认 1；每份要调用两次大模型）。
-  const limit = Number(free ? (env.REPORTS_FREE_DAILY_LIMIT || 1) : (env.REPORTS_DAILY_LIMIT || 20));
-  if (!Number.isFinite(limit) || limit <= 0) return;
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+// 报告份数（每份要调用两次大模型，控制成本）。只有成功保存的报告才计数，生成失败、复核不通过的不算。
+//   未开通（高一免费预览）：每个账号总共 REPORTS_FREE_TOTAL_LIMIT 份（默认 1），每 24 小时 REPORTS_FREE_DAILY_LIMIT 份（默认 1）。
+//   已开通：本期服务开通后总共 REPORTS_PAID_TOTAL_LIMIT 份（默认 5），每 24 小时 REPORTS_DAILY_LIMIT 份（默认 2）。开通前生成的免费预览不算在内。
+// 填 0 表示不限。返回这次生成之后还剩几份（不限时为 null）。
+const limitOf = (value, fallback) => { const n = Number(value ?? fallback); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; };
+async function countGenerated(db, userId, since) {
   const used = await db.prepare("SELECT COUNT(*) AS n FROM audit_events WHERE user_id = ? AND event_type = 'report_generated' AND created_at > ?").bind(userId, since).all();
-  if (Number(used.results?.[0]?.n || 0) >= limit) throw new ReportInputError('REPORT_RATE_LIMITED', free
-    ? `免费预览 24 小时内可以生成 ${limit} 份，已经用完，请明天再试。已生成的报告可在“我的账号”查看；开通完整版后可以多次生成、对比不同组合。`
-    : `24 小时内最多生成 ${limit} 份报告，请稍后再试。已生成的报告可在“我的账号”查看。`);
+  return Number(used.results?.[0]?.n || 0);
+}
+async function requireReportQuota(db, userId, env, entitlement = null) {
+  const free = !entitlement;
+  const total = free ? limitOf(env.REPORTS_FREE_TOTAL_LIMIT, 1) : limitOf(env.REPORTS_PAID_TOTAL_LIMIT, 5);
+  const daily = free ? limitOf(env.REPORTS_FREE_DAILY_LIMIT, 1) : limitOf(env.REPORTS_DAILY_LIMIT, 2);
+  let remaining = null;
+  if (total) {
+    const since = free ? '' : String(entitlement.starts_at || '');
+    const used = await countGenerated(db, userId, since);
+    if (used >= total) throw new ReportInputError('REPORT_QUOTA_USED', free
+      ? `免费预览每个账号可以生成 ${total} 份，已经用过了。已生成的报告可在“我的账号”查看；开通完整版后，服务期内还可以再生成 ${limitOf(env.REPORTS_PAID_TOTAL_LIMIT, 5) || '多'} 份，对比不同组合。`
+      : `本期服务可以生成 ${total} 份报告，已经用完。已生成的报告都可以在“我的账号”查看和下载。`);
+    remaining = total - used - 1;
+  }
+  if (daily && await countGenerated(db, userId, new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()) >= daily) {
+    throw new ReportInputError('REPORT_RATE_LIMITED', `24 小时内最多生成 ${daily} 份报告，请明天再试。已生成的报告可在“我的账号”查看。`);
+  }
+  return remaining;
 }
 
 export default {
@@ -350,6 +367,21 @@ export default {
         return json({ ok: true, report: unlocked ? { ...report, stage, unlocked } : { ...report, stage, unlocked, report: previewReport(report.report) } });
       } catch (error) { return json({ error: error.code || 'REPORT_NOT_FOUND', message: publicMessage(error, '无法读取报告。') }, error.code === 'AUTH_REQUIRED' ? 401 : error.code === 'DATABASE_NOT_CONFIGURED' ? 503 : 404); }
     }
+    // 高一：只按新条件重算表格，不调用大模型、不计报告份数（见 report-recalc.mjs）。
+    if (request.method === 'POST' && /^\/api\/reports\/[^/]+\/recalc$/.test(url.pathname)) {
+      if (!sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);
+      try {
+        const userId = await userFromSession(request, env);
+        const input = await request.json().catch(() => { throw new ReportInputError('INVALID_BODY', '请求格式不正确。'); });
+        const result = await recalcReport(env.DB, userId, decodeURIComponent(url.pathname.split('/')[3]), input?.selection, env);
+        const unlocked = await hasDownloadAccess(env.DB, userId, 'selection', result.provinceCode);
+        return json({ ok: true, reportId: result.id, stage: 'selection', unlocked, report: unlocked ? result.report : previewReport(result.report) });
+      } catch (error) {
+        const status = { AUTH_REQUIRED: 401, REPORT_NOT_FOUND: 404, REPORT_RATE_LIMITED: 429 }[error.code] || (error instanceof ReportInputError ? 422 : 500);
+        if (status === 500) console.error('[report-recalc]', error);
+        return json({ error: error.code || 'RECALC_FAILED', message: publicMessage(error, '重算失败，请稍后再试。') }, status);
+      }
+    }
     if (request.method === 'GET' && url.pathname === '/api/internal/fact-candidates') {
       try {
         const userId = await userFromSession(request, env);
@@ -433,6 +465,7 @@ export default {
         const profile = sanitizeFamilyProfile(input.profile);
         let reportProductId = input.productId;
         let unlocked = true;
+        let remaining = null;
         if (!internalQualityCheck) {
           const verified=await env.DB.prepare('SELECT id FROM users WHERE id=? AND (phone_verified_at IS NOT NULL OR password_hash IS NOT NULL)').bind(userId).all();
           if(!verified.results?.length)throw new ReportInputError('AUTH_REQUIRED','请先登录有效账户。');
@@ -449,7 +482,7 @@ export default {
           catch (error) { if (!(error.code === 'ENTITLEMENT_REQUIRED' && profile.stage === 'selection')) throw error; }
           reportProductId = entitlement ? entitlement.productId : 'selection-starter-19-9';
           unlocked = Boolean(entitlement);
-          await requireReportQuota(env.DB, userId, env, !entitlement);
+          remaining = await requireReportQuota(env.DB, userId, env, entitlement);
         }
         if (internalQualityCheck) {
           // 内部质量检查仍是同步接口：只给受控脚本用，不面向家长。
@@ -481,10 +514,10 @@ export default {
           }
         })();
         if (ctx?.waitUntil) ctx.waitUntil(task);
-        return json({ ok: true, jobId, status: 'running' }, 202);
+        return json({ ok: true, jobId, status: 'running', remaining }, 202);
       } catch (error) {
         if (error instanceof ReportInputError) {
-          const status = { AUTH_REQUIRED: 401, ENTITLEMENT_REQUIRED: 403, REPORT_RATE_LIMITED: 429, REPORT_IN_PROGRESS: 409, AI_NOT_CONFIGURED: 503, MODEL_TIMEOUT: 504, MODEL_NETWORK_ERROR: 502, MODEL_UPSTREAM_ERROR: 502 };
+          const status = { AUTH_REQUIRED: 401, ENTITLEMENT_REQUIRED: 403, REPORT_RATE_LIMITED: 429, REPORT_QUOTA_USED: 429, REPORT_IN_PROGRESS: 409, AI_NOT_CONFIGURED: 503, MODEL_TIMEOUT: 504, MODEL_NETWORK_ERROR: 502, MODEL_UPSTREAM_ERROR: 502 };
           return json({ error: error.code, message: error.message, ...(error.jobId ? { jobId: error.jobId } : {}) }, status[error.code] || 422);
         }
         console.error('[report-generate]', error);
