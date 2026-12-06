@@ -1,0 +1,17 @@
+{
+ "summary": {
+  "province": "BJ",
+  "year": 2025,
+  "file": "BJ-2025-bkptp-toudang.pdf",
+  "sha256": "4d2fe5bacb8c50f6ff7c4a30a864a7b3a074fb4cfd1a98285ddff27fba61c277",
+  "pages": 46,
+  "methodARows": 1397,
+  "methodBRows": 1397,
+  "maxSeq": 1397,
+  "records": 1397,
+  "rowCountMatch": true,
+  "flagged": 0,
+  "notes": []
+ },
+ "issues": {}
+}

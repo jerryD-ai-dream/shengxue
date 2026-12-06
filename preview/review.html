@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="favicon.svg" type="image/svg+xml"><title>官方事实审核台｜升学有据</title><link rel="stylesheet" href="planning.css">
+<style>
+.mode-tabs{display:flex;gap:.5rem;margin:1rem 0}.mode-tabs button[aria-pressed="true"]{background:#1f3b2d;color:#fff}
+.page-review{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1rem;align-items:start}
+.page-review iframe{width:100%;height:82vh;border:1px solid #d8d2c4;border-radius:8px;background:#fff;position:sticky;top:.5rem}
+.page-rows{max-height:62vh;overflow:auto;border:1px solid #d8d2c4;border-radius:8px;background:#fff}
+.page-rows table{width:100%;border-collapse:collapse;font-size:.88rem}.page-rows th,.page-rows td{padding:.35rem .45rem;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+.page-rows th{position:sticky;top:0;background:#f5f1e8}.page-rows tr.flagged{background:#fff1ee}.page-rows tr.done{color:#999}.flag{color:#b3261e;font-size:.8rem}
+.page-list{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0}.page-list button{padding:.2rem .55rem;font-size:.85rem}.page-list button.current{background:#1f3b2d;color:#fff}
+.batch-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}.batch-actions .danger{background:#fff;color:#b3261e;border:1px solid #b3261e}
+.page-list button.done{background:#e6f2ea;border-color:#7fb38f}.page-list button.problem{background:#fff1ee;border-color:#b3261e;color:#b3261e}
+#bulk-box.blocked{border-color:#b3261e}
+@media (max-width:900px){.page-review{grid-template-columns:1fr}.page-review iframe{position:static;height:60vh}}
+</style></head>
+<body><header><div class="shell"><a class="brand" href="index.html">升学有据</a><span class="badge">内部审核</span><h1>官方事实审核台</h1><p>只有已授权审核员可以查看候选记录和提交审核结果。通过前，任何候选记录都不会进入 AI 报告。</p></div></header>
+<main class="shell"><section><div class="section-head"><span class="eyebrow">人工复核 / 原文优先</span><h2>待审核候选</h2><p class="muted">审核通过后才会写入正式事实库并允许用于 AI 报告。</p></div>
+<div id="queue-summary" class="report-card" aria-live="polite">正在读取全国审核进度…</div>
+<div class="actions" id="province-bar" hidden><label>省份<select id="province"><option value="">全部省份</option></select></label></div>
+<div class="mode-tabs" role="group" aria-label="审核方式"><button id="mode-sample" aria-pressed="true">随机抽查与批量通过</button><button id="mode-page" aria-pressed="false">按页对照审核</button><button id="mode-single" aria-pressed="false">逐条审核（其他类型）</button></div>
+
+<div id="sample-mode">
+  <p class="muted">逐专业选科要求每省有四五万条，已经用两种机器方法逐条和官方 PDF 比对过。这里随机抽一部分页由你人工核对：抽中的页全部核对完、而且全部一致，才能把剩下的记录一次性通过。只要发现一处不一致，就不能批量通过，需要先排查提取问题。机器标记过的记录（如重复行）不参与批量通过，要逐条处理。</p>
+  <div class="actions"><label>数据快照<select id="snapshot"></select></label><button id="draw-sample" class="primary">抽取随机页</button></div>
+  <div id="sample-status" class="report-card" aria-live="polite">请选择数据快照。</div>
+  <div id="sample-list" class="page-list"></div>
+  <div id="bulk-box" class="report-card" hidden>
+    <h3 id="bulk-title"></h3>
+    <p id="bulk-text"></p>
+    <label class="check"><input id="bulk-confirmed" type="checkbox"><span id="bulk-confirm-text"></span></label>
+    <div class="batch-actions"><button class="primary" id="bulk-approve">批量通过</button></div>
+    <p id="bulk-status" role="status"></p>
+  </div>
+</div>
+
+<div id="page-mode" hidden>
+  <p class="muted">左边是官方 PDF 原文，右边是机器从这一页提取的记录。逐行对照院校、专业代码、专业名称和选考要求：一致的保持勾选，有问题的取消勾选（之后单独驳回或留待再看）。红色行是机器二次核对发现的问题，默认不勾选。</p>
+  <div class="actions"><label>院校/专业关键词（可选）<input id="keyword" placeholder="如：山东、医学、浙江大学" maxlength="40"></label><button id="load-pages">查找待审页</button><label>跳到页码<input id="jump-page" type="number" min="1" style="width:6rem"></label><button id="jump">打开</button></div>
+  <p id="page-status" role="status"></p>
+  <div id="page-list" class="page-list"></div>
+</div>
+
+  <div class="page-review" id="page-review" hidden>
+    <div id="pdf-holder"></div>
+    <div>
+      <h3 id="page-title"></h3>
+      <p id="page-source" class="muted"></p>
+      <div class="page-rows"><table><thead><tr><th><input type="checkbox" id="check-all" checked aria-label="全选"></th><th>院校</th><th>专业代码</th><th>专业（类）</th><th>选考要求</th><th>状态</th></tr></thead><tbody id="page-rows"></tbody></table></div>
+      <label>核对说明<textarea id="batch-note" maxlength="1000" required></textarea></label>
+      <label class="check"><input id="batch-confirmed" type="checkbox">我已打开左侧官方原文，逐行核对了勾选的记录。</label>
+      <div class="batch-actions"><button class="primary" id="approve-selected">通过勾选的记录</button><button class="danger" id="reject-selected">驳回勾选的记录</button><button id="next-page">跳过，看下一页</button></div>
+      <p id="batch-status" role="status"></p>
+    </div>
+  </div>
+
+<div id="single-mode" hidden>
+  <div class="actions"><label>事实类型<select id="factType"><option value="">全部待审</option><option value="policy_rule">政策与规则</option><option value="program_requirement">逐专业选科要求</option><option value="admission_plan">当年招生计划</option><option value="admission_record">历史投档/录取</option><option value="admission_history">历史投档/录取（已有数据格式）</option><option value="admission_record_by_stage">分段录取历史</option><option value="restriction_record">体检、单科、语种、专项等限制</option><option value="cost_record">学费与培养地点</option><option value="employment_notice">招聘/就业公告</option></select></label><button id="reload">刷新队列</button></div>
+  <p id="status" role="status">正在确认审核权限…</p>
+  <div id="queue"></div>
+</div>
+<p id="login-hint" hidden><a href="auth.html?next=review.html">审核员登录 →</a></p>
+</section><footer><a href="account.html">返回我的账号</a> · 审核痕迹将写入后台审计记录。</footer></main><script src="review.js?v=20261204c"></script></body></html>

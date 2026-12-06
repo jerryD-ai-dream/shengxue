@@ -1,0 +1,16 @@
+{
+  "name": "shengxue-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "升学有据 —— Cloudflare Worker 服务端在 Node 上的运行包",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node --experimental-sqlite deploy/server.mjs"
+  },
+  "dependencies": {
+    "alipay-sdk": "^4.14.0"
+  }
+}

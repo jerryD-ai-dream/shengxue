@@ -1,0 +1,19 @@
+{
+ "checkedAt": "2026-12-04T14:27:02.867Z",
+ "summary": {
+  "province": "CQ",
+  "pages": 1518,
+  "records": 48548,
+  "bothMethodsAgree": 48548,
+  "flagged": 1,
+  "pagesWithLayoutProblems": 0,
+  "skippedRows": 0
+ },
+ "pageProblems": [],
+ "skipped": [],
+ "issues": {
+  "CQ-2027-91024-082901-p1514-10": [
+   "与 CQ-2027-91024-082901-p1513-29 重复"
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "summary": {
+  "pdfPages": 914,
+  "records": 40174,
+  "bothMethodsAgree": 40174,
+  "flagged": 1,
+  "unparsedRows": 0,
+  "pagesWithLayoutProblems": 0
+ },
+ "pageProblems": [],
+ "unparsed": [],
+ "issues": {
+  "SC-2027-p912-8": [
+   "重复行（与 SC-2027-p911-39 相同）"
+  ]
+ }
+}

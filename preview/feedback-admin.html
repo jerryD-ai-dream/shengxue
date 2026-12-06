@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>反馈与登记｜升学有据后台</title><link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    body{margin:0;background:#f5f6f8;color:#1b2330;font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+    main{max-width:960px;margin:0 auto;padding:32px 20px}
+    h1{font-size:24px;margin:0 0 4px}.muted{color:#5b6b82}
+    .bar{display:flex;gap:10px;align-items:center;margin:18px 0}
+    select,button{font:inherit;padding:6px 12px;border:1px solid #cfd6df;border-radius:8px;background:#fff;cursor:pointer}
+    .item{background:#fff;border:1px solid #e2e6ec;border-radius:12px;padding:16px 18px;margin:0 0 12px}
+    .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:8px}
+    .feedback{background:#e8f0ff;color:#1f4fbf}.beta_admission{background:#fff1e0;color:#b54708}.province_request{background:#e6f7ee;color:#127a3e}
+    .meta{font-size:13px;color:#5b6b82;margin:6px 0 0}.msg{white-space:pre-wrap;margin:8px 0 0}
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="account.html">← 返回我的账号</a></p>
+  <h1>反馈与登记 · 账户处理</h1>
+  <p class="muted">网站上提交的意见反馈、高三内测登记、开通省份申请。仅管理员可见。</p>
+  <div class="bar">
+    <select id="status"><option value="new">未处理</option><option value="done">已处理</option><option value="all">全部</option></select>
+    <button id="reload" type="button">刷新</button>
+    <span id="summary" class="muted"></span>
+  </div>
+  <div id="list"><p class="muted">正在读取…</p></div>
+  <section class="item" style="margin-top:28px">
+    <h2 style="font-size:18px;margin:0 0 6px">重置用户密码</h2>
+    <p class="muted" style="margin:0 0 10px">用户忘记密码时使用。先核对对方提供的注册手机号和下面显示的尾号一致，再把临时密码发给对方。临时密码只显示这一次，用户登录后应自己修改。</p>
+    <form id="reset-form" class="bar" style="margin:0"><input id="reset-name" placeholder="账户名" required style="font:inherit;padding:6px 10px;border:1px solid #cfd6df;border-radius:8px"><button type="submit">生成临时密码</button></form>
+    <p id="reset-result" class="msg"></p>
+  </section>
+</main>
+<script>
+  const KIND = { feedback: '意见反馈', beta_admission: '高三内测登记', province_request: '申请开通省份' };
+  const esc = v => String(v ?? '').replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
+  const list = document.querySelector('#list');
+  async function load() {
+    list.innerHTML = '<p class="muted">正在读取…</p>';
+    const response = await fetch('/api/admin/feedback?status=' + document.querySelector('#status').value);
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401) { list.innerHTML = '<p>请先 <a href="auth.html">登录管理员账号</a>。</p>'; return; }
+    if (!response.ok) { list.innerHTML = `<p>${esc(data.message || '读取失败。')}</p>`; return; }
+    const items = data.items || [];
+    const count = items.reduce((m, i) => (m[i.kind] = (m[i.kind] || 0) + 1, m), {});
+    document.querySelector('#summary').textContent = `共 ${items.length} 条` + Object.entries(count).map(([k, n]) => ` · ${KIND[k] || k} ${n}`).join('');
+    list.innerHTML = items.map(item => `<article class="item">
+      <span class="tag ${esc(item.kind)}">${esc(KIND[item.kind] || item.kind)}</span>${item.provinceCode ? `<b>${esc(item.provinceCode)}</b> ` : ''}${item.topic ? esc(item.topic) : ''}
+      <p class="msg">${esc(item.message)}</p>
+      <p class="meta">${esc(new Date(item.createdAt).toLocaleString('zh-CN'))} · 联系方式：${esc(item.contact || item.accountPhone || '未留')}${item.loginName ? ' · 账号 ' + esc(item.loginName) : ''}${item.page ? ' · 页面 ' + esc(item.page) : ''}</p>
+      ${item.status === 'new' ? `<button type="button" data-done="${esc(item.id)}">标为已处理</button>` : ''}
+    </article>`).join('') || '<p class="muted">暂无。</p>';
+  }
+  list.addEventListener('click', async event => {
+    const id = event.target.dataset?.done;
+    if (!id) return;
+    event.target.disabled = true;
+    await fetch('/api/admin/feedback/done', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id }) });
+    load();
+  });
+  document.querySelector('#reset-form').onsubmit = async event => {
+    event.preventDefault();
+    const name = document.querySelector('#reset-name').value.trim(), out = document.querySelector('#reset-result');
+    if (!confirm(`确定重置「${name}」的密码吗？对方现有的登录会全部失效。`)) return;
+    const response = await fetch('/api/admin/users/reset-password', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ loginName: name }) });
+    const data = await response.json().catch(() => ({}));
+    out.textContent = response.ok ? `账户 ${data.loginName}（注册手机 ${data.contactPhoneMasked || '未留'}）的临时密码：${data.tempPassword}` : (data.message || '重置失败。');
+  };
+  document.querySelector('#reload').onclick = load;
+  document.querySelector('#status').onchange = load;
+  load();
+</script>
+</body>
+</html>

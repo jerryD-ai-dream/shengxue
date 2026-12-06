@@ -1,0 +1,28 @@
+[
+  {
+    "file": "SD-2026-ptl-cgp-1-toudang.xls",
+    "url": "https://www.sdzk.cn/Floadup/file/20260719/6392007688153010366643145.xls",
+    "page": "https://www.sdzk.cn/NewsInfo.aspx?NewsID=7312",
+    "title": "山东省2026年普通类常规批第1次志愿投档情况表",
+    "publisher": "山东省教育招生考试院",
+    "published": "2026-07-19",
+    "year": 2026,
+    "bytes": 2393600,
+    "sha256": "1f7914e7eed3937bbd7f620722484a1d2bcae7f40b601e16f402d541a3195fdb",
+    "contentType": "application/vnd.ms-excel",
+    "fetchedAt": "2026-12-04T06:13:17.111Z"
+  },
+  {
+    "file": "SD-2025-ptl-cgp-1-toudang.xls",
+    "url": "https://www.sdzk.cn/Floadup/file/20250719/6388855130412530367357143.xls",
+    "page": "https://www.sdzk.cn/NewsInfo.aspx?NewsID=6996",
+    "title": "山东省2025年普通类常规批第1次志愿投档情况表",
+    "publisher": "山东省教育招生考试院",
+    "published": "2025-07-19",
+    "year": 2025,
+    "bytes": 1964544,
+    "sha256": "9fdc37c96d3ddceec0f62da7021f8ae01f3cbc6eac7d3698c2efcd202f0c87f1",
+    "contentType": "application/vnd.ms-excel",
+    "fetchedAt": "2026-12-04T06:44:31.924Z"
+  }
+]

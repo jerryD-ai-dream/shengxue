@@ -1,0 +1,33 @@
+# 依赖与运行时
+node_modules/
+.runtime/
+.wrangler/
+.next/
+dist/
+
+# 本地数据库（沙箱库和各次备份，几十 GB，不上传）
+backend/data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# 密钥与本地配置（模板 deploy/.env.example 要上传）
+.env
+.env.*
+!backend/deploy/.env.example
+.dev.vars
+.alipay-sandbox.json
+*.pem
+*.key
+
+# 两种读取方法的整表导出，只用于本地比对
+backend/source-data/raw-requirements/*/node/
+backend/source-data/raw-requirements/*/dotnet/
+
+# 日志与杂项
+logs/
+outputs/
+*.log
+Thumbs.db
+.DS_Store

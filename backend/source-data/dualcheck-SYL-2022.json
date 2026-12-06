@@ -1,0 +1,17 @@
+{
+ "method": "A 内容流+院校名后缀匹配 / B 坐标分行",
+ "sha256": "305f73ed08c091984a75e3c29289c166fbaf6778b87fb9802afa176104c1f7ac",
+ "pass": true,
+ "checks": {
+  "schools": 147,
+  "expectedSchools": 147,
+  "disciplines": 433,
+  "expectedDisciplines": 433,
+  "selfDetermined": [
+   "北京大学",
+   "清华大学"
+  ],
+  "note": "教育部新闻“331 个”为基础 59 + 工程 180 + 哲社 92 三类之和"
+ },
+ "diffs": []
+}

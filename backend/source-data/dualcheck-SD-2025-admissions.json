@@ -1,0 +1,25 @@
+{
+ "summary": {
+  "profile": "SD-2025",
+  "province": "SD",
+  "year": 2025,
+  "files": [
+   "SD-2025-ptl-cgp-1-toudang.xls"
+  ],
+  "sheetsA": 1,
+  "sheetsB": 1,
+  "rowsA": 21383,
+  "rowsB": 21383,
+  "cellMismatches": 0,
+  "dataRows": 21381,
+  "records": 21381,
+  "rowCountMatch": true,
+  "flagged": 1,
+  "notes": []
+ },
+ "issues": {
+  "SD-2025-cgp1-A003-1C": [
+   "投档最低分和最低位次都为空或不是整数（原文“前50名”）"
+  ]
+ }
+}

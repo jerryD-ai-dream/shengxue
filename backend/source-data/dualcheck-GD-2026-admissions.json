@@ -1,0 +1,39 @@
+{
+ "summary": {
+  "profile": "GD-2026",
+  "province": "GD",
+  "year": 2026,
+  "files": [
+   {
+    "file": "GD-2026-bk-pt-lishi.pdf",
+    "pages": 30,
+    "methodARows": 1797,
+    "methodBRows": 1797
+   },
+   {
+    "file": "GD-2026-bk-pt-wuli.pdf",
+    "pages": 70,
+    "methodARows": 4250,
+    "methodBRows": 4250
+   }
+  ],
+  "records": 6047,
+  "rowCountMatch": true,
+  "flagged": 4,
+  "notes": []
+ },
+ "issues": {
+  "GD-2026-bk-ls-10533-201": [
+   "投档最低分和最低位次都为空或不是整数（原文“-”“-”）"
+  ],
+  "GD-2026-bk-ls-12662-202": [
+   "投档最低分和最低位次都为空或不是整数（原文“-”“-”）"
+  ],
+  "GD-2026-bk-wl-10533-216": [
+   "投档最低分和最低位次都为空或不是整数（原文“-”“-”）"
+  ],
+  "GD-2026-bk-wl-10621-212": [
+   "投档最低分和最低位次都为空或不是整数（原文“-”“-”）"
+  ]
+ }
+}

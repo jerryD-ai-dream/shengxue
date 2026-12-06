@@ -1,0 +1,9 @@
+# 部署脚本在 Linux 上运行，必须是 LF 换行
+*.sh text eol=lf
+*.conf text eol=lf
+.env.example text eol=lf
+# 官方原件按二进制保存，不做换行转换
+*.pdf binary
+*.xls binary
+*.xlsx binary
+*.zip binary

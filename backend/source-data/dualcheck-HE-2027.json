@@ -1,0 +1,14 @@
+{
+ "checkedAt": "2026-12-04T06:39:14.203Z",
+ "sheet": 1,
+ "level": "本科",
+ "nodeLines": 91793,
+ "dotnetLines": 91793,
+ "cellLevelDifferences": 0,
+ "records": 52887,
+ "dotnetLevelRows": 52887,
+ "rowCountMatches": true,
+ "recordMismatches": 0,
+ "cellDiffSamples": [],
+ "issues": {}
+}

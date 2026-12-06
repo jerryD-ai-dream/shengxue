@@ -1,0 +1,481 @@
+import { ReportInputError, generateReviewedReport, validateEvidenceRequest } from './ai-report.mjs';
+import { buildServerEvidencePack, sanitizeFamilyProfile } from './evidence-repository.mjs';
+import { clearSessionCookie, readCookie, verifySession } from './session.mjs';
+import { createSession, sessionCookie } from './session.mjs';
+import { hasDownloadAccess, listOwnedReports, previewReport, readOwnedReport, reportStage, requireDownloadAccess, requireStageEntitlement, saveReport } from './report-access.mjs';
+import { buildReportHtml, reportFileName } from './report-export.mjs';
+import { adminResetPassword, bindContactPhone, changePassword, loginWithPassword, registerPasswordAccount, revokeSessions } from './password-auth.mjs';
+import { bulkApprove, candidateSummary, drawSample, listSnapshots, pageCandidates, pendingCandidates, pendingPages, requireRole, reviewCandidate, reviewCandidates, sampleStatus } from './fact-review.mjs';
+import { listEntitlements, listProducts, provinceOpenMin, publicFactCoverage } from './catalog.mjs';
+import { listFeedback, markFeedbackDone, submitFeedback } from './feedback.mjs';
+import { createJob, failJob, findJobByRequest, finishJob, readJob, requireNoRunningJob } from './report-jobs.mjs';
+import { issueCode, redeemCode, listCodes, revokeCode, sendCodeSms } from './redemption.mjs';
+import { alipayConfigured, closeOrder, createPagePayment, handleNotify, queryLatestPendingOrder, queryOrder, queryRefund, refundOrder, safeReturnPath } from './alipay-webpay.mjs';
+import { publicPaymentsEnabled } from './commerce-config.mjs';
+
+/**
+ * Cloudflare Worker-compatible API shell.
+ * Bindings expected at deployment: DB plus the secret names in ../.env.example.
+ * Payment and SMS actions deliberately remain unavailable until providers are
+ * configured and their signed callbacks are implemented.
+ */
+const json = (body, status = 200) => new Response(JSON.stringify(body), {
+  status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+});
+
+const userFromSession = async (request, env) => {
+  const session = await verifySession(readCookie(request, 'gaokao_session'), env.SESSION_SIGNING_SECRET);
+  if (!session) throw new ReportInputError('AUTH_REQUIRED', '请先登录账户。');
+  // 改密码 / 管理员重置 / 退出所有设备之后，之前签发的会话一律作废。
+  if (env.DB?.prepare) {
+    const row = (await env.DB.prepare('SELECT sessions_valid_after FROM users WHERE id = ? LIMIT 1').bind(session.uid).all()).results?.[0];
+    if (!row) throw new ReportInputError('AUTH_REQUIRED', '登录会话已失效，请重新登录。');
+    if (row.sessions_valid_after && session.iat * 1000 < Date.parse(row.sessions_valid_after)) throw new ReportInputError('AUTH_REQUIRED', '密码已修改或已在其他设备退出，请重新登录。');
+  }
+  return session.uid;
+};
+const paymentError = error => json({ error: error.code || 'PAYMENT_FAILED', message: error instanceof ReportInputError ? error.message : '支付服务暂不可用。' }, error.code === 'AUTH_REQUIRED' ? 401 : error.code === 'PAYMENT_NOT_CONFIGURED' ? 503 : 422);
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
+// 只有业务层主动抛出的 ReportInputError 文案可以给用户看；数据库或运行时异常的原文
+// （可能含 SQL、表名、文件路径）只留在服务端日志里。
+const publicMessage = (error, fallback) => {
+  if (error instanceof ReportInputError) return error.message;
+  console.error('[api-error]', error);
+  return fallback;
+};
+const sameOrigin = (request, url) => request.headers.get('origin') === url.origin;
+
+// 进程内的按 IP 限流：用于注册/登录这类不需要登录态的接口。注册要做 21 万次 PBKDF2，
+// 不限流的话很容易被批量请求拖垮 CPU，也会产生大量垃圾账号。单机 Node 部署下足够；
+// 若改为多实例部署，需要换成数据库或 KV 计数。
+const ipBuckets = new Map();
+function ipRateLimited(request, scope, limit, windowMs) {
+  const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-real-ip') || 'unknown';
+  const key = `${scope}:${ip}`;
+  const nowMs = Date.now();
+  const bucket = ipBuckets.get(key);
+  if (!bucket || nowMs - bucket.start >= windowMs) {
+    ipBuckets.set(key, { start: nowMs, count: 1 });
+    if (ipBuckets.size > 10_000) for (const [k, v] of ipBuckets) if (nowMs - v.start >= windowMs) ipBuckets.delete(k);
+    return false;
+  }
+  bucket.count += 1;
+  return bucket.count > limit;
+}
+
+// 每个账户每天可生成的 AI 报告份数（每份要调用两次大模型）。可用 REPORTS_DAILY_LIMIT 调整。
+async function requireReportQuota(db, userId, env, free = false) {
+  // 未开通的高一家庭可以免费生成预览报告，但份数更少（REPORTS_FREE_DAILY_LIMIT，默认 3）。
+  const limit = Number(free ? (env.REPORTS_FREE_DAILY_LIMIT || 3) : (env.REPORTS_DAILY_LIMIT || 20));
+  if (!Number.isFinite(limit) || limit <= 0) return;
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const used = await db.prepare("SELECT COUNT(*) AS n FROM audit_events WHERE user_id = ? AND event_type = 'report_generated' AND created_at > ?").bind(userId, since).all();
+  if (Number(used.results?.[0]?.n || 0) >= limit) throw new ReportInputError('REPORT_RATE_LIMITED', `24 小时内最多生成 ${limit} 份报告，请稍后再试。已生成的报告可在“我的账号”查看。`);
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (request.method === 'POST' && url.pathname === '/api/payments/alipay/notify') {
+      try {
+        const form = await request.formData();
+        const params = Object.fromEntries(form.entries());
+        return new Response(await handleNotify(env.DB, env, params), { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      } catch { return new Response('fail', { status: 400, headers: { 'content-type': 'text/plain; charset=utf-8' } }); }
+    }
+    if (request.method === 'GET' && url.pathname === '/api/payments/alipay/return') {
+      const orderId = url.searchParams.get('order');
+      let message = '正在确认支付结果。';
+      let paid = false;
+      if (!orderId) message = '未识别支付订单。请返回“我的账号”查看订单权益。';
+      else {
+        try {
+          const result = await queryOrder(env.DB, env, await userFromSession(request, env), orderId);
+          paid = Boolean(result.paid);
+          message = paid ? '支付已确认，权益已开通。' : `支付状态：${result.status || '处理中'}。请勿重复付款，可稍后在“我的账号”重新查询。`;
+        } catch (error) {
+          message = error.code === 'AUTH_REQUIRED' ? '请使用下单账户登录后，在“我的账号”查看订单状态。' : '支付状态暂未确认。请勿重复付款，可稍后在“我的账号”重新查询。';
+        }
+      }
+      // 付款成功后直接把家长送到账户中心的权益区，少点一次「返回」再找入口。
+      const back = safeReturnPath(url.searchParams.get('next'));
+      const cta = paid
+        ? `<a class="cta" href="/${back ? escapeHtml(back) : 'account.html#entitlements'}">${back ? '回到报告，下载完整版 →' : '立即查看并下载资料 →'}</a><p class="hint">资料是单个 HTML 文件，手机上直接能看；需要 PDF 时用浏览器「打印 → 另存为 PDF」。</p>`
+        : '';
+      return new Response(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>支付结果确认｜升学有据</title>
+<style>body{margin:0;padding:56px 20px;background:#f5f6f8;color:#1b2330;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}main{max-width:520px;margin:0 auto;background:#fff;border:1px solid #e2e6ec;border-radius:14px;padding:32px 28px;text-align:center}.k{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#5b6b82;margin:0 0 12px}h1{font-size:20px;line-height:1.5;margin:0 0 22px;font-weight:600}.cta{display:inline-block;background:#1f6feb;color:#fff;text-decoration:none;padding:13px 22px;border-radius:10px;font-weight:600}.hint{color:#77869c;font-size:13px;margin:14px 0 0}.sub{display:inline-block;margin-top:18px;color:#5b6b82;font-size:14px}a.sub{text-decoration:none}a.sub:hover{text-decoration:underline}</style></head>
+<body><main><p class="k">支付结果</p><h1>${escapeHtml(message)}</h1>${cta}<a class="sub" href="/account.html">返回我的账号</a></main></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+    }
+    if (request.method === 'POST' && url.pathname === '/api/payments/alipay/page') {
+      if (!publicPaymentsEnabled(env)) return json({ error: 'PAYMENTS_DISABLED', message: '网站当前未开放在线支付，请使用已有兑换码开通权益。' }, 503);
+      if (request.headers.get('origin') !== url.origin) return json({ message: '请从本站提交。' }, 403);
+      try {
+        const userId = await userFromSession(request, env);
+        const input = await request.json();
+        const payment = await createPagePayment(env.DB, env, userId, input.productId, input.next);
+        return new Response(payment.paymentHtml, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+      } catch (error) { return paymentError(error); }
+    }
+    if (request.method === 'GET' && /^\/api\/payments\/alipay\/orders\/[^/]+$/.test(url.pathname)) {
+      try {
+        const result = await queryOrder(env.DB, env, await userFromSession(request, env), decodeURIComponent(url.pathname.split('/').at(-1)));
+        return json({ ok: true, ...result });
+      }
+      catch (error) { return paymentError(error); }
+    }
+    if (request.method === 'POST' && url.pathname === '/api/payments/alipay/orders/refresh-latest') {
+      if (request.headers.get('origin') !== url.origin) return json({ message: '请从本站提交。' }, 403);
+      try { return json({ ok: true, ...(await queryLatestPendingOrder(env.DB, env, await userFromSession(request, env))) }); }
+      catch (error) { return paymentError(error); }
+    }
+    if (request.method === 'POST' && /^\/api\/payments\/alipay\/orders\/[^/]+\/close$/.test(url.pathname)) {
+      if (request.headers.get('origin') !== url.origin) return json({ message: '请从本站提交。' }, 403);
+      try {
+        const result = await closeOrder(env.DB, env, await userFromSession(request, env), decodeURIComponent(url.pathname.split('/')[5]));
+        return json({ ok: true, ...result });
+      }
+      catch (error) { return paymentError(error); }
+    }
+    if (request.method === 'POST' && /^\/api\/admin\/payments\/alipay\/orders\/[^/]+\/refund$/.test(url.pathname)) {
+      if (request.headers.get('origin') !== url.origin) return json({ message: '请从本站提交。' }, 403);
+      try {
+        const userId = await userFromSession(request, env);
+        await requireRole(env.DB, userId, 'admin');
+        return json({ ok: true, ...(await refundOrder(env.DB, env, decodeURIComponent(url.pathname.split('/')[6]))) });
+      } catch (error) { return paymentError(error); }
+    }
+    if (request.method === 'GET' && /^\/api\/admin\/payments\/alipay\/orders\/[^/]+\/refund$/.test(url.pathname)) {
+      try {
+        const userId = await userFromSession(request, env);
+        await requireRole(env.DB, userId, 'admin');
+        return json({ ok: true, ...(await queryRefund(env.DB, env, decodeURIComponent(url.pathname.split('/')[6]))) });
+      } catch (error) { return paymentError(error); }
+    }
+    if(request.method==='GET' && (url.pathname==='/api/download-access'||/^\/api\/reports\/[^/]+\/download$/.test(url.pathname))){
+      try{
+        const userId=await userFromSession(request,env);
+        if(url.pathname==='/api/download-access'){
+          await requireDownloadAccess(env.DB,userId,url.searchParams.get('stage'),url.searchParams.get('province'));
+          return json({ok:true});
+        }
+        const report=await readOwnedReport(env.DB,userId,url.pathname.split('/')[3]);
+        await requireDownloadAccess(env.DB,userId,report.derived.productId==='selection-starter-19-9'?'selection':'admission',report.provinceCode);
+        // 交付「自包含 HTML 单文件」而非 JSON：家长双击就能看，也能自己打印成 PDF。
+        // filename 走 RFC 5987，避免中文文件名在不同浏览器下变成乱码。
+        // 记录下载：退款规则是「付款后 7 天内未下载可退」，处理退款时要能查到是否下载过。
+        await env.DB.prepare(`INSERT INTO audit_events (id, user_id, event_type, subject_type, subject_id, metadata_json, created_at) VALUES (?, ?, 'report_downloaded', 'report', ?, '{}', ?)`)
+          .bind(crypto.randomUUID(),userId,report.id,new Date().toISOString()).run();
+        const fileName=reportFileName(report);
+        return new Response(buildReportHtml(report),{headers:{'content-type':'text/html; charset=utf-8','content-disposition':`attachment; filename="report-${report.id}.html"; filename*=UTF-8''${encodeURIComponent(fileName)}`,'cache-control':'no-store'}});
+      }catch(error){return json({error:error.code||'DOWNLOAD_FAILED',message:error instanceof ReportInputError?error.message:'资料下载暂不可用。'},error.code==='AUTH_REQUIRED'?401:error.code==='ENTITLEMENT_REQUIRED'?403:422);}
+    }
+    if((request.method==='GET' && url.pathname==='/api/admin/redemption-codes') || (request.method==='POST' && ['/api/redeem','/api/admin/redemption-codes','/api/admin/redemption-codes/revoke','/api/admin/redemption-codes/send-sms'].includes(url.pathname))){
+      if(request.method==='POST' && request.headers.get('origin')!==url.origin)return json({message:'请从本站提交。'},403);
+      try {
+        const userId=await userFromSession(request,env);
+        if(request.method==='GET')return json({ok:true,...await listCodes(env.DB,userId,url.searchParams.get('state')||'all',Number(url.searchParams.get('page')||1))});
+        const input=await request.json();
+        if(url.pathname.endsWith('/send-sms'))return json({ok:true,...await sendCodeSms(env.DB,userId,env,input)});
+        const result=url.pathname==='/api/redeem'?await redeemCode(env.DB,userId,input.code):url.pathname.endsWith('/revoke')?await revokeCode(env.DB,userId,input.id,input.reason):await issueCode(env.DB,userId,input.productId);
+        return json({ok:true,...result});
+      }catch(error){return json({error:error.code||'REDEMPTION_FAILED',message:error instanceof ReportInputError?error.message:'兑换服务暂不可用。'},error.code==='AUTH_REQUIRED'?401:error.code==='ACCESS_DENIED'?403:error.code==='RATE_LIMIT'?429:422);}
+    }
+    if (request.method === 'GET' && url.pathname === '/api/health') {
+      const smsConfigured = Boolean(env.ALIYUN_ACCESS_KEY_ID && env.ALIYUN_ACCESS_KEY_SECRET && env.ALIYUN_SMS_SIGN_NAME && env.ALIYUN_SMS_TEMPLATE_CODE && env.SMS_CODE_PEPPER && env.SESSION_SIGNING_SECRET?.length >= 32);
+      return json({ ok: true, service: 'gaokao-api', smsLoginEnabled: false, smsConfigured, redemptionSmsConfigured: Boolean(env.ALIYUN_ACCESS_KEY_ID && env.ALIYUN_ACCESS_KEY_SECRET && env.ALIYUN_SMS_SIGN_NAME && env.ALIYUN_SMS_REDEMPTION_TEMPLATE_CODE), paymentConfigured: await alipayConfigured(env), publicPaymentsEnabled: publicPaymentsEnabled(env) });
+    }
+    if (request.method === 'GET' && url.pathname === '/api/products') {
+      try {
+        const paymentConfigured = await alipayConfigured(env);
+        const paymentCheckoutEnabled = paymentConfigured && publicPaymentsEnabled(env);
+        return json({ ok: true, products: await listProducts(env.DB, paymentCheckoutEnabled), paymentConfigured, paymentCheckoutEnabled });
+      } catch (error) { return json({ error: error.code || 'PRODUCTS_UNAVAILABLE', message: publicMessage(error, '产品服务暂不可用。') }, 503); }
+    }
+    if (request.method === 'GET' && url.pathname === '/api/data-coverage') {
+      try { return json({ ok: true, coverage: await publicFactCoverage(env.DB, env) }); }
+      catch (error) { return json({ error: error.code || 'COVERAGE_UNAVAILABLE', message: publicMessage(error, '数据覆盖状态暂不可用。') }, 503); }
+    }
+    if (request.method === 'POST' && url.pathname === '/api/feedback') {
+      if (!sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);
+      if (ipRateLimited(request, 'feedback', 10, 60 * 60 * 1000)) return json({ error: 'FEEDBACK_RATE_LIMITED', message: '提交过于频繁，请一小时后再试。' }, 429);
+      try {
+        const input = await request.json().catch(() => ({}));
+        let userId = null;
+        try { userId = await userFromSession(request, env); } catch {}
+        return json({ ok: true, ...(await submitFeedback(env.DB, userId, input)) });
+      } catch (error) { return json({ error: error.code || 'FEEDBACK_FAILED', message: publicMessage(error, '提交失败，请稍后再试。') }, error instanceof ReportInputError ? 422 : 503); }
+    }
+    if ((request.method === 'GET' && url.pathname === '/api/admin/feedback') || (request.method === 'POST' && url.pathname === '/api/admin/feedback/done')) {
+      if (request.method === 'POST' && !sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);
+      try {
+        const userId = await userFromSession(request, env);
+        await requireRole(env.DB, userId, 'admin');
+        if (request.method === 'POST') return json({ ok: true, ...(await markFeedbackDone(env.DB, (await request.json().catch(() => ({}))).id)) });
+        return json({ ok: true, items: await listFeedback(env.DB, { status: url.searchParams.get('status') || 'new' }) });
+      } catch (error) { return json({ error: error.code || 'FEEDBACK_UNAVAILABLE', message: publicMessage(error, '无法读取反馈。') }, error.code === 'AUTH_REQUIRED' ? 401 : error.code === 'REVIEWER_REQUIRED' ? 403 : 503); }
+    }
+    if (request.method === 'POST' && url.pathname === '/api/auth/send-code') {
+      return json({ error: 'SMS_LOGIN_DISABLED', message: '本站已改用账户名和密码登录，不发送登录验证码。' }, 410);
+    }
+    if (request.method === 'POST' && url.pathname === '/api/auth/register') {
+      if (!sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);
+      if (ipRateLimited(request, 'register', 10, 60 * 60 * 1000)) return json({ error: 'REGISTER_RATE_LIMITED', message: '注册过于频繁，请一小时后再试。' }, 429);
+      try {
+        const input = await request.json().catch(() => ({}));
+        const account = await registerPasswordAccount(env.DB, input);
+        const token = await createSession(account.userId, env.SESSION_SIGNING_SECRET);
+        return new Response(JSON.stringify({ ok: true, loginName: account.loginName, hasContactPhone: account.hasContactPhone }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': sessionCookie(token, url.protocol === 'https:') } });
+      } catch (error) { return json({ error: error.code || 'REGISTER_FAILED', message: publicMessage(error, '注册失败，请稍后再试。') }, error.code === 'DATABASE_NOT_CONFIGURED' ? 503 : error instanceof ReportInputError ? 422 : 500); }
+    }
+    if (request.method === 'POST' && url.pathname === '/api/auth/login') {
+      if (!sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);
+      // 按账户名的锁定挡不住“一个常见密码试遍很多账户名”，这里再按 IP 兜一层。
+      if (ipRateLimited(request, 'login', 30, 15 * 60 * 1000)) return json({ error: 'LOGIN_RATE_LIMITED', message: '登录尝试过多，请 15 分钟后再试。' }, 429);
+      try {
+        const input = await request.json().catch(() => ({}));
+        const account = await loginWithPassword(env.DB, input);
+        const token = await createSession(account.userId, env.SESSION_SIGNING_SECRET);
+        return new Response(JSON.stringify({ ok: true, loginName: account.loginName, hasContactPhone: account.hasContactPhone }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': sessionCookie(token, url.protocol === 'https:') } });
+      } catch (error) { return json({ error: error.code || 'LOGIN_FAILED', message: publicMessage(error, '登录失败，请稍后再试。') }, error.code === 'LOGIN_RATE_LIMITED' ? 429 : error.code === 'DATABASE_NOT_CONFIGURED' ? 503 : error instanceof ReportInputError ? 422 : 500); }
+    }
+    if (request.method === 'POST' && url.pathname === '/api/auth/bind-phone') {
+      if (!sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);
+      try {
+        const userId = await userFromSession(request, env);
+        const input = await request.json().catch(() => ({}));
+        const bound = await bindContactPhone(env.DB, userId, input.contactPhone);
+        return json({ ok: true, contactPhoneMasked: bound.masked });
+      } catch (error) {
+        const code = error.code || 'BIND_PHONE_FAILED';
+        return json({ error: code, message: publicMessage(error, '保存失败，请稍后再试。') }, code === 'AUTH_REQUIRED' ? 401 : code === 'DATABASE_NOT_CONFIGURED' ? 503 : 422);
+      }
+    }
+    if (request.method === 'POST' && url.pathname === '/api/auth/verify-code') {
+      return json({ error: 'SMS_LOGIN_DISABLED', message: '本站已改用账户名和密码登录，不发送登录验证码。' }, 410);
+    }
+    if (request.method === 'POST' && url.pathname === '/api/auth/logout') {
+      if (!sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);
+      return new Response(null, { status: 204, headers: { 'set-cookie': clearSessionCookie(url.protocol === 'https:'), 'cache-control': 'no-store' } });
+    }
+    if (request.method === 'POST' && url.pathname === '/api/auth/logout-all') {
+      if (!sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);
+      try {
+        await revokeSessions(env.DB, await userFromSession(request, env));
+        return new Response(null, { status: 204, headers: { 'set-cookie': clearSessionCookie(url.protocol === 'https:'), 'cache-control': 'no-store' } });
+      } catch (error) { return json({ error: error.code || 'LOGOUT_FAILED', message: publicMessage(error, '操作失败，请稍后再试。') }, error.code === 'AUTH_REQUIRED' ? 401 : 503); }
+    }
+    if (request.method === 'POST' && url.pathname === '/api/auth/password') {
+      if (!sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);
+      if (ipRateLimited(request, 'password', 10, 15 * 60 * 1000)) return json({ error: 'PASSWORD_RATE_LIMITED', message: '尝试过多，请 15 分钟后再试。' }, 429);
+      try {
+        const userId = await userFromSession(request, env);
+        await changePassword(env.DB, userId, await request.json().catch(() => ({})));
+        // 当前设备换发新会话，保持登录；其他设备上的旧会话随之失效。
+        const token = await createSession(userId, env.SESSION_SIGNING_SECRET);
+        return new Response(JSON.stringify({ ok: true }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': sessionCookie(token, url.protocol === 'https:') } });
+      } catch (error) { return json({ error: error.code || 'PASSWORD_CHANGE_FAILED', message: publicMessage(error, '修改失败，请稍后再试。') }, error.code === 'AUTH_REQUIRED' ? 401 : error instanceof ReportInputError ? 422 : 503); }
+    }
+    if (request.method === 'POST' && url.pathname === '/api/admin/users/reset-password') {
+      if (!sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);
+      try {
+        const adminId = await userFromSession(request, env);
+        await requireRole(env.DB, adminId, 'admin');
+        const result = await adminResetPassword(env.DB, (await request.json().catch(() => ({}))).loginName);
+        await env.DB.prepare(`INSERT INTO audit_events (id, user_id, event_type, subject_type, subject_id, metadata_json, created_at) VALUES (?, ?, 'password_reset_by_admin', 'user', ?, '{}', ?)`)
+          .bind(crypto.randomUUID(), adminId, result.loginName, new Date().toISOString()).run();
+        return json({ ok: true, ...result });
+      } catch (error) { return json({ error: error.code || 'RESET_FAILED', message: publicMessage(error, '重置失败。') }, error.code === 'AUTH_REQUIRED' ? 401 : error.code === 'REVIEWER_REQUIRED' ? 403 : error instanceof ReportInputError ? 422 : 503); }
+    }
+    if (request.method === 'GET' && url.pathname === '/api/me') {
+      try {
+        const userId = await userFromSession(request, env);
+        if (!env.DB?.prepare) throw new ReportInputError('DATABASE_NOT_CONFIGURED', '账户数据库尚未连接。');
+        const result = await env.DB.prepare('SELECT phone, phone_verified_at, login_name, contact_phone FROM users WHERE id = ? LIMIT 1').bind(userId).all();
+        const user = result?.results?.[0];
+        if (!user) throw new ReportInputError('AUTH_REQUIRED', '登录会话已失效，请重新登录。');
+        const contact = String(user.contact_phone || '');
+        const roles = ((await env.DB.prepare('SELECT role FROM user_roles WHERE user_id = ?').bind(userId).all()).results || []).map(row => row.role);
+        return json({ ok: true, user: { roles, loginName: user.login_name || null, phoneLast4: user.login_name ? null : String(user.phone).slice(-4), contactPhoneMasked: contact ? `${contact.slice(0, 3)}****${contact.slice(-4)}` : null, verifiedAt: user.phone_verified_at } });
+      } catch (error) { return json({ error: error.code || 'AUTH_REQUIRED', message: publicMessage(error, '请先登录。') }, error.code === 'DATABASE_NOT_CONFIGURED' ? 503 : 401); }
+    }
+    if (request.method === 'GET' && url.pathname === '/api/entitlements') {
+      try {
+        const userId = await userFromSession(request, env);
+        return json({ ok: true, entitlements: await listEntitlements(env.DB, userId) });
+      } catch (error) { return json({ error: error.code || 'AUTH_REQUIRED', message: publicMessage(error, '请先登录。') }, error.code === 'DATABASE_NOT_CONFIGURED' ? 503 : 401); }
+    }
+    if (request.method === 'POST' && url.pathname === '/api/orders') {
+      return json({ error: 'PAYMENT_NOT_CONFIGURED', message: '请使用支付宝网页支付接口创建订单。' }, 503);
+    }
+    if (request.method === 'GET' && /^\/api\/reports\/jobs\/[^/]+$/.test(url.pathname)) {
+      try {
+        const userId = await userFromSession(request, env);
+        const job = await readJob(env.DB, userId, decodeURIComponent(url.pathname.split('/').at(-1)));
+        if (job.status === 'running') return json({ ok: true, status: 'running' });
+        if (job.status === 'failed') return json({ ok: true, status: 'failed', error: job.error_code, message: job.error_message });
+        // 完成时按「现在」的权益决定给完整版还是预览版：用户可能在等待期间已经付款或兑换。
+        const saved = await readOwnedReport(env.DB, userId, job.report_id);
+        const stage = reportStage(saved);
+        const unlocked = await hasDownloadAccess(env.DB, userId, stage, saved.provinceCode);
+        return json({ ok: true, status: 'done', reportId: saved.id, stage, unlocked, report: unlocked ? saved.report : previewReport(saved.report) });
+      } catch (error) { return json({ error: error.code || 'JOB_UNAVAILABLE', message: publicMessage(error, '无法读取生成进度。') }, error.code === 'AUTH_REQUIRED' ? 401 : error.code === 'JOB_NOT_FOUND' ? 404 : 503); }
+    }
+    if (request.method === 'GET' && url.pathname === '/api/reports') {
+      try {
+        const userId = await userFromSession(request, env);
+        return json({ ok: true, reports: await listOwnedReports(env.DB, userId, url.searchParams.get('limit')) });
+      } catch (error) { return json({ error: error.code || 'REPORTS_UNAVAILABLE', message: publicMessage(error, '无法读取报告列表。') }, error.code === 'AUTH_REQUIRED' ? 401 : 503); }
+    }
+    if (request.method === 'GET' && /^\/api\/reports\/[^/]+$/.test(url.pathname)) {
+      try {
+        const userId = await userFromSession(request, env);
+        const report = await readOwnedReport(env.DB, userId, url.pathname.split('/').at(-1));
+        const stage = reportStage(report);
+        const unlocked = await hasDownloadAccess(env.DB, userId, stage, report.provinceCode);
+        return json({ ok: true, report: unlocked ? { ...report, stage, unlocked } : { ...report, stage, unlocked, report: previewReport(report.report) } });
+      } catch (error) { return json({ error: error.code || 'REPORT_NOT_FOUND', message: publicMessage(error, '无法读取报告。') }, error.code === 'AUTH_REQUIRED' ? 401 : error.code === 'DATABASE_NOT_CONFIGURED' ? 503 : 404); }
+    }
+    if (request.method === 'GET' && url.pathname === '/api/internal/fact-candidates') {
+      try {
+        const userId = await userFromSession(request, env);
+        await requireRole(env.DB, userId, 'fact_reviewer');
+        return json({ ok: true, items: await pendingCandidates(env.DB, {
+          province: url.searchParams.get('province'),
+          factType: url.searchParams.get('factType'),
+          limit: url.searchParams.get('limit')
+        }) });
+      } catch (error) { return json({ error: error.code || 'REVIEW_QUEUE_FAILED', message: publicMessage(error, '无法读取审核队列。') }, error.code === 'AUTH_REQUIRED' ? 401 : error.code === 'REVIEWER_REQUIRED' ? 403 : 422); }
+    }
+    if (request.method === 'GET' && url.pathname === '/api/internal/fact-candidates/summary') {
+      try {
+        const userId = await userFromSession(request, env);
+        await requireRole(env.DB, userId, 'fact_reviewer');
+        return json({ ok: true, ...(await candidateSummary(env.DB)) });
+      } catch (error) { return json({ error: error.code || 'REVIEW_SUMMARY_FAILED', message: publicMessage(error, '无法读取审核进度。') }, error.code === 'AUTH_REQUIRED' ? 401 : error.code === 'REVIEWER_REQUIRED' ? 403 : 422); }
+    }
+    // 按页审核：页列表、某页全部候选、整页提交。
+    if (request.method === 'GET' && (url.pathname === '/api/internal/fact-candidates/pages' || url.pathname === '/api/internal/fact-candidates/page')) {
+      try {
+        const userId = await userFromSession(request, env);
+        await requireRole(env.DB, userId, 'fact_reviewer');
+        if (url.pathname.endsWith('/pages')) return json({ ok: true, pages: await pendingPages(env.DB, { province: url.searchParams.get('province'), keyword: url.searchParams.get('keyword') }) });
+        return json({ ok: true, items: await pageCandidates(env.DB, { snapshotId: url.searchParams.get('snapshot'), page: url.searchParams.get('page') }) });
+      } catch (error) { return json({ error: error.code || 'REVIEW_QUEUE_FAILED', message: publicMessage(error, '无法读取审核队列。') }, error.code === 'AUTH_REQUIRED' ? 401 : error.code === 'REVIEWER_REQUIRED' ? 403 : 422); }
+    }
+    // 随机抽查 + 批量通过
+    if (request.method === 'GET' && (url.pathname === '/api/internal/fact-candidates/snapshots' || url.pathname === '/api/internal/fact-candidates/sample')) {
+      try {
+        const userId = await userFromSession(request, env);
+        await requireRole(env.DB, userId, 'fact_reviewer');
+        if (url.pathname.endsWith('/snapshots')) return json({ ok: true, snapshots: await listSnapshots(env.DB) });
+        return json({ ok: true, sample: await sampleStatus(env.DB, { snapshotId: url.searchParams.get('snapshot') }) });
+      } catch (error) { return json({ error: error.code || 'REVIEW_QUEUE_FAILED', message: publicMessage(error, '无法读取抽查进度。') }, error.code === 'AUTH_REQUIRED' ? 401 : error.code === 'REVIEWER_REQUIRED' ? 403 : 422); }
+    }
+    if (request.method === 'POST' && (url.pathname === '/api/internal/fact-candidates/sample' || url.pathname === '/api/internal/fact-candidates/bulk-approve')) {
+      if (!sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);
+      try {
+        const userId = await userFromSession(request, env);
+        await requireRole(env.DB, userId, 'fact_reviewer');
+        const input = await request.json().catch(() => ({}));
+        if (url.pathname.endsWith('/sample')) return json({ ok: true, sample: await drawSample(env.DB, { snapshotId: input.snapshotId, userId }) });
+        return json({ ok: true, result: await bulkApprove(env.DB, { snapshotId: input.snapshotId, userId, input }) });
+      } catch (error) { return json({ error: error.code || 'FACT_REVIEW_FAILED', message: publicMessage(error, '操作失败。') }, error.code === 'AUTH_REQUIRED' ? 401 : error.code === 'REVIEWER_REQUIRED' ? 403 : 422); }
+    }
+    if (request.method === 'POST' && url.pathname === '/api/internal/fact-candidates/review-batch') {
+      if (!sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);
+      try {
+        const userId = await userFromSession(request, env);
+        await requireRole(env.DB, userId, 'fact_reviewer');
+        const input = await request.json().catch(() => ({}));
+        return json({ ok: true, result: await reviewCandidates(env.DB, { ids: input.ids, reviewerId: userId, input }) });
+      } catch (error) { return json({ error: error.code || 'FACT_REVIEW_FAILED', message: publicMessage(error, '无法提交审核结果。') }, error.code === 'AUTH_REQUIRED' ? 401 : error.code === 'REVIEWER_REQUIRED' ? 403 : 422); }
+    }
+    if (request.method === 'POST' && /^\/api\/internal\/fact-candidates\/[^/]+\/review$/.test(url.pathname)) {
+      if (!sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);
+      try {
+        const userId = await userFromSession(request, env);
+        await requireRole(env.DB, userId, 'fact_reviewer');
+        const candidateId = decodeURIComponent(url.pathname.split('/')[4]);
+        const input = await request.json().catch(() => ({}));
+        return json({ ok: true, result: await reviewCandidate(env.DB, { candidateId, reviewerId: userId, input }) });
+      } catch (error) { return json({ error: error.code || 'FACT_REVIEW_FAILED', message: publicMessage(error, '无法提交审核结果。') }, error.code === 'AUTH_REQUIRED' ? 401 : error.code === 'REVIEWER_REQUIRED' ? 403 : 422); }
+    }
+    if (request.method === 'POST' && (url.pathname === '/api/reports/generate' || url.pathname === '/api/internal/reports/quality-check')) {
+      // /generate accepts only a family profile; facts are fetched from D1.
+      // The separately named internal route permits a synthetic evidence pack
+      // solely for controlled model-quality checks.
+      if (env.REPORTS_ENABLED !== 'true') {
+        return json({ error: 'REPORTS_NOT_ENABLED', message: 'AI 报告服务尚未开放。' }, 503);
+      }
+      const internalQualityCheck = url.pathname === '/api/internal/reports/quality-check';
+      if (!internalQualityCheck && !sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);
+      if (internalQualityCheck && (!env.REPORTS_INTERNAL_TEST_TOKEN || request.headers.get('x-report-test-token') !== env.REPORTS_INTERNAL_TEST_TOKEN)) {
+        return json({ error: 'REPORT_AUTH_REQUIRED', message: '报告服务需要已验证的访问权限。' }, 401);
+      }
+      try {
+        const input = await request.json().catch(() => { throw new ReportInputError('INVALID_BODY', '报告请求格式不正确。'); });
+        const userId = internalQualityCheck ? null : await userFromSession(request, env);
+        const profile = sanitizeFamilyProfile(input.profile);
+        let reportProductId = input.productId;
+        let unlocked = true;
+        if (!internalQualityCheck) {
+          const verified=await env.DB.prepare('SELECT id FROM users WHERE id=? AND (phone_verified_at IS NOT NULL OR password_hash IS NOT NULL)').bind(userId).all();
+          if(!verified.results?.length)throw new ReportInputError('AUTH_REQUIRED','请先登录有效账户。');
+          // 本省还没有人工核验过的选科要求时，报告只会是一堆「待核验」，不生成，也就不会让家长为空报告付费。
+          if (profile.stage === 'selection') {
+            const covered = await env.DB.prepare(`SELECT COUNT(*) AS n FROM official_facts f JOIN official_fact_snapshots s ON s.id = f.snapshot_id
+              WHERE f.active = 1 AND f.verification_status = 'human_verified' AND s.status = 'published' AND f.fact_type = 'program_requirement'
+                AND (f.province_code = ? OR f.province_code = 'ALL') AND f.stage IN ('selection', 'all')`).bind(profile.provinceCode).all();
+            if (Number(covered.results?.[0]?.n || 0) < provinceOpenMin(env)) throw new ReportInputError('PROVINCE_NOT_COVERED', '你所在省份的选科要求还在核验中，暂时不能生成报告。可以先登记，开通时第一时间通知你。');
+          }
+          // 高一：免费生成，网页上看预览，付款下载后解锁完整版。高三：内测阶段仍需兑换码开通。
+          let entitlement = null;
+          try { entitlement = await requireStageEntitlement(env.DB, userId, profile.stage, profile.provinceCode); }
+          catch (error) { if (!(error.code === 'ENTITLEMENT_REQUIRED' && profile.stage === 'selection')) throw error; }
+          reportProductId = entitlement ? entitlement.productId : 'selection-starter-19-9';
+          unlocked = Boolean(entitlement);
+          await requireReportQuota(env.DB, userId, env, !entitlement);
+        }
+        if (internalQualityCheck) {
+          // 内部质量检查仍是同步接口：只给受控脚本用，不面向家长。
+          const reportRequest = validateEvidenceRequest(input);
+          const { report, quality, provenance } = await generateReviewedReport(env, reportRequest);
+          if (!quality.pass) return json({ error: 'REPORT_QUALITY_BLOCKED', message: '报告复核未通过，已停止展示。请补充资料或稍后重试。', issues: quality.issues }, 422);
+          return json({ ok: true, reportId: null, reportRequestId: reportRequest.reportRequestId, report, quality: { reviewed: true, issues: quality.issues }, provenance });
+        }
+        // 面向家长的生成改为异步：上面的登录、省份、权益、额度检查都已同步做完，
+        // 这里建一个任务立刻返回，模型调用在后台进行，浏览器用 /api/reports/jobs/:id 轮询。
+        const requestId = typeof input.reportRequestId === 'string' && input.reportRequestId.trim() ? input.reportRequestId.trim().slice(0, 120) : crypto.randomUUID();
+        const existing = await findJobByRequest(env.DB, userId, requestId);
+        if (existing) return json({ ok: true, jobId: existing.id, status: 'running' }, 202);
+        await requireNoRunningJob(env.DB, userId);
+        const jobId = await createJob(env.DB, { userId, requestId, stage: profile.stage, unlocked });
+        const task = (async () => {
+          try {
+            const evidencePack = await buildServerEvidencePack(env.DB, profile);
+            const reportRequest = validateEvidenceRequest({ productId: reportProductId, reportRequestId: requestId, profile: { ...profile, ...evidencePack.profileNotes }, evidencePack });
+            const { report, quality, provenance } = await generateReviewedReport(env, reportRequest);
+            if (!quality.pass) { await failJob(env.DB, jobId, 'REPORT_QUALITY_BLOCKED', '报告复核未通过，已停止展示。请补充资料或稍后重试，这次不计入额度。'); return; }
+            // 高一的组合表、门类表、目标逐条、历年投档是程序算的，原样存进报告，由页面直接画表（不经过 AI 改写）。
+            if (evidencePack.analysis) report.analysis = evidencePack.analysis;
+            const reportId = await saveReport(env.DB, { userId, provinceCode: profile.provinceCode, factSnapshotVersion: evidencePack.snapshotVersions.join(','), productId: reportRequest.productId, input: reportRequest.profile, report, quality, provenance });
+            await finishJob(env.DB, jobId, reportId);
+          } catch (error) {
+            if (!(error instanceof ReportInputError)) console.error('[report-job]', jobId, error);
+            await failJob(env.DB, jobId, error.code || 'REPORT_GENERATION_FAILED', error instanceof ReportInputError ? error.message : '报告生成失败，请稍后重试。这次不计入额度。').catch(() => {});
+          }
+        })();
+        if (ctx?.waitUntil) ctx.waitUntil(task);
+        return json({ ok: true, jobId, status: 'running' }, 202);
+      } catch (error) {
+        if (error instanceof ReportInputError) {
+          const status = { AUTH_REQUIRED: 401, ENTITLEMENT_REQUIRED: 403, REPORT_RATE_LIMITED: 429, REPORT_IN_PROGRESS: 409, AI_NOT_CONFIGURED: 503, MODEL_TIMEOUT: 504, MODEL_NETWORK_ERROR: 502, MODEL_UPSTREAM_ERROR: 502 };
+          return json({ error: error.code, message: error.message, ...(error.jobId ? { jobId: error.jobId } : {}) }, status[error.code] || 422);
+        }
+        console.error('[report-generate]', error);
+        return json({ error: 'REPORT_GENERATION_FAILED', message: '报告生成失败，请稍后重试。' }, 500);
+      }
+    }
+    return json({ error: 'NOT_FOUND' }, 404);
+  },
+};

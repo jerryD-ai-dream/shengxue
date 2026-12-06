@@ -1,0 +1,28 @@
+[
+  {
+    "file": "BJ-2026-bkptp-toudang.pdf",
+    "url": "https://www.bjeea.cn/uploads/soft/260720/2026%E5%B9%B4%E5%8C%97%E4%BA%AC%E5%B8%82%E9%AB%98%E6%8B%9B%E6%9C%AC%E7%A7%91%E6%99%AE%E9%80%9A%E6%89%B9%E5%BD%95%E5%8F%96%E6%8A%95%E6%A1%A3%E7%BA%BF.pdf",
+    "page": "https://www.bjeea.cn/html/gkgz/tzgg/2026/0720/88283.html",
+    "title": "2026年北京市高招本科普通批录取投档线",
+    "publisher": "北京教育考试院",
+    "published": "2026-07-20",
+    "year": 2026,
+    "bytes": 791759,
+    "sha256": "d21ccadae9da0b60e1e1ae556d1d0efeb144800d198c1b025a3dec2239288d62",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-04T06:13:16.705Z"
+  },
+  {
+    "file": "BJ-2025-bkptp-toudang.pdf",
+    "url": "https://www.bjeea.cn/uploads/soft/250720/178-250H0201058.pdf",
+    "page": "https://www.bjeea.cn/html/gkgz/tzgg/2025/0720/87252.html",
+    "title": "2025年北京市高招本科普通批录取投档线",
+    "publisher": "北京教育考试院",
+    "published": "2025-07-20",
+    "year": 2025,
+    "bytes": 702514,
+    "sha256": "4d2fe5bacb8c50f6ff7c4a30a864a7b3a074fb4cfd1a98285ddff27fba61c277",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-04T06:41:34.342Z"
+  }
+]

@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>升学有据-高中成长规划</title>
+  <meta name="description" content="面向高中家庭的成长与志愿规划工具：以官方来源、数据边界和家庭画像为基础，按省份逐步核验与开放。">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <nav class="hero-topline" aria-label="顶部导航">
+        <div class="brand-group">
+          <a href="index.html" class="eyebrow">升学有据 · 高中成长规划</a>
+          <span class="hero-badge">全国数据持续接入</span>
+        </div>
+        <div class="top-nav-links">
+          <a href="#journey" class="hero-link">按阶段开始</a>
+          <a href="#province-hub" class="hero-link">省份台账</a>
+          <a href="sample-report.html" class="hero-link">报告样例</a>
+          <a href="auth.html" class="nav-auth-btn">登录 / 注册</a>
+        </div>
+      </nav>
+
+      <div class="hero-body">
+        <h1>同样的分数，有人只是做完选择，<br><em>有人却多保住了几条未来的路。</em></h1>
+        <p class="lede">从高一选科到高三志愿核验，把孩子画像、专业通道、历史位次与招生限制放在一起核对，减少“信息没看全却报错”的遗憾。</p>
+        <div class="hero-actions">
+          <a class="hero-cta" href="family.html?stage=selection">免费生成高一选科报告 →</a>
+          <a class="hero-secondary-link" href="#journey">按年级查看全部功能</a>
+        </div>
+        <div class="hero-meta">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>高一选科报告按省开通 · 高三志愿报告内测中 · <strong>不提供录取承诺</strong></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 第一层：按阶段分流 -->
+    <section class="site-map" id="journey" aria-label="全站导航">
+      <div class="section-intro">
+        <div class="kicker">全站导航 · 分阶段入口</div>
+        <h2>先按孩子所处阶段开始</h2>
+        <p>高一选科报告已开放，按省逐步开通；高三志愿报告内测中。</p>
+      </div>
+      <div class="journey-grid">
+        <a href="family.html?stage=selection" class="journey-card main-route">
+          <span class="status-pill is-open">高一 · 已开放</span>
+          <h3>选科与个人画像</h3>
+          <p>把孩子的兴趣、学科表现和目标专业的选科要求放在一起比较。已核验的省份可以直接生成 AI 报告。</p>
+          <b>免费生成高一报告 →</b>
+        </a>
+        <a href="planning.html?stage=admission" class="journey-card is-preview">
+          <span class="status-pill is-building">高三 · 内测中</span>
+          <h3>志愿研究与官方核验</h3>
+          <p>凭内测码生成志愿报告；没有内测码可以先看数据覆盖和资料准备清单，或登记内测。</p>
+          <b>查看高三数据建设 →</b>
+        </a>
+        <a href="planning.html?stage=selection" class="journey-card">
+          <span class="status-pill is-neutral">高二 · 方向校正</span>
+          <h3>方向验证与调整</h3>
+          <p>记录专业体验、复核选科通道、比较画像变化。</p>
+          <b>进入复评规划 →</b>
+        </a>
+        <a href="planning.html#history" class="journey-card">
+          <span class="status-pill is-neutral">家长档案</span>
+          <h3>家庭决策档案</h3>
+          <p>保存报告、对比变化、登记章程来源与待核验项。</p>
+          <b>进入成长档案 →</b>
+        </a>
+      </div>
+    </section>
+
+    <!-- 第二层：高一核心开放服务 + 家长起点自测 + 官方投档查询 -->
+    <section class="offer-grid" id="selection-product">
+      <div class="offer-copy">
+        <div class="kicker">高一选科规划 · 正式开放</div>
+        <h2>高一上结束，先别让一次选科过早关掉未来方向。</h2>
+        <p>从孩子画像、方向探索、学科证据到官方资料核验，先生成一份家庭可以反复讨论的选科资料。公开浏览无需登录；下载或保存云端资料使用兑换码。</p>
+      </div>
+      <div class="price-card">
+        <span class="status-pill is-open">公开浏览免费</span>
+        <h3>先免费用，满意再下载完整版</h3>
+        <p>资料、试算和 AI 报告预览都免费；需要完整报告时，在下载那一步开通，也可以用兑换码。</p>
+        <a class="primary price-cta-link" href="services.html">免费和完整版有什么区别 →</a>
+      </div>
+    </section>
+
+    <section class="parent-start">
+      <div class="parent-start-copy">
+        <div class="kicker">给家长的起点 · 约 1 分钟</div>
+        <h2>先回答三个问题，再开始查学校</h2>
+        <p>孩子的选科是什么？最想保住的是专业、学校还是城市？家庭能接受的四年预算是多少？</p>
+      </div>
+      <div class="start-actions">
+        <button class="hero-cta btn-sm" id="open-profile" type="button">开始个人自测</button>
+        <button class="start-chip" data-jump="major" type="button">先看专业</button>
+        <button class="start-chip" data-jump="school" type="button">再看学校</button>
+        <button class="start-chip" data-jump="rules" type="button">先懂规则</button>
+      </div>
+    </section>
+
+    <section class="profile-test" id="profile-test" hidden>
+      <div class="kicker">个人情况自测 · 约 1 分钟</div>
+      <h2>先整理你的情况，再看推荐</h2>
+      <p class="check-intro">只填写报考相关信息，不需要姓名、电话等个人身份信息。结果是信息整理和查询顺序建议，不是录取预测。</p>
+      <div class="profile-grid">
+        <label>山东省内位次（可暂不填）<input id="p-rank" inputmode="numeric" placeholder="例如：12000"></label>
+        <label>选科组合
+          <select id="p-subject">
+            <option value="物化生">物理 + 化学 + 生物</option>
+            <option value="物化地">物理 + 化学 + 地理</option>
+            <option value="物生地">物理 + 生物 + 地理</option>
+            <option value="史地政">历史 + 地理 + 政治</option>
+            <option value="史地生">历史 + 地理 + 生物</option>
+          </select>
+        </label>
+        <label>最看重什么
+          <select id="p-priority">
+            <option value="major">专业方向</option>
+            <option value="school">学校平台</option>
+            <option value="city">城市与就业</option>
+            <option value="cost">费用与性价比</option>
+          </select>
+        </label>
+        <label>家庭年预算
+          <select id="p-budget">
+            <option value="low">2 万元以内</option>
+            <option value="mid">2–5 万元</option>
+            <option value="high">5 万元以上</option>
+          </select>
+        </label>
+        <label>倾向方向
+          <select id="p-field">
+            <option value="engineering">工科与技术</option>
+            <option value="medicine">医学与健康</option>
+            <option value="education">师范与教育</option>
+            <option value="business">财经与管理</option>
+            <option value="undecided">还没想好</option>
+          </select>
+        </label>
+        <label>是否接受专业调剂
+          <select id="p-adjust">
+            <option value="no">尽量不接受</option>
+            <option value="yes">可以接受</option>
+            <option value="unknown">还不了解</option>
+          </select>
+        </label>
+        <label>是否优先留在山东
+          <select id="p-region">
+            <option value="shandong">优先山东</option>
+            <option value="nearby">山东及周边</option>
+            <option value="anywhere">全国都可以</option>
+          </select>
+        </label>
+      </div>
+      <div class="profile-actions">
+        <button class="primary" id="make-profile" type="button">生成我的情况摘要</button>
+        <button class="primary" id="make-report" type="button" hidden>生成家庭决策报告</button>
+      </div>
+      <div id="profile-result" class="profile-result" hidden></div>
+    </section>
+
+    <section class="decision-report" id="decision-report" hidden>
+      <div class="kicker">家庭决策报告</div>
+      <h2>把讨论变成一页可以复盘的记录</h2>
+      <div class="report-actions">
+        <span class="report-state">报告预览 · 本地生成</span>
+        <button class="btn-outline" id="print-report" type="button">打印 / 保存为 PDF</button>
+      </div>
+      <div id="report-content"></div>
+      <p class="report-note">这份报告用于家庭讨论和资料核验，不构成录取承诺。正式填报前，请逐条打开官方来源。</p>
+    </section>
+
+    <section class="official-query" id="official-query">
+      <div class="section-intro">
+        <div class="kicker">官方事实 · 历史投档记录</div>
+        <h2>历史投档记录，请直接查官方</h2>
+        <p class="check-intro">历史投档记录正在逐条迁入人工核验的事实库，迁移完成前本站不提供在线查询，避免把未经核对的数据当成依据。需要时请直接查看各省教育考试院发布的投档表，或在阳光高考查询院校与专业。</p>
+        <p><a class="btn-outline" href="https://gaokao.chsi.com.cn/gkxx/zc/ss/202007/20200716/1542552579.html" target="_blank" rel="noopener">31 个省级招办官网入口（阳光高考）↗</a></p>
+      </div>
+    </section>
+
+    <!-- 第三层：省份数据台账、高三建设进度与产品原则 -->
+    <section class="province-hub" id="province-hub">
+      <div class="section-intro">
+        <div class="kicker">按报名省份 · 数据透明台账</div>
+        <h2>先查看该省已有数据，再开始分析</h2>
+        <p>可建立全国画像；只有核对并发布的事实才会进入报告，机器提取不等于可用数据。</p>
+      </div>
+
+      <div class="notice">
+        <strong>先说清楚：</strong>各省数据按核对进度逐步开通。只有本省的选科要求核对完成后，才能生成高一 AI 报告；其他省份可以先建画像、整理问题，并<a href="explore.html?type=province#beta-feedback">登记开通</a>。页面中的“选科提示”是理解入口，不是最终报考结论。
+      </div>
+
+      <div class="province-grid-home">
+        <a href="family.html?stage=selection">
+          <div class="province-head"><strong>北京</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>已人工核验</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="shandong-selection.html">
+          <div class="province-head"><strong>山东</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>进入山东 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=ZJ">
+          <div class="province-head"><strong>浙江</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=HA">
+          <div class="province-head"><strong>河南</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=GD">
+          <div class="province-head"><strong>广东</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=HE">
+          <div class="province-head"><strong>河北</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=JS">
+          <div class="province-head"><strong>江苏</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=SC">
+          <div class="province-head"><strong>四川</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>用全国汇总表，非四川本省清单</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=NM">
+          <div class="province-head"><strong>内蒙古</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=LN">
+          <div class="province-head"><strong>辽宁</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=HL">
+          <div class="province-head"><strong>黑龙江</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=AH">
+          <div class="province-head"><strong>安徽</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=FJ">
+          <div class="province-head"><strong>福建</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=HB">
+          <div class="province-head"><strong>湖北</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=HN">
+          <div class="province-head"><strong>湖南</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=GX">
+          <div class="province-head"><strong>广西</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=HI">
+          <div class="province-head"><strong>海南</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=CQ">
+          <div class="province-head"><strong>重庆</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=SN">
+          <div class="province-head"><strong>陕西</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=XJ">
+          <div class="province-head"><strong>新疆</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=TJ">
+          <div class="province-head"><strong>天津</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=JL">
+          <div class="province-head"><strong>吉林</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=GS">
+          <div class="province-head"><strong>甘肃</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="family.html?stage=selection&province=JX">
+          <div class="province-head"><strong>江西</strong><span class="status-pill is-open">已开通</span></div>
+          <span>2027 届专业选考要求<br>与官方原文机器比对一致</span>
+          <b>生成高一报告 →</b>
+        </a>
+        <a href="planning.html#coverage">
+          <div class="province-head"><strong>其他 7 省</strong><span class="status-pill is-neutral">逐步接入</span></div>
+          <span>可先建画像与目标<br>官方数据按省逐步接入</span>
+          <b>查看台账 →</b>
+        </a>
+      </div>
+
+      <div class="source-ledger" aria-label="信息来源状态">
+        <div>
+          <span class="ledger-label">数据状态</span>
+          <strong>知识库原型</strong>
+          <small>2027 正式招生信息陆续发布后逐条更新</small>
+        </div>
+        <a href="https://www.sdzk.cn/" target="_blank" rel="noopener">
+          <span>山东官方</span>
+          <strong>教育招生考试院 ↗</strong>
+          <small>政策、时间和志愿规则</small>
+        </a>
+        <a href="https://gaokao.chsi.com.cn/" target="_blank" rel="noopener">
+          <span>全国官方</span>
+          <strong>阳光高考 ↗</strong>
+          <small>高校、专业和章程入口</small>
+        </a>
+      </div>
+    </section>
+
+    <section class="risk-group" aria-label="高三建设路线">
+      <div class="risk-hook">
+        <div class="kicker">高三数据建设 · 正在逐渐开放</div>
+        <h2>志愿最贵的，不是填错学校，<br>是到最后才发现：这个专业根本不能报。</h2>
+        <p>选科、体检、单科、语种、校区、学费、政审或面试等条件，任何一项遗漏都可能让“看上去够得着”的专业变成无效志愿。高三志愿报告目前内测中，凭内测码使用；数据范围和资料准备工具公开可用。</p>
+        <a class="hero-cta" href="planning.html?stage=admission">查看高三资料建设进度 →</a>
+      </div>
+
+      <div class="steps">
+        <div class="kicker">高三建设路线 · 三步了解</div>
+        <div class="step-grid">
+          <article>
+            <span class="step-num">STEP 01</span>
+            <h3>查看研究框架</h3>
+            <p>选择报名省份、届别、目标方向和家庭预算，了解需准备的信息。</p>
+            <a href="planning.html?stage=admission">查看研究工具 →</a>
+          </article>
+          <article>
+            <span class="step-num">STEP 02</span>
+            <h3>查看资料与缺口</h3>
+            <p>区分已有事实、待核验条件和仍待补齐的数据。</p>
+            <a href="planning.html#coverage">查看数据覆盖 →</a>
+          </article>
+          <article>
+            <span class="step-num">STEP 03</span>
+            <h3>查看报告样例</h3>
+            <p>先看一份真实生成的高三报告长什么样。</p>
+            <a href="sample-report.html">先看报告样例 →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="difference">
+      <div class="difference-head">
+        <div>
+          <div class="kicker">产品理念 · 边界与依据</div>
+          <h2>不是一个只会报“冲稳保”的计算器</h2>
+          <p class="check-intro">我们把家长真正需要核对的事实、风险与来源整理成可复盘的家庭决策记录，聚焦四件事：看得懂、查得到、能解释、可复盘。</p>
+        </div>
+        <a class="btn-outline" href="planning.html#coverage">查看实际数据覆盖与待补项目 →</a>
+      </div>
+      <div class="difference-grid">
+        <article>
+          <span class="diff-num">01</span>
+          <h3>区分历史记录与整理建议</h3>
+          <p>历史投档记录附原表链接与行号；知识库卡片是待核验的整理说明，官方首页仅为查询入口。</p>
+        </article>
+        <article>
+          <span class="diff-num">02</span>
+          <h3>把“为什么推荐”说清楚</h3>
+          <p>展示匹配原因、冲突条件和下一步核验项，不只给一个冷冰冰的名单。</p>
+        </article>
+        <article>
+          <span class="diff-num">03</span>
+          <h3>先做家庭决策，再做志愿方案</h3>
+          <p>专业、学校、城市、费用的取舍由家庭确认，系统不替家长做价值判断。</p>
+        </article>
+        <article>
+          <span class="diff-num">04</span>
+          <h3>依据可追溯，结论有边界</h3>
+          <p>不承诺录取、不伪造精确概率，明确区分官方事实、系统推导与建议。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 第四层：知识库浏览、冷门专业雷达、自查与轻量本地工作台 -->
+    <section class="kb-section" id="library" aria-label="知识库检索">
+      <div class="section-intro">
+        <div class="kicker">公开知识库 · 持续补充</div>
+        <h2>按专业、学校与山东规则自主检索</h2>
+      </div>
+
+      <nav class="tabs" aria-label="知识库分类">
+        <button class="tab is-active" data-view="major" type="button">专业知识库 <span>8</span></button>
+        <button class="tab" data-view="school" type="button">学校知识库 <span>8</span></button>
+        <button class="tab" data-view="rules" type="button">山东填报规则 <span>5</span></button>
+      </nav>
+
+      <div class="toolbar">
+        <label class="search">
+          <span aria-hidden="true">⌕</span>
+          <input id="search" type="search" placeholder="搜专业、学校、城市或关键词…">
+        </label>
+        <div class="filters" id="filters"></div>
+        <button class="clear" id="clear" type="button">清空筛选</button>
+      </div>
+
+      <div class="summary">
+        <span id="count">显示 8 条</span>
+        <span class="updated">知识库更新时间：2026-10-24</span>
+      </div>
+
+      <div id="cards" class="cards" aria-live="polite"></div>
+
+      <section class="comparison-panel" id="comparison-panel" hidden>
+        <div class="kicker">对比工作台</div>
+        <h2>把候选放在一起看</h2>
+        <p class="check-intro">对比只整理公开信息，不替你判断哪所学校“最好”。</p>
+        <div id="comparison-content"></div>
+      </section>
+    </section>
+
+    <section class="cold-major" id="cold-major">
+      <div class="section-intro">
+        <div class="kicker">免费探索 · 冷门专业雷达</div>
+        <h2>别只盯着热门专业，先了解这 4 个方向</h2>
+        <p class="check-intro">这些方向不是“低分捷径”，而是值得进一步核验的专业入口。每张卡都提供官方查询入口，正式填报前请打开当年招生章程。</p>
+      </div>
+      <div class="cold-grid">
+        <article>
+          <span>方向 01</span>
+          <h3>海洋技术</h3>
+          <p>适合对海洋观测、环境与工程技术感兴趣的学生。</p>
+          <div class="cold-links">
+            <a href="https://gaokao.chsi.com.cn/zyk/zybk/" target="_blank" rel="noopener">阳光高考专业库 ↗</a>
+            <a href="https://www.moe.gov.cn/" target="_blank" rel="noopener">教育部官网 ↗</a>
+          </div>
+        </article>
+        <article>
+          <span>方向 02</span>
+          <h3>核工程与核技术</h3>
+          <p>工科基础要求高，需重点了解培养方向、就业区域与安全规范。</p>
+          <div class="cold-links">
+            <a href="https://gaokao.chsi.com.cn/zyk/zybk/" target="_blank" rel="noopener">阳光高考专业库 ↗</a>
+            <a href="https://www.moe.gov.cn/" target="_blank" rel="noopener">教育部官网 ↗</a>
+          </div>
+        </article>
+        <article>
+          <span>方向 03</span>
+          <h3>密码科学与技术</h3>
+          <p>连接数学、计算机与网络安全，适合愿意长期学习的学生。</p>
+          <div class="cold-links">
+            <a href="https://gaokao.chsi.com.cn/zyk/zybk/" target="_blank" rel="noopener">阳光高考专业库 ↗</a>
+            <a href="https://www.moe.gov.cn/" target="_blank" rel="noopener">教育部官网 ↗</a>
+          </div>
+        </article>
+        <article>
+          <span>方向 04</span>
+          <h3>农业智能装备工程</h3>
+          <p>交叉机械、自动化与农业场景，重点核对学校实验与实践条件。</p>
+          <div class="cold-links">
+            <a href="https://gaokao.chsi.com.cn/zyk/zybk/" target="_blank" rel="noopener">阳光高考专业库 ↗</a>
+            <a href="https://www.moe.gov.cn/" target="_blank" rel="noopener">教育部官网 ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="checklist">
+      <div class="kicker">填报前自查</div>
+      <h2>8 个问题，避免最后一步出错</h2>
+      <p class="check-intro">这不是录取预测，只是把容易漏掉的核对动作列出来。勾选结果只保存在当前页面。</p>
+      <div id="check-items" class="check-items"></div>
+      <div id="check-result" class="check-result">已完成 0 / 8 项</div>
+    </section>
+
+    <section class="pro-workspace" id="pro-workspace">
+      <div class="pro-head">
+        <div>
+          <div class="kicker">辅助工具 · 进阶体验工作台</div>
+          <h2>把目标、来源、报告和家庭分工留在一起</h2>
+          <p class="check-intro"><strong>使用说明：</strong>内容只保存在当前浏览器，换设备或清除浏览器数据后无法找回。没有自动监测、跨设备同步或多人协作。</p>
+        </div>
+        <span class="status-pill is-neutral">本地体验模式</span>
+      </div>
+      <div class="pro-grid">
+        <article class="pro-panel">
+          <h3>目标与来源书签</h3>
+          <p>将重点学校或专业与官方来源链接保存到这里，下一轮填报时逐项复核。</p>
+          <div class="track-form">
+            <input id="track-label" maxlength="80" placeholder="目标：例如山东大学·计算机类">
+            <input id="track-url" type="url" placeholder="粘贴官方来源链接">
+            <button class="primary" id="track-add" type="button">保存目标</button>
+          </div>
+          <div id="tracked-list" class="tracked-list"><p class="pro-empty">尚未跟踪任何目标。</p></div>
+        </article>
+        <article class="pro-panel">
+          <h3>报告历史</h3>
+          <p>生成家庭报告后，可保存生成时的输入和报告内容，刷新后可重新打开，最多保留 10 份。</p>
+          <button class="primary" id="archive-report" type="button">保存当前报告</button>
+          <div id="report-history" class="report-history"><p class="pro-empty">尚无已保存报告。</p></div>
+        </article>
+        <article class="pro-panel">
+          <h3>家庭讨论待办（本机）</h3>
+          <p>把需要家长、学生或老师确认的事项写下来。</p>
+          <div class="task-form">
+            <input id="task-input" maxlength="80" placeholder="例如：核对山东大学 2027 招生章程">
+            <button class="primary" id="task-add" type="button">添加</button>
+          </div>
+          <div id="tasks-list" class="tasks-list"><p class="pro-empty">暂时没有待办。</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <div>
+        <div class="kicker">准备好了？</div>
+        <h2>先用免费自测，看看你们家最该从哪里开始</h2>
+        <p>不需要填写姓名和电话，结果只保存在当前页面。</p>
+      </div>
+      <button class="hero-cta" id="final-cta" type="button">开始我的自测 →</button>
+    </section>
+
+    <section class="pro-workspace beta-feedback" id="beta-feedback">
+      <div class="section-intro">
+        <div class="kicker">联系与反馈</div>
+        <h2>意见反馈 · 内测登记</h2>
+        <p class="check-intro">提交后直接送到我们这里，会逐条查看。请不要填写孩子姓名、身份证号或考生号。</p>
+      </div>
+      <div class="feedback-form">
+        <label>你想做什么
+          <select id="feedback-kind">
+            <option value="feedback">提意见或报告问题</option>
+            <option value="beta_admission">登记高三志愿内测</option>
+            <option value="province_request">希望开通我所在的省份</option>
+          </select>
+        </label>
+        <label id="feedback-province-field" hidden>所在省份
+          <select id="feedback-province"><option value="">请选择</option></select>
+        </label>
+        <label id="feedback-step-field">遇到问题的步骤
+          <select id="feedback-step">
+            <option>打开页面</option>
+            <option>免费自测</option>
+            <option>报告与打印</option>
+            <option>官方表查询</option>
+            <option>工作台保存</option>
+            <option>其他建议</option>
+          </select>
+        </label>
+        <label>问题或建议
+          <textarea id="feedback-text" maxlength="2000" rows="4" placeholder="做了什么、预期是什么、实际发生了什么"></textarea>
+        </label>
+        <label>联系方式<span id="feedback-contact-hint">（选填，方便我们回复你）</span>
+          <input id="feedback-contact" maxlength="60" placeholder="手机号或微信号">
+        </label>
+        <button class="primary" id="export-feedback" type="button">提交</button>
+        <p id="feedback-status" role="status"></p>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-principle">
+        <strong>数据原则：</strong>优先使用教育考试院、阳光高考和高校本科招生网的招生章程、选科要求与就业报告。本平台所有整理与提示均不构成录取承诺。
+      </div>
+      <div class="footer-links">
+        <a href="privacy.html">隐私与未成年人说明</a><a href="terms.html">用户协议</a>
+        <a href="service-boundary.html">服务边界</a>
+        <a href="data-method.html">数据与方法</a>
+        <a href="preparation.html">填报准备清单</a>
+        <a href="sample-report.html">报告样例 / 常见问题</a>
+        <a href="entity.html">经营主体信息</a>
+        <a href="#beta-feedback">联系与反馈</a>
+        <a href="https://gaokao.chsi.com.cn/" target="_blank" rel="noopener">阳光高考 ↗</a>
+        <a href="https://www.sdzk.cn/" target="_blank" rel="noopener">山东省教育招生考试院 ↗</a>
+      </div>
+    </footer>
+  </main>
+
+  <div class="intent-modal" id="intent-modal" hidden>
+    <div class="intent-dialog" role="dialog" aria-modal="true" aria-labelledby="trial-title">
+      <button class="modal-close" type="button" aria-label="关闭">×</button>
+      <div class="kicker">免费体验说明</div>
+      <h2 id="trial-title">免费体验高一选科工具</h2>
+      <p>无需姓名或手机号。报告、来源书签和待办仅保存在本浏览器；不会自动上传、发短信或同步给家庭成员。</p>
+      <p>正式资料在规划工具中生成：登录账户后生成，凭兑换码获取资料权限。</p>
+      <button class="primary" id="modal-start" type="button">开始免费自测</button>
+    </div>
+  </div>
+
+  <script src="app.js?v=20261204"></script>
+</body>
+</html>

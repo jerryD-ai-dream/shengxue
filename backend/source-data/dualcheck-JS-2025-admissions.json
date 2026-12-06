@@ -1,0 +1,26 @@
+{
+ "summary": {
+  "profile": "JS-2025",
+  "province": "JS",
+  "year": 2025,
+  "files": [
+   {
+    "file": "JS-2025-bk-lishi.pdf",
+    "pages": 36,
+    "methodARows": 1290,
+    "methodBRows": 1290
+   },
+   {
+    "file": "JS-2025-bk-wuli.pdf",
+    "pages": 82,
+    "methodARows": 3016,
+    "methodBRows": 3016
+   }
+  ],
+  "records": 4306,
+  "rowCountMatch": true,
+  "flagged": 0,
+  "notes": []
+ },
+ "issues": {}
+}

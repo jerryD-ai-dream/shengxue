@@ -1,0 +1,321 @@
+{
+  "note": "各省 2027 年及以后专业选考科目要求的官方来源。downloadedAt 当天下载，sha256 为下载文件的哈希。",
+  "HA": {
+    "file": "HA/HA-2027-requirements.xlsx",
+    "url": "https://xcoss.henan.gov.cn/typtfile/20250411/ffd023a7ab09435f983d16fc97200e26.xlsx",
+    "notice": "https://jyt.henan.gov.cn/2025/04-11/3147070.html",
+    "publisher": "河南省教育考试院",
+    "title": "2027年普通高校拟在豫招生专业选考科目要求",
+    "published": "2025-04-11",
+    "downloadedAt": "2026-12-03",
+    "sha256": "5bfbcc6d0e134824df2588ed0201aa3f65d15f4691509a0e0571ff01f9588b91"
+  },
+  "HE": {
+    "file": "HE/HE-2027-requirements.xlsx",
+    "url": "http://jyt.hebei.gov.cn/download.jsp?pathfile=/atm/7/20250211192848862.xlsx",
+    "notice": "http://jyt.hebei.gov.cn/col/1410097726928/2025/02/11/1739273398735.html",
+    "publisher": "河北省教育厅",
+    "title": "2027年拟在河北招生的普通高校招生专业选考科目要求",
+    "published": "2025-02-11",
+    "downloadedAt": "2026-12-03",
+    "sha256": "4a76c7c8f53c02386345735b149509a9129d4317762b6f33add05026cba69694"
+  },
+  "JS": {
+    "file": "JS/JS-2027-requirements.xlsx",
+    "url": "https://t1.chei.com.cn/news/getfile/2293352859-2293352858-7f107c1a94713f54042e42b0dba7802b.xlsx",
+    "notice": "https://www.jseea.cn/webfile/index/index_zkxx/2025-02-20/7298268759544827904.html",
+    "noticeMirror": "https://gaokao.chsi.com.cn/gkxx/zc/ss/202502/20250221/2293352858.html",
+    "publisher": "江苏省教育厅",
+    "title": "2027年拟在江苏招生的普通高校专业选考科目要求汇总表",
+    "published": "2025-02-20",
+    "downloadedAt": "2026-12-03",
+    "sha256": "102914d344201306fe497094c77f65c02b74151b7c33be4123acbf60079ef5cd",
+    "caveat": "江苏省教育考试院公告页上的附件链接返回 404，附件取自教育部阳光高考平台转载同一公告的附件。工作表 2“军队院校”格式不同（合并单元格、两列要求），未导入。"
+  },
+  "FJ": {
+    "notice": "https://jyt.fujian.gov.cn/ztzl/fjsgkzhgg/zctz/202502/t20250214_6715078.htm",
+    "publisher": "福建省教育厅",
+    "published": "2025-02-14",
+    "title": "2027年起拟在福建省招生的普通高校本科专业选考科目要求汇总表",
+    "files": [
+      {
+        "url": "https://jyt.fujian.gov.cn/ztzl/fjsgkzhgg/zctz/202502/P020250214608396422716.xlsx",
+        "name": "FJ-2027-requirements.xlsx",
+        "bytes": 1854062,
+        "sha256": "cfa1a05bcc747c26e6f2c52f7e4fb7e100d95d250df86e5717e8521371bb2117",
+        "magic": "PK......"
+      }
+    ],
+    "fetchedAt": "2026-12-04"
+  },
+  "HB": {
+    "notice": "https://jyt.hubei.gov.cn/bmdt/ztzl/gxzs/xxgk/ywgg/202502/t20250228_5559043.shtml",
+    "publisher": "湖北省教育厅",
+    "published": "2025-02-28",
+    "title": "2027年拟在鄂招生普通高校招生专业（类）选考科目要求汇总表",
+    "files": [
+      {
+        "url": "https://jyt.hubei.gov.cn/bmdt/ztzl/gxzs/xxgk/ywgg/202502/P020250228716086550082.xlsx",
+        "name": "HB-2027-requirements.xlsx",
+        "bytes": 2910382,
+        "sha256": "b8c1b291c095dc30456946db945c367e7094491e20a7c55f31a3adba64f4fb1b",
+        "magic": "PK......"
+      }
+    ],
+    "fetchedAt": "2026-12-04"
+  },
+  "HN": {
+    "notice": "http://jyt.hunan.gov.cn/sjyt/xxgk/tzgg/202501/t20250113_1153332.html",
+    "publisher": "湖南省教育厅",
+    "published": "2025-01-09",
+    "title": "拟来湖南招生高校“2027通用版”选考科目要求汇总表",
+    "files": [
+      {
+        "url": "https://cms.jyt.hunan.gov.cn/zcms/contentcore/resource/download?ID=125732",
+        "name": "HN-2027-requirements.bin",
+        "bytes": 2685364,
+        "sha256": "b7916c5dd92cc81c9a060684ab03c499ec7b0d1c70e78c4a740a7a5760642916",
+        "magic": "PK......"
+      }
+    ],
+    "fetchedAt": "2026-12-04"
+  },
+  "GX": {
+    "notice": "https://www.gxeea.cn/view/content_619_31285.htm",
+    "publisher": "广西壮族自治区教育厅（广西招生考试院）",
+    "published": "2025-03-13",
+    "title": "普通高校2027年拟在广西招生专业(类)选考科目要求指引(本科层次)",
+    "files": [
+      {
+        "url": "http://www.gxeea.cn/gallary/upload_images//619_31285_1741943551891.xlsx",
+        "name": "GX-2027-requirements.xlsx",
+        "bytes": 1568210,
+        "sha256": "158fcbf1e82d303478fbf228a98fcf4a69234f949cd09fb6fca41724ba9f9e4c",
+        "magic": "PK......"
+      }
+    ],
+    "fetchedAt": "2026-12-04"
+  },
+  "HI": {
+    "notice": "http://ea.hainan.gov.cn/ywdt/ptgkyjszsb/202502/t20250226_3823309.html",
+    "publisher": "海南省考试局",
+    "published": "2025-02-26",
+    "title": "2027年起拟在海南省招生的普通高校本科专业选考科目要求",
+    "files": [
+      {
+        "url": "http://ea.hainan.gov.cn/ywdt/ptgkyjszsb/202502/P020250226636852334405.xls",
+        "name": "HI-2027-requirements.xls",
+        "bytes": 4452352,
+        "sha256": "9287f7d4bea62eb7709f88d4a9a90ce104f6c59154a2979a746415b694bb2dc4",
+        "magic": "........"
+      }
+    ],
+    "fetchedAt": "2026-12-04"
+  },
+  "CQ": {
+    "notice": "https://www.cqksy.cn/web/article/2025-02/21/content_6474.html",
+    "publisher": "重庆市教育考试院",
+    "published": "2025-02-21",
+    "title": "2027年拟在渝招生普通高校招生专业（类）选考科目要求（本科）",
+    "files": [
+      {
+        "url": "https://www.cqksy.cn/uploadFile/site/2027xksm/2027gxzskm-BK.pdf",
+        "name": "CQ-2027-requirements.pdf",
+        "bytes": 33300875,
+        "sha256": "1137f994388d31b1f91f58c575888c92697d858c07dc6e91a351215523a3cb8e",
+        "magic": "%PDF-1.5"
+      }
+    ],
+    "fetchedAt": "2026-12-04"
+  },
+  "SN": {
+    "notice": "https://www.sneea.cn/info/1027/16005.htm",
+    "publisher": "陕西省教育考试院",
+    "published": "2025-04-07",
+    "title": "2027年起普通高校拟在陕招生专业选考科目要求（本科层次）",
+    "files": [
+      {
+        "url": "https://www.sneea.cn/system/_content/download.jsp?urltype=news.DownloadAttachUrl&owner=1925838831&wbfileid=72893",
+        "name": "SN-2027-requirements.pdf",
+        "bytes": 15035014,
+        "sha256": "95504e7d87dc928dbf0a5be47cf66cea67c7791241ca244e957df8713c282b03",
+        "magic": "%PDF-1.7"
+      }
+    ],
+    "fetchedAt": "2026-12-04"
+  },
+  "XJ": {
+    "notice": "https://www.xjzk.gov.cn/c/2026-01-26/494970.shtml",
+    "publisher": "新疆维吾尔自治区教育考试院",
+    "published": "2025-03-13",
+    "title": "2027年拟在新疆招生普通高校招生专业选考科目要求汇总表（本科）及2026-01-26增补表",
+    "files": [
+      {
+        "url": "https://www.xjzk.gov.cn/upload/resources/file/2025/03/13/29256.pdf",
+        "name": "XJ-2027-requirements.pdf",
+        "bytes": 4053894,
+        "sha256": "11d7de267f5d921e82cffb75e183e03d8433223cf05ed4fb579d8dbc22333149",
+        "magic": "%PDF-1.7"
+      },
+      {
+        "url": "https://www.xjzk.gov.cn/upload/resources/file/2026/01/26/29856.pdf",
+        "name": "XJ-2027-supplement.pdf",
+        "bytes": 188507,
+        "sha256": "5e33c6f98c6534aad0308ad30938e3a8d7fe41beb71b266223fb253ecc32a8e3",
+        "magic": "%PDF-1.7"
+      }
+    ],
+    "fetchedAt": "2026-12-04"
+  },
+  "AH": {
+    "notice": "https://www.ahzsks.cn/ptgxzs/7939.htm",
+    "publisher": "安徽省教育厅（安徽省教育招生考试院）",
+    "published": "2025-02-21",
+    "title": "2027年起拟在皖招生普通高校专业选考科目要求汇总表（本科）",
+    "files": [
+      {
+        "url": "https://www.ahzsks.cn/pic/file/20250221/20250221165723_949.zip",
+        "name": "AH-2027-requirements.zip",
+        "bytes": 21144572,
+        "sha256": "3d20e50e717b907094074b17d79e2d57e62eb2954c4e4167c0203b372f2bbd1c",
+        "magic": "PK......"
+      }
+    ],
+    "fetchedAt": "2026-12-04"
+  },
+  "NM": {
+    "notice": "https://www.nm.zsks.cn/kszs/ptgk/zcfg/202503/t20250318_45530.html",
+    "publisher": "内蒙古教育招生考试中心（内蒙古招生考试信息网）",
+    "published": "2025-03-18",
+    "title": "2027年起拟在内蒙古自治区招生普通高校专业（专业类）选考科目要求【本科、高职（专科）】",
+    "files": [
+      {
+        "url": "https://www.nm.zsks.cn/kszs/ptgk/zcfg/202503/P020250318450486309339.xlsx",
+        "name": "NM-2027-requirements.xlsx",
+        "bytes": 2039706,
+        "sha256": "d4d823cb87032a1fab3f47b3fb0eafe7ee53c37e4597eaf9cd2bd699890a9df0",
+        "magic": "PK......"
+      }
+    ],
+    "fetchedAt": "2026-12-04"
+  },
+  "LN": {
+    "notice": "https://www.lnzsks.com/newsinfo/IMS_20250407_44790_57x681wRJP.htm",
+    "publisher": "辽宁省招生考试办公室（辽宁招生考试之窗）",
+    "published": "2025-04-07",
+    "title": "2027年拟在辽宁招生专业选考科目要求（本科）",
+    "files": [
+      {
+        "url": "https://www.lnzsks.com/lnzkbfiles/2025/2027lnzsxkap0407bk.xlsx",
+        "name": "LN-2027-requirements.xlsx",
+        "bytes": 1538170,
+        "sha256": "a4ea9871c49b223bad4ca53d7b391a2358f743d8b219ae4b9b393f1763038e92",
+        "magic": "PK......"
+      },
+      {
+        "url": "https://www.lnzsks.com/lnzkbfiles/2025/2027lnzsxkap0407jx.xlsx",
+        "name": "LN-2027-military.xlsx",
+        "bytes": 26402,
+        "sha256": "8744c615a22cfb8aa697d7c50bae3c82ed143293ffc98887af8b82e954a70621",
+        "magic": "PK......"
+      }
+    ],
+    "fetchedAt": "2026-12-04"
+  },
+  "HL": {
+    "notice": "https://www.lzk.hl.cn/gkpd/gkxx/202504/t20250421_19356.htm",
+    "publisher": "黑龙江省招生考试委员会办公室（黑龙江省招生考试信息港）",
+    "published": "2025-04-21",
+    "title": "2027年起普通高校拟在黑龙江省招生本科专业（类）选考科目要求",
+    "files": [
+      {
+        "url": "https://www.lzk.hl.cn/gkpd/gkxx/202504/W020250421347632029935.pdf",
+        "name": "HL-2027-requirements.pdf",
+        "bytes": 20320861,
+        "sha256": "4769baf246e23b17fc3fdbeab016705a714f9113df713ebaf4de187439a0ddb6",
+        "magic": "%PDF-1.7"
+      }
+    ],
+    "fetchedAt": "2026-12-04"
+  },
+  "TJ": {
+    "notice": "http://www.zhaokao.net/gkck/system/2025/02/19/030008333.shtml",
+    "publisher": "天津市教育招生考试院",
+    "published": "2025-02-19",
+    "title": "2027年拟在津招生高等学校专业选考科目要求目录",
+    "files": [
+      {
+        "url": "http://www.zhaokao.net/gkck/doc/003/000/102/00300010223_f2ce350b.xlsx",
+        "name": "TJ-2027-requirements.xlsx",
+        "bytes": 2144833,
+        "sha256": "99ca05b09b475315c38dc76fb61734913052a89034a1702b4487e3f5e141ca1a",
+        "magic": "PK......"
+      },
+      {
+        "url": "http://www.zhaokao.net/gkck/doc/003/000/102/00300010224_434d9e85.xlsx",
+        "name": "TJ-2027-military.xlsx",
+        "bytes": 26396,
+        "sha256": "adb38a0aa646a3b80efcbf6a5107db14197875e6dd045941b19b4aca6240a0c4",
+        "magic": "PK......"
+      }
+    ],
+    "fetchedAt": "2026-12-04"
+  },
+  "GS": {
+    "notice": "https://www.ganseea.cn/gaokaogaozhao/1329.html",
+    "publisher": "甘肃省教育考试院",
+    "published": "2025-02-17",
+    "title": "2027年起拟在甘肃省招生的普通高校专业选考科目要求",
+    "files": [
+      {
+        "url": "https://www.ganseea.cn/uploads/allimg/20250217/28-25021G4515C92.pdf",
+        "name": "GS-2027-requirements.pdf",
+        "fetchedFrom": "https://t3.chei.com.cn/news/getfile/2293352738-2293352737-8172b50680f8564c74a5cd3ce2675dc8.pdf",
+        "officialSha256CheckedInBrowser": "c54216fb67856afb72d8aa1cadfbd6d901d668e9462f987bbbe8a5c24ca0b172",
+        "bytes": 12503409,
+        "sha256": "c54216fb67856afb72d8aa1cadfbd6d901d668e9462f987bbbe8a5c24ca0b172",
+        "magic": "%PDF-1.7"
+      }
+    ],
+    "fetchedAt": "2026-12-04"
+  },
+  "JL": {
+    "notice": "https://gaokao.chsi.com.cn/gkxx/zc/ss/202504/20250417/2293374009.html",
+    "publisher": "吉林省教育考试院（经阳光高考平台发布）",
+    "published": "2025-04-17",
+    "title": "2027年及以后拟在吉林省招生普通高校专业选考科目要求汇总表（本科）",
+    "files": [
+      {
+        "url": "https://t3.chei.com.cn/news/getfile/2293374010-2293374009-4461aeb65456647cf8ae56d96a36168c.pdf",
+        "name": "JL-2027-requirements.pdf",
+        "bytes": 6483035,
+        "sha256": "94129d522556700cc41040441b0c817eda05867b83a6982f0ed738bc500c6887",
+        "magic": "%PDF-1.7"
+      },
+      {
+        "url": "https://t3.chei.com.cn/news/getfile/2293374012-2293374009-f810cda52bf9fdb44e1e7b1863f70667.pdf",
+        "name": "JL-2027-military.pdf",
+        "bytes": 369555,
+        "sha256": "a53e4745dd3b424bcf5b586eb008986506d25fe4ef1db52654b7f09d8a41f3d5",
+        "magic": "%PDF-1.7"
+      }
+    ],
+    "fetchedAt": "2026-12-04"
+  },
+  "JX": {
+    "notice": "http://www.jxeea.cn/jxsjyksy/gsgg91/content/content_1986413554367401984.html",
+    "publisher": "江西省教育考试院",
+    "published": "2025-05-27",
+    "title": "2027年起拟在赣招生普通高校专业选考科目要求汇总表（本科）",
+    "files": [
+      {
+        "url": "http://www.jxeea.cn/jxsjyksy/gsgg91/1986413554367401984/mxBN6Pwg.pdf",
+        "name": "JX-2027-requirements.pdf",
+        "bytes": 10477348,
+        "sha256": "5bf56ffb6e8046a5b9554d9471eaec998e5ba729f425e31ad8913bf0e0ca4375",
+        "magic": "%PDF-1.7"
+      }
+    ],
+    "fetchedAt": "2026-12-04"
+  }
+}

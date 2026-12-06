@@ -1,0 +1,17 @@
+{
+ "summary": {
+  "province": "BJ",
+  "year": 2026,
+  "file": "BJ-2026-bkptp-toudang.pdf",
+  "sha256": "d21ccadae9da0b60e1e1ae556d1d0efeb144800d198c1b025a3dec2239288d62",
+  "pages": 52,
+  "methodARows": 1597,
+  "methodBRows": 1597,
+  "maxSeq": 1597,
+  "records": 1597,
+  "rowCountMatch": true,
+  "flagged": 0,
+  "notes": []
+ },
+ "issues": {}
+}

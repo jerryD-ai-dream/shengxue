@@ -1,0 +1,11 @@
+User-agent: *
+Disallow: /api/
+Disallow: /account.html
+Disallow: /auth.html
+Disallow: /bind-phone.html
+Disallow: /redeem.html
+Disallow: /report-view.html
+Disallow: /review.html
+Disallow: /feedback-admin.html
+Disallow: /sandbox/
+Disallow: /source-pdfs/

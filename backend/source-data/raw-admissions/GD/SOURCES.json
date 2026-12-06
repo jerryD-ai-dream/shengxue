@@ -1,0 +1,54 @@
+[
+  {
+    "file": "GD-2026-bk-pt-lishi.pdf",
+    "url": "https://eea.gd.gov.cn/attachment/0/620/620024/4926622.pdf",
+    "page": "https://eea.gd.gov.cn/ptgk/content/post_4926622.html",
+    "title": "广东省2026年本科普通类(历史)投档情况",
+    "publisher": "广东省教育考试院",
+    "published": "2026-07-19",
+    "year": 2026,
+    "bytes": 469518,
+    "sha256": "fa53a0e4bdc68004b7c04862e06bc21d12201ae255438cc928b7982b14805d36",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-04T06:29:22.342Z"
+  },
+  {
+    "file": "GD-2026-bk-pt-wuli.pdf",
+    "url": "https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf",
+    "page": "https://eea.gd.gov.cn/ptgk/content/post_4926622.html",
+    "title": "广东省2026年本科普通类(物理)投档情况",
+    "publisher": "广东省教育考试院",
+    "published": "2026-07-19",
+    "year": 2026,
+    "bytes": 919150,
+    "sha256": "1ff4ddc46100706cc584f843b003d3c5b5298fcd619c0f124bc570365747020a",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-04T06:29:24.881Z"
+  },
+  {
+    "file": "GD-2025-bk-pt-lishi.pdf",
+    "url": "https://eea.gd.gov.cn/attachment/0/585/585885/4746781.pdf",
+    "page": "https://eea.gd.gov.cn/ptgk/content/post_4746781.html",
+    "title": "广东省2025年本科普通类（历史）投档情况",
+    "publisher": "广东省教育考试院",
+    "published": "2025-07-19",
+    "year": 2025,
+    "bytes": 431545,
+    "sha256": "ab814f4a274132f23919471419a3bb1cdcf89b257177b7a640f2865af55f18df",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-04T06:41:35.794Z"
+  },
+  {
+    "file": "GD-2025-bk-pt-wuli.pdf",
+    "url": "https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf",
+    "page": "https://eea.gd.gov.cn/ptgk/content/post_4746781.html",
+    "title": "广东省2025年本科普通类（物理）投档情况",
+    "publisher": "广东省教育考试院",
+    "published": "2025-07-19",
+    "year": 2025,
+    "bytes": 753301,
+    "sha256": "2852813a5723c67d97925dc8ad3a897b4b37c3bc50fd58dfae758625f3daa7f0",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-04T06:41:38.060Z"
+  }
+]

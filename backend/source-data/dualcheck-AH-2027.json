@@ -1,0 +1,15 @@
+{
+ "checkedAt": "2026-12-04T14:30:55.156Z",
+ "summary": {
+  "province": "AH",
+  "pages": 812,
+  "records": 51949,
+  "bothMethodsAgree": 51949,
+  "flagged": 0,
+  "pagesWithLayoutProblems": 0,
+  "skippedRows": 0
+ },
+ "pageProblems": [],
+ "skipped": [],
+ "issues": {}
+}

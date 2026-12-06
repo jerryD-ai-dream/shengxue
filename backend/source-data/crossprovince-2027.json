@@ -1,0 +1,1680 @@
+{
+ "checkedAt": "2026-12-04T15:16:43.933Z",
+ "method": "院校代码+专业名称对齐，比较必选科目集合",
+ "pairs": {
+  "SC-SD": {
+   "shared": 39857,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "SC-ZJ": {
+   "shared": 39759,
+   "differ": 6,
+   "agreeRate": 0.9998
+  },
+  "SC-SN": {
+   "shared": 39478,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "SC-XJ": {
+   "shared": 36558,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "SC-TJ": {
+   "shared": 38613,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HA-SC": {
+   "shared": 39959,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HA-HE": {
+   "shared": 51219,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HA-JS": {
+   "shared": 49298,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HA-SD": {
+   "shared": 50905,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HA-ZJ": {
+   "shared": 48255,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "HA-NM": {
+   "shared": 46729,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HA-LN": {
+   "shared": 47467,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HA-HL": {
+   "shared": 47612,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HA-HB": {
+   "shared": 49036,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HA-HN": {
+   "shared": 49639,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HA-HI": {
+   "shared": 46249,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HA-SN": {
+   "shared": 48698,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HA-XJ": {
+   "shared": 44364,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HA-TJ": {
+   "shared": 44614,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HA-JL": {
+   "shared": 46920,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HA-JX": {
+   "shared": 49836,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HE-SC": {
+   "shared": 39677,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HE-JS": {
+   "shared": 48344,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HE-SD": {
+   "shared": 50264,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HE-ZJ": {
+   "shared": 47567,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "HE-NM": {
+   "shared": 46525,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HE-LN": {
+   "shared": 47284,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HE-HL": {
+   "shared": 47178,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HE-HN": {
+   "shared": 49065,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HE-HI": {
+   "shared": 45867,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HE-SN": {
+   "shared": 48257,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HE-XJ": {
+   "shared": 43846,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HE-TJ": {
+   "shared": 44586,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HE-JL": {
+   "shared": 46658,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HE-JX": {
+   "shared": 48865,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JS-SC": {
+   "shared": 39388,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JS-SD": {
+   "shared": 48284,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JS-ZJ": {
+   "shared": 47343,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "JS-NM": {
+   "shared": 45288,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JS-LN": {
+   "shared": 46126,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JS-SN": {
+   "shared": 46697,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JS-XJ": {
+   "shared": 42357,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JS-TJ": {
+   "shared": 43912,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JS-JX": {
+   "shared": 47920,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GD-SC": {
+   "shared": 38165,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GD-HA": {
+   "shared": 45567,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GD-HE": {
+   "shared": 44792,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GD-JS": {
+   "shared": 44550,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GD-SD": {
+   "shared": 44680,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GD-ZJ": {
+   "shared": 43971,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "GD-NM": {
+   "shared": 42415,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GD-LN": {
+   "shared": 43016,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GD-HL": {
+   "shared": 42532,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GD-HB": {
+   "shared": 44357,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GD-HN": {
+   "shared": 44679,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GD-GX": {
+   "shared": 44507,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GD-HI": {
+   "shared": 42660,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GD-SN": {
+   "shared": 43636,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GD-XJ": {
+   "shared": 39752,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GD-TJ": {
+   "shared": 40998,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GD-JL": {
+   "shared": 42515,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GD-GS": {
+   "shared": 42811,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GD-JX": {
+   "shared": 44804,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "SD-ZJ": {
+   "shared": 47546,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "SD-SN": {
+   "shared": 48014,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "SD-XJ": {
+   "shared": 43588,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "SD-TJ": {
+   "shared": 44264,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "NM-SC": {
+   "shared": 38451,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "NM-SD": {
+   "shared": 46067,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "NM-ZJ": {
+   "shared": 44466,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "NM-SN": {
+   "shared": 45340,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "NM-XJ": {
+   "shared": 41768,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "NM-TJ": {
+   "shared": 43158,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "LN-SC": {
+   "shared": 38890,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "LN-SD": {
+   "shared": 46926,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "LN-ZJ": {
+   "shared": 45236,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "LN-NM": {
+   "shared": 45421,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "LN-SN": {
+   "shared": 45941,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "LN-XJ": {
+   "shared": 41754,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "LN-TJ": {
+   "shared": 43702,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HL-SC": {
+   "shared": 38929,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HL-JS": {
+   "shared": 45601,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HL-SD": {
+   "shared": 46959,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HL-ZJ": {
+   "shared": 45265,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "HL-NM": {
+   "shared": 45029,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HL-LN": {
+   "shared": 45909,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HL-HN": {
+   "shared": 45917,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HL-SN": {
+   "shared": 46088,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HL-XJ": {
+   "shared": 41990,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HL-TJ": {
+   "shared": 43352,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HL-JL": {
+   "shared": 45770,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HL-JX": {
+   "shared": 46007,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-SC": {
+   "shared": 39529,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-HA": {
+   "shared": 50591,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-HE": {
+   "shared": 49578,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-JS": {
+   "shared": 48107,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-GD": {
+   "shared": 44625,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-SD": {
+   "shared": 49319,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-ZJ": {
+   "shared": 47219,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "AH-NM": {
+   "shared": 45535,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-LN": {
+   "shared": 46356,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-HL": {
+   "shared": 46462,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-FJ": {
+   "shared": 47261,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-HB": {
+   "shared": 48094,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-HN": {
+   "shared": 48397,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-GX": {
+   "shared": 48107,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-HI": {
+   "shared": 45402,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-CQ": {
+   "shared": 45562,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-SN": {
+   "shared": 47629,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-XJ": {
+   "shared": 43634,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-TJ": {
+   "shared": 43740,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-JL": {
+   "shared": 45773,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-GS": {
+   "shared": 46638,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "AH-JX": {
+   "shared": 48596,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-SC": {
+   "shared": 39153,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-HA": {
+   "shared": 48403,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-HE": {
+   "shared": 47716,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-JS": {
+   "shared": 47202,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-GD": {
+   "shared": 44539,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-SD": {
+   "shared": 47468,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-ZJ": {
+   "shared": 46586,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "FJ-NM": {
+   "shared": 44844,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-LN": {
+   "shared": 45678,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-HL": {
+   "shared": 45262,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-HB": {
+   "shared": 47151,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-HN": {
+   "shared": 47420,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-GX": {
+   "shared": 46831,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-HI": {
+   "shared": 45001,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-SN": {
+   "shared": 46427,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-XJ": {
+   "shared": 41996,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-TJ": {
+   "shared": 43379,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-JL": {
+   "shared": 45109,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-GS": {
+   "shared": 45258,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "FJ-JX": {
+   "shared": 47386,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HB-SC": {
+   "shared": 39495,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HB-HE": {
+   "shared": 48621,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HB-JS": {
+   "shared": 47148,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HB-SD": {
+   "shared": 48376,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HB-ZJ": {
+   "shared": 46714,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "HB-NM": {
+   "shared": 45145,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HB-LN": {
+   "shared": 45954,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HB-HL": {
+   "shared": 45874,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HB-HN": {
+   "shared": 48284,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HB-HI": {
+   "shared": 45293,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HB-SN": {
+   "shared": 47106,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HB-XJ": {
+   "shared": 42682,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HB-TJ": {
+   "shared": 43480,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HB-JL": {
+   "shared": 45362,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HB-JX": {
+   "shared": 47633,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HN-SC": {
+   "shared": 39606,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HN-JS": {
+   "shared": 47353,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HN-SD": {
+   "shared": 48701,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HN-ZJ": {
+   "shared": 47123,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "HN-NM": {
+   "shared": 45086,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HN-LN": {
+   "shared": 45872,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HN-SN": {
+   "shared": 47253,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HN-XJ": {
+   "shared": 42979,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HN-TJ": {
+   "shared": 43393,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HN-JL": {
+   "shared": 45337,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HN-JX": {
+   "shared": 48290,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GX-SC": {
+   "shared": 39577,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GX-HA": {
+   "shared": 49461,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GX-HE": {
+   "shared": 48375,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GX-JS": {
+   "shared": 47045,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GX-SD": {
+   "shared": 48091,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GX-ZJ": {
+   "shared": 46600,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "GX-NM": {
+   "shared": 45244,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GX-LN": {
+   "shared": 45715,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GX-HL": {
+   "shared": 45774,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GX-HB": {
+   "shared": 47456,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GX-HN": {
+   "shared": 47986,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GX-HI": {
+   "shared": 45306,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GX-SN": {
+   "shared": 46819,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GX-XJ": {
+   "shared": 42938,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GX-TJ": {
+   "shared": 43244,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GX-JL": {
+   "shared": 45333,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GX-JX": {
+   "shared": 48083,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HI-SC": {
+   "shared": 38874,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HI-JS": {
+   "shared": 44750,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HI-SD": {
+   "shared": 45477,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HI-ZJ": {
+   "shared": 44822,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "HI-NM": {
+   "shared": 43563,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HI-LN": {
+   "shared": 43705,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HI-HL": {
+   "shared": 43891,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HI-HN": {
+   "shared": 45468,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HI-SN": {
+   "shared": 45010,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HI-XJ": {
+   "shared": 41219,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HI-TJ": {
+   "shared": 42202,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HI-JL": {
+   "shared": 43447,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "HI-JX": {
+   "shared": 45156,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-SC": {
+   "shared": 38274,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-HA": {
+   "shared": 46263,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-HE": {
+   "shared": 45861,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-JS": {
+   "shared": 44629,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-GD": {
+   "shared": 42255,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-SD": {
+   "shared": 45807,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-ZJ": {
+   "shared": 44268,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "CQ-NM": {
+   "shared": 42923,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-LN": {
+   "shared": 43708,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-HL": {
+   "shared": 43674,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-FJ": {
+   "shared": 44731,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-HB": {
+   "shared": 45138,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-HN": {
+   "shared": 45374,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-GX": {
+   "shared": 44954,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-HI": {
+   "shared": 43184,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-SN": {
+   "shared": 44795,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-XJ": {
+   "shared": 40618,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-TJ": {
+   "shared": 41458,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-JL": {
+   "shared": 43128,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-GS": {
+   "shared": 43755,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "CQ-JX": {
+   "shared": 44787,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "SN-ZJ": {
+   "shared": 46164,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "SN-XJ": {
+   "shared": 42748,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "SN-TJ": {
+   "shared": 43655,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "XJ-ZJ": {
+   "shared": 42068,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "TJ-ZJ": {
+   "shared": 43368,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "TJ-XJ": {
+   "shared": 40027,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JL-SC": {
+   "shared": 38693,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JL-JS": {
+   "shared": 45594,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JL-SD": {
+   "shared": 46367,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JL-ZJ": {
+   "shared": 44732,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "JL-NM": {
+   "shared": 45105,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JL-LN": {
+   "shared": 46021,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JL-SN": {
+   "shared": 45516,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JL-XJ": {
+   "shared": 41597,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JL-TJ": {
+   "shared": 43440,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JL-JX": {
+   "shared": 45749,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GS-SC": {
+   "shared": 38898,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GS-HA": {
+   "shared": 47724,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GS-HE": {
+   "shared": 47325,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GS-JS": {
+   "shared": 45692,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GS-SD": {
+   "shared": 46897,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GS-ZJ": {
+   "shared": 45247,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "GS-NM": {
+   "shared": 44574,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GS-LN": {
+   "shared": 44915,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GS-HL": {
+   "shared": 44844,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GS-HB": {
+   "shared": 46041,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GS-HN": {
+   "shared": 46259,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GS-GX": {
+   "shared": 46298,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GS-HI": {
+   "shared": 43890,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GS-SN": {
+   "shared": 45910,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GS-XJ": {
+   "shared": 42434,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GS-TJ": {
+   "shared": 42478,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GS-JL": {
+   "shared": 44383,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "GS-JX": {
+   "shared": 46130,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JX-SC": {
+   "shared": 39253,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JX-SD": {
+   "shared": 48477,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JX-ZJ": {
+   "shared": 46961,
+   "differ": 6,
+   "agreeRate": 0.9999
+  },
+  "JX-NM": {
+   "shared": 45551,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JX-LN": {
+   "shared": 46174,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JX-SN": {
+   "shared": 47002,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JX-XJ": {
+   "shared": 42785,
+   "differ": 0,
+   "agreeRate": 1
+  },
+  "JX-TJ": {
+   "shared": 43745,
+   "differ": 0,
+   "agreeRate": 1
+  }
+ },
+ "samples": {
+  "SC-SD": [],
+  "SC-ZJ": [
+   "河北工程大学|电气工程及其自动化：SC=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：SC=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：SC=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：SC=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：SC=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：SC=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "SC-SN": [],
+  "SC-XJ": [],
+  "SC-TJ": [],
+  "HA-SC": [],
+  "HA-HE": [],
+  "HA-JS": [],
+  "HA-SD": [],
+  "HA-ZJ": [
+   "河北工程大学|电气工程及其自动化：HA=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：HA=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：HA=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：HA=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：HA=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：HA=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "HA-NM": [],
+  "HA-LN": [],
+  "HA-HL": [],
+  "HA-HB": [],
+  "HA-HN": [],
+  "HA-HI": [],
+  "HA-SN": [],
+  "HA-XJ": [],
+  "HA-TJ": [],
+  "HA-JL": [],
+  "HA-JX": [],
+  "HE-SC": [],
+  "HE-JS": [],
+  "HE-SD": [],
+  "HE-ZJ": [
+   "河北工程大学|电气工程及其自动化：HE=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：HE=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：HE=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：HE=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：HE=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：HE=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "HE-NM": [],
+  "HE-LN": [],
+  "HE-HL": [],
+  "HE-HN": [],
+  "HE-HI": [],
+  "HE-SN": [],
+  "HE-XJ": [],
+  "HE-TJ": [],
+  "HE-JL": [],
+  "HE-JX": [],
+  "JS-SC": [],
+  "JS-SD": [],
+  "JS-ZJ": [
+   "河北工程大学|电气工程及其自动化：JS=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：JS=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：JS=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：JS=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：JS=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：JS=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "JS-NM": [],
+  "JS-LN": [],
+  "JS-SN": [],
+  "JS-XJ": [],
+  "JS-TJ": [],
+  "JS-JX": [],
+  "GD-SC": [],
+  "GD-HA": [],
+  "GD-HE": [],
+  "GD-JS": [],
+  "GD-SD": [],
+  "GD-ZJ": [
+   "河北工程大学|电气工程及其自动化：GD=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：GD=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：GD=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：GD=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：GD=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：GD=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "GD-NM": [],
+  "GD-LN": [],
+  "GD-HL": [],
+  "GD-HB": [],
+  "GD-HN": [],
+  "GD-GX": [],
+  "GD-HI": [],
+  "GD-SN": [],
+  "GD-XJ": [],
+  "GD-TJ": [],
+  "GD-JL": [],
+  "GD-GS": [],
+  "GD-JX": [],
+  "SD-ZJ": [
+   "河北工程大学|电气工程及其自动化：SD=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：SD=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：SD=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：SD=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：SD=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：SD=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "SD-SN": [],
+  "SD-XJ": [],
+  "SD-TJ": [],
+  "NM-SC": [],
+  "NM-SD": [],
+  "NM-ZJ": [
+   "河北工程大学|电气工程及其自动化：NM=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：NM=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：NM=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：NM=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：NM=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：NM=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "NM-SN": [],
+  "NM-XJ": [],
+  "NM-TJ": [],
+  "LN-SC": [],
+  "LN-SD": [],
+  "LN-ZJ": [
+   "河北工程大学|电气工程及其自动化：LN=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：LN=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：LN=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：LN=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：LN=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：LN=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "LN-NM": [],
+  "LN-SN": [],
+  "LN-XJ": [],
+  "LN-TJ": [],
+  "HL-SC": [],
+  "HL-JS": [],
+  "HL-SD": [],
+  "HL-ZJ": [
+   "河北工程大学|电气工程及其自动化：HL=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：HL=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：HL=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：HL=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：HL=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：HL=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "HL-NM": [],
+  "HL-LN": [],
+  "HL-HN": [],
+  "HL-SN": [],
+  "HL-XJ": [],
+  "HL-TJ": [],
+  "HL-JL": [],
+  "HL-JX": [],
+  "AH-SC": [],
+  "AH-HA": [],
+  "AH-HE": [],
+  "AH-JS": [],
+  "AH-GD": [],
+  "AH-SD": [],
+  "AH-ZJ": [
+   "河北工程大学|电气工程及其自动化：AH=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：AH=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：AH=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：AH=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：AH=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：AH=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "AH-NM": [],
+  "AH-LN": [],
+  "AH-HL": [],
+  "AH-FJ": [],
+  "AH-HB": [],
+  "AH-HN": [],
+  "AH-GX": [],
+  "AH-HI": [],
+  "AH-CQ": [],
+  "AH-SN": [],
+  "AH-XJ": [],
+  "AH-TJ": [],
+  "AH-JL": [],
+  "AH-GS": [],
+  "AH-JX": [],
+  "FJ-SC": [],
+  "FJ-HA": [],
+  "FJ-HE": [],
+  "FJ-JS": [],
+  "FJ-GD": [],
+  "FJ-SD": [],
+  "FJ-ZJ": [
+   "河北工程大学|电气工程及其自动化：FJ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：FJ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：FJ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：FJ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：FJ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：FJ=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "FJ-NM": [],
+  "FJ-LN": [],
+  "FJ-HL": [],
+  "FJ-HB": [],
+  "FJ-HN": [],
+  "FJ-GX": [],
+  "FJ-HI": [],
+  "FJ-SN": [],
+  "FJ-XJ": [],
+  "FJ-TJ": [],
+  "FJ-JL": [],
+  "FJ-GS": [],
+  "FJ-JX": [],
+  "HB-SC": [],
+  "HB-HE": [],
+  "HB-JS": [],
+  "HB-SD": [],
+  "HB-ZJ": [
+   "河北工程大学|电气工程及其自动化：HB=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：HB=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：HB=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：HB=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：HB=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：HB=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "HB-NM": [],
+  "HB-LN": [],
+  "HB-HL": [],
+  "HB-HN": [],
+  "HB-HI": [],
+  "HB-SN": [],
+  "HB-XJ": [],
+  "HB-TJ": [],
+  "HB-JL": [],
+  "HB-JX": [],
+  "HN-SC": [],
+  "HN-JS": [],
+  "HN-SD": [],
+  "HN-ZJ": [
+   "河北工程大学|电气工程及其自动化：HN=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：HN=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：HN=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：HN=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：HN=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：HN=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "HN-NM": [],
+  "HN-LN": [],
+  "HN-SN": [],
+  "HN-XJ": [],
+  "HN-TJ": [],
+  "HN-JL": [],
+  "HN-JX": [],
+  "GX-SC": [],
+  "GX-HA": [],
+  "GX-HE": [],
+  "GX-JS": [],
+  "GX-SD": [],
+  "GX-ZJ": [
+   "河北工程大学|电气工程及其自动化：GX=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：GX=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：GX=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：GX=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：GX=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：GX=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "GX-NM": [],
+  "GX-LN": [],
+  "GX-HL": [],
+  "GX-HB": [],
+  "GX-HN": [],
+  "GX-HI": [],
+  "GX-SN": [],
+  "GX-XJ": [],
+  "GX-TJ": [],
+  "GX-JL": [],
+  "GX-JX": [],
+  "HI-SC": [],
+  "HI-JS": [],
+  "HI-SD": [],
+  "HI-ZJ": [
+   "河北工程大学|电气工程及其自动化：HI=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：HI=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：HI=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：HI=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：HI=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：HI=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "HI-NM": [],
+  "HI-LN": [],
+  "HI-HL": [],
+  "HI-HN": [],
+  "HI-SN": [],
+  "HI-XJ": [],
+  "HI-TJ": [],
+  "HI-JL": [],
+  "HI-JX": [],
+  "CQ-SC": [],
+  "CQ-HA": [],
+  "CQ-HE": [],
+  "CQ-JS": [],
+  "CQ-GD": [],
+  "CQ-SD": [],
+  "CQ-ZJ": [
+   "河北工程大学|电气工程及其自动化：CQ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：CQ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：CQ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：CQ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：CQ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：CQ=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "CQ-NM": [],
+  "CQ-LN": [],
+  "CQ-HL": [],
+  "CQ-FJ": [],
+  "CQ-HB": [],
+  "CQ-HN": [],
+  "CQ-GX": [],
+  "CQ-HI": [],
+  "CQ-SN": [],
+  "CQ-XJ": [],
+  "CQ-TJ": [],
+  "CQ-JL": [],
+  "CQ-GS": [],
+  "CQ-JX": [],
+  "SN-ZJ": [
+   "河北工程大学|电气工程及其自动化：SN=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：SN=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：SN=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：SN=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：SN=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：SN=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "SN-XJ": [],
+  "SN-TJ": [],
+  "XJ-ZJ": [
+   "河北工程大学|电气工程及其自动化：XJ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：XJ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：XJ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：XJ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：XJ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：XJ=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "TJ-ZJ": [
+   "河北工程大学|电气工程及其自动化：TJ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：TJ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：TJ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：TJ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：TJ=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：TJ=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "TJ-XJ": [],
+  "JL-SC": [],
+  "JL-JS": [],
+  "JL-SD": [],
+  "JL-ZJ": [
+   "河北工程大学|电气工程及其自动化：JL=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：JL=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：JL=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：JL=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：JL=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：JL=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "JL-NM": [],
+  "JL-LN": [],
+  "JL-SN": [],
+  "JL-XJ": [],
+  "JL-TJ": [],
+  "JL-JX": [],
+  "GS-SC": [],
+  "GS-HA": [],
+  "GS-HE": [],
+  "GS-JS": [],
+  "GS-SD": [],
+  "GS-ZJ": [
+   "河北工程大学|电气工程及其自动化：GS=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：GS=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：GS=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：GS=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：GS=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：GS=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "GS-NM": [],
+  "GS-LN": [],
+  "GS-HL": [],
+  "GS-HB": [],
+  "GS-HN": [],
+  "GS-GX": [],
+  "GS-HI": [],
+  "GS-SN": [],
+  "GS-XJ": [],
+  "GS-TJ": [],
+  "GS-JL": [],
+  "GS-JX": [],
+  "JX-SC": [],
+  "JX-SD": [],
+  "JX-ZJ": [
+   "河北工程大学|电气工程及其自动化：JX=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|电子信息工程：JX=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|通信工程：JX=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|自动化：JX=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|计算机科学与技术：JX=化学+物理 / ZJ=化学+技术+物理",
+   "河北工程大学|软件工程：JX=化学+物理 / ZJ=化学+技术+物理"
+  ],
+  "JX-NM": [],
+  "JX-LN": [],
+  "JX-SN": [],
+  "JX-XJ": [],
+  "JX-TJ": []
+ }
+}

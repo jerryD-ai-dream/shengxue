@@ -1,0 +1,19 @@
+{
+ "checkedAt": "2026-12-04T14:26:38.739Z",
+ "summary": {
+  "province": "SN",
+  "pages": 948,
+  "records": 49256,
+  "bothMethodsAgree": 49256,
+  "flagged": 1,
+  "pagesWithLayoutProblems": 0,
+  "skippedRows": 0
+ },
+ "pageProblems": [],
+ "skipped": [],
+ "issues": {
+  "SN-2027-91024-082901-p945-44": [
+   "与 SN-2027-91024-082901-p945-31 重复"
+  ]
+ }
+}

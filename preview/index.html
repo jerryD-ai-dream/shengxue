@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml"><title>升学有据｜高一选科与高三志愿 AI 分析</title>
+  <meta name="description" content="先听孩子自己怎么说，再结合各科名次找出值得了解的方向，看选哪三门能保住它们。每条选科要求附官方原文。">
+  <link rel="stylesheet" href="home-v2.css?v=20261203f">
+  <script src="homepage.js?v=20261203" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="wrap nav" aria-label="顶部导航">
+      <a class="brand" href="index.html" aria-label="升学有据首页">升学<span>有据</span></a>
+      <div class="nav-links">
+        <a class="nav-quiet wide-link" href="explore.html#beta-feedback">意见反馈</a>
+        <a class="wide-link" href="family.html?stage=selection">高一选科</a>
+        <a class="wide-link" href="family.html?stage=admission">高三志愿<small class="beta">内测</small></a>
+        <a class="wide-link" href="explore.html#library">知识库</a>
+        <a href="services.html">服务说明</a>
+        <a class="login" href="auth.html">登录</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 首屏：一句狠话 + 一句点破 + 一个按钮。干净、大字，不放价格 -->
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <h1 id="hero-title">先看清孩子，<br>再定<span class="hl">选哪三门</span></h1>
+      <p class="hero-punch">不替孩子填志愿，帮你们把兴趣、成绩和想法摆在一起看。</p>
+      <p class="hero-copy">请孩子自己说说喜欢什么、怕什么、将来看重什么，家长再填几次考试的名次。系统找出值得先去了解的方向，把本省每个选科组合和<strong>官方选科要求</strong>逐条核对，告诉你哪三门能保住这些方向、会关上什么；家长和孩子想得不一样，也会摆出来。</p>
+      <a class="cta" href="family.html?stage=selection">带孩子一起填，免费看预览</a>
+      <p class="cta-note">孩子自己填一部分 · 预览免费 · 每条选科要求附官方原文 · <a href="samples/selection-demo.html">先看一份示意报告</a></p>
+
+      <dl class="stats">
+        <div><dt>883 个</dt><dd>本科专业，对照教育部<br>2026 年专业目录</dd></div>
+        <div><dt>31 省</dt><dd>考试院官方入口<br>逐一整理</dd></div>
+        <div><dt>每一条</dt><dd>结论都附官方出处<br>点开就能核对</dd></div>
+        <div><dt>0 个</dt><dd>录取概率<br>我们不替你赌</dd></div>
+      </dl>
+    </section>
+
+    <!-- 对比表：常见做法 vs 升学有据 -->
+    <section class="band" aria-labelledby="diff-title">
+      <div class="wrap">
+        <h2 id="diff-title" class="title">同样是查资料，差别在这里</h2>
+        <p class="subtitle">选科和志愿，错的往往不是分数，是依据</p>
+        <div class="table-wrap">
+          <table class="diff">
+            <thead><tr><th scope="col">场景</th><th scope="col" class="bad">✕ 常见做法</th><th scope="col" class="good">✓ 升学有据</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">依据从哪来</th><td>经验帖、转发截图、道听途说</td><td>各省考试院和教育部原文，附出处</td></tr>
+              <tr><th scope="row">选科怎么定</th><td>看哪个组合热门、哪门好拿分</td><td>对照目标专业的选科要求，逐条核</td></tr>
+              <tr><th scope="row">孩子的想法</th><td>家长替孩子拍板</td><td>兴趣、作息、想去的城市一起放进来</td></tr>
+              <tr><th scope="row">给出的结论</th><td>一个看似精确的“录取概率”</td><td>不报概率，写清还有哪些要核实</td></tr>
+              <tr><th scope="row">要花多少钱</th><td>一对一咨询，按次收费</td><td>资料、试算、AI 报告预览全部免费</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 动手试：把“有据”演示给家长看 -->
+    <section class="try wrap" id="try" aria-labelledby="try-title">
+      <p class="pill">动手试一下</p>
+      <h2 id="try-title" class="title">第三门选错了，门就关上了</h2>
+      <p class="subtitle">孩子想读北京交通大学·应用物理学，已经选了物理和生物，第三门选什么？</p>
+      <div class="demo">
+        <div class="demo-card">
+          <p class="demo-label">北京示例 · 2027 届 · 北京交通大学 · 应用物理学</p>
+          <p class="fixed-subjects">物理 <span>＋</span> 生物 <span>＋</span> <strong>？</strong></p>
+          <fieldset class="choice-field">
+            <legend>第三门选什么？</legend>
+            <div class="choices">
+              <label><input type="radio" name="third-subject" value="chemistry"><span>化学</span></label>
+              <label><input type="radio" name="third-subject" value="geography"><span>地理</span></label>
+            </div>
+          </fieldset>
+          <p class="choice-result" role="status" aria-live="polite" aria-atomic="true">点选一门课，看看这组三科是否符合要求。</p>
+          <a class="source-link" href="https://query.bjeea.cn/queryService/rest/plan/134" target="_blank" rel="noopener">依据：北京教育考试院 · 2027 年在京招生专业选考查询 ↗</a>
+          <p class="source-tip">打开后在院校列表里点「北京交通大学」，找到“应用物理学”一行。</p>
+          <noscript><p>该专业要求同时选考物理、化学。在上述组合中，第三门选化学符合这项要求。</p></noscript>
+        </div>
+        <div class="demo-side">
+          <p class="side-k">这就是“有据”</p>
+          <p class="side-big">答案后面，<br>永远跟着官方原文。</p>
+          <p class="side-copy">我们不让你“相信我们”。每一个结论都能点开考试院的原始文件，自己核对。</p>
+          <a class="cta cta-small" href="family.html?stage=selection">免费生成我家的选科报告 →</a>
+          <a class="text-link side-link" href="family.html?example=subjects">先看这位北京家庭的完整 AI 报告 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 高三案例：同一个孩子，换一个打算 -->
+    <section class="band" id="admission-try" aria-labelledby="case-title">
+      <div class="wrap">
+        <p class="pill pill-dark">高三 · 内测中 · 同一个孩子，两份 AI 报告</p>
+        <h2 id="case-title" class="title">分数没变，打算变了呢？</h2>
+        <p class="subtitle">孩子喜欢修电器，想在青岛工作，不愿长期上夜班。换一种毕业打算，看分析怎么变。</p>
+        <div class="case-card">
+          <div class="case-head">
+            <p class="demo-label">虚构家庭 · 江苏报名 · 意向工作地青岛</p>
+            <div class="paths" aria-label="比较毕业打算"><button type="button" data-path="work" aria-pressed="true">本科直接就业</button><button type="button" data-path="study" aria-pressed="false">愿意先读研</button></div>
+          </div>
+          <p id="path-excerpt" class="path-excerpt" aria-live="polite"></p>
+          <a class="text-link" id="path-report" href="family.html?example=work">打开这份完整 AI 报告 →</a>
+          <p class="case-note">高三志愿报告目前凭内测码使用。<a class="text-link" href="explore.html?type=beta#beta-feedback">登记内测，开放时通知我 →</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 怎么工作：四步 -->
+    <section class="steps-section wrap" aria-labelledby="steps-title">
+      <h2 id="steps-title" class="title">这份报告是怎么写出来的？</h2>
+      <p class="subtitle">四步，每一步都留痕，可以回头查</p>
+      <ol class="steps">
+        <li><span class="num">01</span><div><h3>说说孩子的情况</h3><p>成绩起伏、喜欢什么、介意什么、家里愿意支持到哪一步。不收集身份证和考生号。</p></div></li>
+        <li><span class="num">02</span><div><h3>只用核对过的官方事实</h3><p>每条规则都来自考试院和高校原文，并和原文逐条比对过，报告里附原文链接和页码，随时可以对照。没核过的，一律不进报告。</p></div></li>
+        <li><span class="num">03</span><div><h3>AI 对照你家的条件写分析</h3><p>比较两条路各要取舍什么，给出这周就能做的事。每句结论都要标出依据编号。</p></div></li>
+        <li><span class="num">04</span><div><h3>另一个模型再审一遍</h3><p>检查有没有越过依据、有没有夸大、有没有承诺录取。审不过，报告直接拦下，不给你看。</p></div></li>
+      </ol>
+    </section>
+
+    <!-- 饭桌问题：代替“用户评价”，内容真实可用 -->
+    <section class="band" aria-labelledby="family-title">
+      <div class="wrap">
+        <h2 id="family-title" class="title">你们家，卡在哪一句？</h2>
+        <p class="subtitle">先别急着定，试试从这里聊起</p>
+        <div class="quotes">
+          <article class="quote"><p class="q">“问他以后想学什么，他就说不知道。”</p><p>把问题缩小到这一周：哪节课下课了还想接着听？让孩子讲一件具体的小事，从那里找线索。</p></article>
+          <article class="quote"><p class="q">“我愿意供他读研，可他想早点工作。”</p><p>请孩子挑一个愿意尝试的岗位，把直接就业和继续读书的时间、费用分别列出来，再一起讨论。</p></article>
+          <article class="quote"><p class="q">“孩子想回家乡，这个专业能做什么？”</p><p>找一条家乡单位的招聘公告，一起读岗位职责、学历和作息。他最愿意做哪件事，最介意哪一条？</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing wrap" aria-labelledby="closing-title">
+      <h2 id="closing-title">今晚，和孩子<br>聊清一个选择。</h2>
+      <p>别让别人的经验帖，替你家做决定。</p>
+      <div class="closing-actions">
+        <a class="cta" href="family.html?stage=selection">免费生成高一选科报告</a>
+        <a class="cta cta-ghost" href="explore.html?type=beta#beta-feedback">高三 · 登记内测</a>
+      </div>
+      <p class="cta-note"><a class="text-link" href="services.html">免费和完整版有什么区别？</a></p>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <div class="footer-nav">
+      <a class="brand" href="index.html">升学<span>有据</span></a>
+      <nav aria-label="页脚导航">
+        <a href="explore.html#library">知识库</a><a href="explore.html?type=beta#beta-feedback">高三内测登记</a>
+        <a href="services.html">服务说明</a><a href="data-method.html">数据与方法</a><a href="privacy.html">隐私说明</a><a href="terms.html">用户协议</a>
+        <a href="service-boundary.html">服务边界</a><a href="entity.html">主体信息</a><a href="explore.html#beta-feedback">联系与反馈</a>
+      </nav>
+    </div>
+    <p>供家庭讨论选科与志愿时参考。具体要求以对应年份、院校和专业的官方文件为准。</p>
+  </footer>
+</body>
+</html>

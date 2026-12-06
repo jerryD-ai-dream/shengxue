@@ -1,0 +1,54 @@
+[
+  {
+    "file": "HE-2026-bk-lishi.xlsx",
+    "url": "https://file.hebeea.edu.cn/upload/resources/file/2026/09/09/27410.xlsx",
+    "page": "https://www.hebeea.edu.cn/c/2026-07-22/493236.html",
+    "title": "2026年河北省普通高校招生本科批-历史科目组合平行志愿投档情况统计",
+    "publisher": "河北省教育考试院",
+    "published": "2026-07-22",
+    "year": 2026,
+    "bytes": 397881,
+    "sha256": "501bbd49df41c0f86a23ecc331c5a0c9d11dbc6efca7da0a140da28e6400635e",
+    "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "fetchedAt": "2026-12-04T06:31:42.767Z"
+  },
+  {
+    "file": "HE-2026-bk-wuli.xlsx",
+    "url": "https://file.hebeea.edu.cn/upload/resources/file/2026/09/09/27409.xlsx",
+    "page": "https://www.hebeea.edu.cn/c/2026-07-22/493236.html",
+    "title": "2026年河北省普通高校招生本科批-物理科目组合平行志愿投档情况统计",
+    "publisher": "河北省教育考试院",
+    "published": "2026-07-22",
+    "year": 2026,
+    "bytes": 1494992,
+    "sha256": "ddb4f93b9a950c680894db02b9d44742a207a3a9ec8ade900806e933513e06e5",
+    "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "fetchedAt": "2026-12-04T06:31:45.330Z"
+  },
+  {
+    "file": "HE-2025-bk-lishi.xlsx",
+    "url": "https://file.hebeea.edu.cn/files/article/2025/07/20250722214851_332.xlsx",
+    "page": "https://www.hebeea.edu.cn/c/2025-07-23/489213.html",
+    "title": "2025年河北省普通高校招生本科批-历史科目组合平行志愿投档情况统计",
+    "publisher": "河北省教育考试院",
+    "published": "2025-07-23",
+    "year": 2025,
+    "bytes": 391196,
+    "sha256": "f3365f7dd5c56c350dab8940a5b000c421b0379960c121da4b555ba4dfd0918f",
+    "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "fetchedAt": "2026-12-04T06:41:39.265Z"
+  },
+  {
+    "file": "HE-2025-bk-wuli.xlsx",
+    "url": "https://file.hebeea.edu.cn/files/article/2025/07/20250722214852_210.xlsx",
+    "page": "https://www.hebeea.edu.cn/c/2025-07-23/489213.html",
+    "title": "2025年河北省普通高校招生本科批-物理科目组合平行志愿投档情况统计",
+    "publisher": "河北省教育考试院",
+    "published": "2025-07-23",
+    "year": 2025,
+    "bytes": 1380785,
+    "sha256": "0a2a640239e243e800b7cce3f642e9ad0b25f5d023d4cad7fda302a427527207",
+    "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "fetchedAt": "2026-12-04T06:41:41.427Z"
+  }
+]

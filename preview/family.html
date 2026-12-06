@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="description" content="填写孩子的兴趣、学科表现和目标专业，免费生成可查依据的高一选科 AI 报告预览。"><title>家庭 AI 升学报告｜升学有据</title>
+  <link rel="stylesheet" href="family.css?v=20261205b">
+  <script defer src="planning-engine.js"></script>
+  <script defer src="pay-modal.js?v=20261204"></script>
+  <script defer src="selection-view.js?v=20261205b"></script>
+  <script defer src="family.js?v=20261205b"></script>
+</head>
+<body>
+  <header><a class="brand" href="index.html">升学<span>有据</span></a><nav aria-label="页面导航"><a href="index.html">首页</a><a href="account.html">我的报告</a></nav></header>
+  <main>
+    <p class="kicker" id="stage-label"></p>
+    <h1 id="page-title">家庭 AI 升学报告</h1>
+    <p class="intro" id="page-intro"></p>
+    <nav class="switch" aria-label="选择报告样例或阶段" id="switch"></nav>
+    <form id="profile-form" hidden>
+      <fieldset id="fields">
+        <legend id="workspace-title"></legend>
+        <section class="stage-work" id="subject-work" hidden>
+          <p>这份报告先看孩子是什么样的人、适合先去了解哪些方向，再看选哪三门能保住这些方向。一部分由家长填，一部分请孩子自己填，两边想法不一样也没关系，报告会把不同之处摆出来。</p>
+          <p class="mode-note" id="mode-note">先在下面选高考报名地，这里会按本省的选科方式列出科目。</p>
+          <div class="part" id="child-part">
+            <h3 class="part-title">请孩子自己填</h3>
+            <p class="hint">家长先别替孩子回答。答案没有对错，写“不知道”也可以。</p>
+            <h3 class="sub">这些描述像不像你</h3>
+            <p class="hint">1 是很不像，5 是很像。这只是自我描述，不是心理测评。</p>
+            <div class="trait-list" id="trait-list"></div>
+            <h3 class="sub">你自己想了解的方向（最多 3 个）</h3>
+            <div class="chips" id="child-direction-list"></div>
+            <h3 class="sub">将来你更看重什么（最多 3 项）</h3>
+            <div class="chips" id="value-list"></div>
+            <label>做什么事的时候最投入、最有成就感？<input name="childAbsorbed" maxlength="120" placeholder="例如：做生物实验的时候，一下午都不觉得累"></label>
+            <label>最怕哪一科？为什么？<input name="childWorry" maxlength="120" placeholder="例如：化学，计算题老是算错，越错越怕"></label>
+            <label>将来想做什么？（可以写“还不知道”）<input name="childWish" maxlength="120" placeholder="例如：还不确定，可能想做心理咨询"></label>
+          </div>
+          <div class="part" id="parent-part">
+            <h3 class="part-title">家长填</h3>
+            <h3 class="sub">各科年级名次和孩子的喜欢程度</h3>
+            <p class="hint">用年级名次，不用分数：各科难度不同，名次才能互相比较。没考或记不清的格子留空，至少填两次更准。喜欢程度请问孩子。</p>
+            <div class="score-wrap"><table class="score-table" id="score-table"></table></div>
+            <button type="button" class="quiet small" id="add-exam">再加一次考试</button>
+            <h3 class="sub">家长希望保留的方向（最多 3 个）</h3>
+            <p class="hint">还不确定就不选。系统也会按孩子的兴趣和成绩补充几个值得了解的方向。</p>
+            <div class="chips" id="parent-direction-list"></div>
+            <details class="offered"><summary>学校只开部分组合？勾上学校开设的（不勾就比较全部组合）</summary><div class="chips" id="offered-list"></div></details>
+          </div>
+          <div class="stage-result" id="combo-result" aria-live="polite"></div>
+        </section>
+        <section class="stage-work" id="admission-work" hidden>
+          <div class="priorities" role="group" aria-label="志愿优先条件"><button type="button" data-priority="就业">本科后尽快就业</button><button type="button" data-priority="城市">毕业想回家乡</button><button type="button" data-priority="预算">四年费用有上限</button></div>
+          <p class="stage-result" id="priority-result" aria-live="polite">选出最难让步的一项，看筛学校和专业时应该先查什么。</p>
+          <label>本省同科类位次（可用模考估算）<input name="rank" type="number" min="1" step="1" placeholder="例如 35000，出分后可更新"></label>
+        </section>
+        <h2 class="profile-heading" id="details-title"></h2>
+        <div class="grid">
+          <label>高考报名地<select name="provinceCode" required><option value="">请选择省级地区</option></select></label>
+          <label>预计高考年份<input type="number" name="examYear" min="2024" max="2099" required></label>
+        </div>
+        <label id="student-label">兴趣与学习表现<textarea name="studentSummary" maxlength="1600" required placeholder="例如：喜欢修小电器，物理实验很投入；有些理论课学起来吃力。"></textarea></label>
+        <label>想比较的组合、学校或专业<input name="goals" maxlength="400" placeholder="可以填两个方向，也可以写“还在探索”"></label>
+        <div class="grid"><label>毕业后的打算<select name="studyPlan"><option>还没想好，想比较两条路</option><option>本科毕业后直接工作</option><option>愿意先读研，再找工作</option></select></label>
+          <label>想在哪里工作<input name="workCity" maxlength="80" placeholder="城市或地区，也可暂时留空"></label></div>
+        <label>家庭能支持什么，孩子又在意什么？<textarea name="family" maxlength="200" placeholder="例如：每年预算约 3 万元，家长希望离家近；孩子愿意外出，介意长期轮夜班。"></textarea></label>
+        <button class="quiet" type="submit" value="free">免费整理填写内容</button>
+        <p class="muted" id="free-summary" role="status"></p>
+        <div class="generate">
+          <h2>生成我家的完整分析</h2>
+          <p id="scope-note">使用本阶段已开通的权益。点击生成后，填写内容将交给通义千问分析、复核，报告保存在当前账户。请省略姓名、电话和考生号。</p>
+          <button type="submit" value="generate" class="primary" id="generate">生成 AI 报告 →</button>
+          <span id="access"></span>
+        </div>
+      </fieldset>
+    </form>
+    <p class="status" id="status" role="status" tabindex="-1"></p>
+    <article id="report" hidden aria-labelledby="report-heading">
+      <p class="kicker" id="report-meta"></p><h2 id="report-heading">家庭分析报告</h2>
+      <div id="report-content"></div>
+      <div id="report-actions" class="report-actions"></div>
+    </article>
+  </main>
+  <footer>升学有据 · 家庭选科与志愿分析</footer>
+</body>
+</html>

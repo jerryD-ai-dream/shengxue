@@ -1,0 +1,16 @@
+{
+  "version": "2026-11-02",
+  "sources": [
+    {"id":"catalogue","title":"教育部2026年本科专业目录（官方PDF）","url":"https://www.moe.gov.cn/srcsite/A08/moe_1034/s3882/202604/W020260427440749576927.pdf","publisher":"教育部","year":2026,"kind":"official_document","use":"核对专业名称与代码；目录不证明具体高校当届招生或就业结果"},
+    {"id":"admission-rules","title":"教育部2026年普通高校招生工作通知","url":"https://www.moe.gov.cn/srcsite/A15/moe_776/s3258/202601/t20260121_1427110.html","publisher":"教育部","year":2026,"kind":"official_document","use":"全国招生工作背景；不能替代未来届别的省级细则"},
+    {"id":"zj-guide","title":"浙江2026年高考志愿填报问答","url":"https://gaokao.chsi.com.cn/gkxx/zc/ss/202606/20260617/2293823001.html","publisher":"阳光高考转载省级政策","year":2026,"kind":"official_document","use":"了解计划、章程与选科要求的核验方法，仅适用于文中地区和年份"},
+    {"id":"zj-2025-admission-record","title":"浙江省2025年普通高校招生投档及专业录取情况（官方PDF）","url":"https://www.zjzs.net/attach/0/31bcbe901d224ebc9505f2d1c9e9a578.pdf","publisher":"浙江省教育考试院","year":2025,"kind":"official_document","use":"官方历史投档与专业录取资料，含执行计划数、选考范围、学制、平均分、最低分和位次；仅作2025浙江普通类历史研究，尚未结构化导入，不得替代未来计划"},
+    {"id":"zj-2025-plan-instructions","title":"浙江2025年招生计划图书使用说明","url":"https://www.zjzs.net/art/2025/6/25/art_31_11387.html","publisher":"浙江省教育考试院","year":2025,"kind":"official_document","use":"核验招生章程中的体检、单科、语种、学费、校区和特殊资格要求；不能用作具体专业的事实记录"},
+    {"id":"sd-history","title":"山东2025年普通类常规批第1次志愿投档表","url":"https://www.sdzk.cn/NewsInfo.aspx?NewsID=6996","publisher":"山东省教育招生考试院","year":2025,"kind":"official_document","use":"已导入历史记录，未接入选科要求，不是未来录取预测"},
+    {"id":"sd-index","title":"山东历年投档表官方检索","url":"https://www.sdzk.cn/Search.aspx?key=%E6%99%AE%E9%80%9A%E7%B1%BB%E5%B8%B8%E8%A7%84%E6%89%B9%E7%AC%AC1%E6%AC%A1%E5%BF%97%E6%84%BF%E6%8A%95%E6%A1%A3%E6%83%85%E5%86%B5","publisher":"山东省教育招生考试院","year":null,"kind":"navigation","use":"查找2026及其他年份原始表，尚未导入的年份不会用于报告"},
+    {"id":"province-directory","title":"全国31省级招办官方入口汇总（2020版，入口需复核）","url":"https://gaokao.chsi.com.cn/gkxx/zc/ss/202007/20200716/1542552579.html","publisher":"阳光高考","year":2020,"kind":"navigation","use":"导航入口，不是当届规则或具体专业证据"},
+    {"id":"chsi","title":"阳光高考：高校、专业与招生章程查询","url":"https://gaokao.chsi.com.cn/","publisher":"阳光高考","year":null,"kind":"navigation","use":"查询入口；必须再打开目标高校对应届别的具体文件"}
+  ],
+  "requirements": [],
+  "limitations": "当届高校专业选科要求尚无人工核验条目。所有专业通道状态必须为待核验，不得自动推定为可报。"
+}

@@ -1,0 +1,54 @@
+[
+  {
+    "file": "JS-2026-bk-lishi.pdf",
+    "url": "https://www.jseea.cn/webfile/upload/2026/07-18/08-52-580440-91101239.pdf",
+    "page": "https://www.jseea.cn/webfile/index/index_zkxx/2026-07-18/7484047541940523008.html",
+    "title": "江苏省2026年普通高校招生普通类本科批次平行志愿投档线（历史等科目类）",
+    "publisher": "江苏省教育考试院",
+    "published": "2026-07-18",
+    "year": 2026,
+    "bytes": 557553,
+    "sha256": "4d2d6c101a6699efb45780eae91dd7f5d502b374559039ede216eb974b9f0d6a",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-04T06:35:04.660Z"
+  },
+  {
+    "file": "JS-2026-bk-wuli.pdf",
+    "url": "https://www.jseea.cn/webfile/upload/2026/07-18/08-56-020181325224619.pdf",
+    "page": "https://www.jseea.cn/webfile/index/index_zkxx/2026-07-18/7484048378054053888.html",
+    "title": "江苏省2026年普通高校招生普通类本科批次平行志愿投档线（物理等科目类）",
+    "publisher": "江苏省教育考试院",
+    "published": "2026-07-18",
+    "year": 2026,
+    "bytes": 1112201,
+    "sha256": "854096b1ef809aae659a7df8a967f04ded6d8e01d2d5752ca83926081a4757ae",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-04T06:35:07.195Z"
+  },
+  {
+    "file": "JS-2025-bk-lishi.pdf",
+    "url": "https://www.jseea.cn/webfile/upload/2025/07-18/09-33-380724-1917118608.pdf",
+    "page": "https://www.jseea.cn/webfile/index/index_zkxx/2025-07-18/7351781284785426432.html",
+    "title": "江苏省2025年普通高校招生普通类本科批次平行志愿投档线（历史等科目类）",
+    "publisher": "江苏省教育考试院",
+    "published": "2025-07-18",
+    "year": 2025,
+    "bytes": 667540,
+    "sha256": "44c98521568429235d161337e1c3b8d9c50cb593b722228fca2e986ef5a5ac95",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-04T06:41:42.489Z"
+  },
+  {
+    "file": "JS-2025-bk-wuli.pdf",
+    "url": "https://www.jseea.cn/webfile/upload/2025/07-18/09-33-5302461102655621.pdf",
+    "page": "https://www.jseea.cn/webfile/index/index_zkxx/2025-07-18/7351781448019349504.html",
+    "title": "江苏省2025年普通高校招生普通类本科批次平行志愿投档线（物理等科目类）",
+    "publisher": "江苏省教育考试院",
+    "published": "2025-07-18",
+    "year": 2025,
+    "bytes": 935199,
+    "sha256": "a48cefe20c836ba971336784572e19f24ffb9fbbac83c6aacc10f7d7d87dd559",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-04T06:41:43.728Z"
+  }
+]

@@ -1,0 +1,19 @@
+{
+ "checkedAt": "2026-12-04T14:32:15.212Z",
+ "summary": {
+  "province": "HL",
+  "pages": 1931,
+  "records": 48265,
+  "bothMethodsAgree": 48265,
+  "flagged": 1,
+  "pagesWithLayoutProblems": 0,
+  "skippedRows": 0
+ },
+ "pageProblems": [],
+ "skipped": [],
+ "issues": {
+  "HL-2027-91024-082901-p1926-16": [
+   "与 HL-2027-91024-082901-p1926-3 重复"
+  ]
+ }
+}
