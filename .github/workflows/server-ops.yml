@@ -1,0 +1,113 @@
+# 不登录服务器也能做的几件维护：查看状态、修改几项非密钥设置。
+# 在 GitHub 仓库 → Actions → “服务器维护” → Run workflow 手动运行，用的是自动部署那把钥匙。
+# 仓库是公开的，运行日志任何人都能看：这里只打印非密钥设置的值，密钥只显示“已填/未填”，不打印日志内容。
+name: 服务器维护
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 要做什么
+        type: choice
+        options: [查看状态, 修改设置]
+        default: 查看状态
+      key:
+        description: 设置项（“修改设置”时用）
+        type: choice
+        options: [REPORTS_FREE_DAILY_LIMIT, REPORTS_DAILY_LIMIT, REPORTS_ENABLED, PAYMENTS_ENABLED]
+        default: REPORTS_FREE_DAILY_LIMIT
+      value:
+        description: 新的值（份数填 0–999 的整数；开关填 true 或 false）
+        type: string
+        default: ''
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 检查输入
+        env:
+          ACTION: ${{ inputs.action }}
+          KEY: ${{ inputs.key }}
+          VALUE: ${{ inputs.value }}
+        run: |
+          case "$ACTION" in
+            查看状态) printf 'OP=status\nSAFE_KEY=none\nSAFE_VALUE=none\n' >> "$GITHUB_ENV" ;;
+            修改设置)
+              case "$KEY" in
+                REPORTS_FREE_DAILY_LIMIT|REPORTS_DAILY_LIMIT) [[ "$VALUE" =~ ^[0-9]{1,3}$ ]] || { echo "::error::$KEY 要填 0–999 的整数"; exit 1; } ;;
+                REPORTS_ENABLED|PAYMENTS_ENABLED) [[ "$VALUE" =~ ^(true|false)$ ]] || { echo "::error::$KEY 要填 true 或 false"; exit 1; } ;;
+                *) echo "::error::不支持的设置项"; exit 1 ;;
+              esac
+              printf 'OP=set\nSAFE_KEY=%s\nSAFE_VALUE=%s\n' "$KEY" "$VALUE" >> "$GITHUB_ENV" ;;
+            *) echo "::error::不支持的操作"; exit 1 ;;
+          esac
+
+      - name: 在服务器上执行
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          [ -n "$DEPLOY_HOST" ] || { echo "::error::还没有设置 DEPLOY_HOST 等 Secrets"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          USER_NAME="${DEPLOY_USER:-root}"
+          RUN="bash -s"; [ "$USER_NAME" = root ] || RUN="sudo -n bash -s"
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o ConnectTimeout=30 -p "${DEPLOY_PORT:-22}" "$USER_NAME@$DEPLOY_HOST" \
+            "OP=$OP KEY=$SAFE_KEY VALUE=$SAFE_VALUE $RUN" <<'REMOTE'
+          set -euo pipefail
+          APP_DIR=/opt/shengxue
+          ENV_FILE="$APP_DIR/.env"
+          SERVICE=shengxue-api
+          HEALTH=http://127.0.0.1:8787/api/products
+          PLAIN="REPORTS_FREE_DAILY_LIMIT REPORTS_DAILY_LIMIT REPORTS_ENABLED PAYMENTS_ENABLED APP_ORIGIN"
+          SECRET="QWEN_API_KEY ALIPAY_APP_ID ALIPAY_APP_PRIVATE_KEY ALIPAY_PUBLIC_KEY"
+          current() { grep -E "^$1=" "$ENV_FILE" | tail -1 | cut -d= -f2- || true; }
+          healthy() { for _ in $(seq 1 30); do curl -fsS -o /dev/null --max-time 3 "$HEALTH" 2>/dev/null && return 0; sleep 1; done; return 1; }
+          show() {
+            echo "设置："
+            for k in $PLAIN; do v="$(current "$k")"; echo "  $k = ${v:-（没写，用程序默认值）}"; done
+            for k in $SECRET; do if grep -qE "^$k=.+" "$ENV_FILE"; then echo "  $k：已填"; else echo "  $k：未填"; fi; done
+          }
+
+          if [ "$OP" = status ]; then
+            echo "线上版本：$(cat "$APP_DIR/RELEASE" 2>/dev/null || echo 未记录)"
+            echo "服务状态：$(systemctl is-active "$SERVICE" || true)"
+            if curl -fsS -o /dev/null --max-time 5 "$HEALTH"; then echo "接口自检：200"; else echo "接口自检：没有响应"; fi
+            echo "磁盘：$(df -h "$APP_DIR" | awk 'NR==2 {print "已用 " $3 " / 共 " $2 "（" $5 "）"}')"
+            echo "内存：$(free -m | awk '/^Mem:/ {print "可用 " $7 " MB / 共 " $2 " MB"}')"
+            echo "数据库：$(du -h "$APP_DIR/data/app.db" | cut -f1)，备份 $(ls "$APP_DIR"/data/app.db.bak-* 2>/dev/null | wc -l) 份"
+            show
+            exit 0
+          fi
+
+          # 修改设置：先备份 .env（只在服务器上，留最近 3 份），改完重启自检，不通就改回去。
+          OLD="$(current "$KEY")"
+          BACKUP="$ENV_FILE.bak-$(date +%Y%m%d%H%M%S)"
+          cp -p "$ENV_FILE" "$BACKUP"
+          { ls -1t "$ENV_FILE".bak-* 2>/dev/null || true; } | tail -n +4 | xargs -r rm -f --
+          if grep -qE "^$KEY=" "$ENV_FILE"; then sed -i "s|^$KEY=.*|$KEY=$VALUE|" "$ENV_FILE"; else printf '\n%s=%s\n' "$KEY" "$VALUE" >> "$ENV_FILE"; fi
+          systemctl restart "$SERVICE"
+          if healthy; then
+            echo "已修改 $KEY：${OLD:-（没写）} → $VALUE，服务已重启，接口自检 200"
+            show
+          else
+            cp -p "$BACKUP" "$ENV_FILE"
+            systemctl restart "$SERVICE" || true
+            echo "重启后接口没有响应，已改回原来的设置" >&2
+            exit 1
+          fi
+          REMOTE
