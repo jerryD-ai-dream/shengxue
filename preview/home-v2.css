@@ -170,3 +170,5 @@ h1, h2, h3 { color: var(--ink); font-weight: 900; line-height: 1.25; letter-spac
 
 .source-tip{margin:6px 0 0;font-size:13px;opacity:.75}
 .demo-side .side-link{display:inline-block;margin-top:14px;color:inherit}
+
+.cta-fine { margin: 8px 0 0; color: var(--muted); font-size: 13px; }

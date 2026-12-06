@@ -56,6 +56,7 @@
 .sv-school{margin-top:14px;font-size:15px}.sv details{margin:4px 0 10px}
 .sv-card{display:grid;grid-template-columns:7em 1fr;gap:4px 12px;font-size:15px;margin:8px 0}.sv-card dt{color:#59656a}.sv-card dd{margin:0}.sv-quote{font-size:15px;margin:6px 0;padding-left:10px;border-left:3px solid #c9c2a8}
 .sv-tag{display:inline-block;font-size:12px;line-height:1.6;padding:0 7px;border-radius:10px;margin:0 4px 2px 0;background:#ece8dc;color:#4b5547}.sv-tag.child{background:#dfe6d2}.sv-tag.parent{background:#f3e3c3}
+.sv-locked{position:relative;margin:8px 0 10px}.sv-blur{filter:blur(5px);user-select:none;pointer-events:none;opacity:.75}.sv-locked-tip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92%);background:#fffdf7;border:1px solid #d9cfb4;border-radius:10px;padding:14px 18px;box-shadow:0 8px 24px rgba(40,40,20,.12);text-align:center}.sv-locked-tip b{display:block;font-size:17px;color:#866231;margin-bottom:4px}.sv-locked-tip p{margin:0;font-size:14px;color:#3d474b;line-height:1.7}.sv-unlock{margin-top:10px;border:0;border-radius:8px;background:#758665;color:#fff;font:inherit;font-weight:700;padding:7px 18px;cursor:pointer}
 .sv-signals{background:#f4f1e4;border-left:4px solid #758665;border-radius:4px;padding:10px 16px 6px;margin:4px 0 18px}.sv-signals h2{margin-top:4px}.sv-signals ul{margin:6px 0;padding-left:20px}.sv-signals li{margin:6px 0;font-size:16px}
 @media(max-width:520px){.sv-card{grid-template-columns:1fr}.sv-card dt{margin-top:6px}}`;
   function injectStyle() {
@@ -155,6 +156,26 @@
     box.append(el('p', `${analysis.provinceName}${analysis.examYear ? ' ' + analysis.examYear + ' 届' : ''} · ${modeName} · 共核对 ${analysis.totalPrograms.toLocaleString('zh-CN')} 条本科专业选考要求${analysis.offered?.length ? ` · 只比较学校开设的 ${analysis.offered.length} 种组合` : ''}`, 'sv-meta'));
     const keepLabel = analysis.keepLabel || analysis.preferredGates || [];
     const prefHead = keepLabel.length ? [analysis.keepByDirections ? '要保住的方向可报' : '关注方向可报'] : [];
+    if (locked?.combosHidden) {
+      // 免费预览：服务器没有下发任何组合结果，这里只画模糊的占位行，提示下载完整报告。
+      const card = el('div', '', 'sv-locked');
+      const fake = table(['组合', '本科专业可报', ...prefHead, '成绩与兴趣匹配', '关上了什么'],
+        [1, 2, 3, 4, 5, 6].map(n => [`${n}. ■■■■■■`, '■■.■%', ...(prefHead.length ? ['■■.■%'] : []), '0.■■', '■■■■']), 'sv-combos sv-blur');
+      fake.setAttribute('aria-hidden', 'true');
+      const keep = locked.combosKeep;
+      const tip = el('div', '', 'sv-locked-tip');
+      tip.append(el('b', '选哪三门，在完整报告里'),
+        el('p', `程序已经把 ${locked.combos} 种组合逐个核对完${keepLabel.length ? (keep === locked.combos ? '，每一种都能保住要保住的方向，差别在能报多少专业、和孩子成绩兴趣合不合' : `，其中 ${keep} 种能把要保住的方向都保住`) : ''}。推荐的三个组合、每种能报多少专业、关上了什么，下载完整报告后全部可以看到。`));
+      const go = el('button', '下载完整报告', 'sv-unlock');
+      go.type = 'button';
+      go.onclick = () => { const target = document.querySelector('[data-unlock]'); if (target) target.click(); else go.hidden = true; };
+      tip.append(go);
+      card.append(fake, tip);
+      box.append(card);
+      box.append(el('p', analysis.method, 'sv-note'));
+      if (locked?.dirTable) box.append(el('p', `完整版还有 ${locked.dirTable} 个方向的逐组合对比。`, 'sv-lock'));
+      return;
+    }
     const comboRows = (analysis.combos || []).map(row => {
       const closed = [...(row.blockedDirs?.length ? ['关上' + row.blockedDirs.join('、')] : []), row.blockedGoals ? `${row.blockedGoals} 个目标报不了` : ''].filter(Boolean).join('；');
       return [

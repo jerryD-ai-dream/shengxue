@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>客户｜升学有据后台</title><link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    body{margin:0;background:#f5f6f8;color:#1b2330;font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+    main{max-width:1180px;margin:0 auto;padding:28px 20px 48px}
+    h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:26px 0 8px}.muted{color:#5b6b82}
+    nav a{margin-right:14px}
+    .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:16px 0}
+    .card{background:#fff;border:1px solid #e2e6ec;border-radius:12px;padding:12px 16px}
+    .card b{display:block;font-size:26px;line-height:1.3}.card span{font-size:13px;color:#5b6b82}
+    .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+    input,button{font:inherit;padding:6px 12px;border:1px solid #cfd6df;border-radius:8px;background:#fff}
+    button{cursor:pointer}
+    .wrap{overflow-x:auto;background:#fff;border:1px solid #e2e6ec;border-radius:12px}
+    table{border-collapse:collapse;width:100%;font-size:14px}
+    th,td{padding:8px 12px;border-bottom:1px solid #eef1f4;text-align:left;white-space:nowrap}
+    th{background:#fafbfc;color:#3a475a;font-weight:600}
+    .tag{display:inline-block;font-size:12px;padding:0 6px;border-radius:999px;background:#eef1f4;margin-left:4px}
+    .yes{color:#127a3e;font-weight:600}
+  </style>
+</head>
+<body>
+<main>
+  <nav><a href="account.html">← 我的账号</a><a href="feedback-admin.html">反馈与登记</a><a href="redeem.html?stage=selection&admin=1">兑换码管理</a><a href="review.html">事实审核</a></nav>
+  <h1>客户</h1>
+  <p class="muted">注册用户、留下的手机号、生成报告和开通情况。仅管理员可见；手机号只用于订单通知、服务交付和售后联系（见隐私说明），不要用于群发营销。</p>
+  <div id="cards" class="cards"></div>
+  <h2>客户列表</h2>
+  <form id="search" class="bar">
+    <input id="q" placeholder="按账户名或手机号查找" style="min-width:240px">
+    <button type="submit">查找</button>
+    <button type="button" id="export">导出 CSV</button>
+    <span id="count" class="muted"></span>
+  </form>
+  <div class="wrap"><table>
+    <thead><tr><th>注册时间</th><th>账户名</th><th>手机号</th><th>报告</th><th>最近生成</th><th>省份</th><th>已开通</th><th>已付</th><th>留言</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="9" class="muted">正在读取…</td></tr></tbody>
+  </table></div>
+  <div class="bar"><button type="button" id="prev">上一页</button><span id="pageinfo" class="muted"></span><button type="button" id="next">下一页</button></div>
+</main>
+<script>
+  const PROVINCE = { BJ:'北京',TJ:'天津',HE:'河北',SX:'山西',NM:'内蒙古',LN:'辽宁',JL:'吉林',HL:'黑龙江',SH:'上海',JS:'江苏',ZJ:'浙江',AH:'安徽',FJ:'福建',JX:'江西',SD:'山东',HA:'河南',HB:'湖北',HN:'湖南',GD:'广东',GX:'广西',HI:'海南',CQ:'重庆',SC:'四川',GZ:'贵州',YN:'云南',XZ:'西藏',SN:'陕西',GS:'甘肃',QH:'青海',NX:'宁夏',XJ:'新疆' };
+  const LEAD = { feedback: '意见反馈', beta_admission: '高三内测登记', province_request: '申请开通省份' };
+  const esc = v => String(v ?? '').replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
+  const when = v => v ? new Date(v).toLocaleString('zh-CN', { hour12: false }).replace(/:\d\d$/, '') : '';
+  const yuan = c => c ? '¥' + (c / 100).toFixed(c % 100 ? 2 : 0) : '';
+  const provinces = v => String(v || '').split(',').filter(Boolean).map(code => PROVINCE[code] || code).join('、');
+  let page = 1, pages = 1;
+
+  async function load() {
+    const q = document.querySelector('#q').value.trim();
+    const response = await fetch(`/api/admin/customers?page=${page}&q=${encodeURIComponent(q)}`);
+    const data = await response.json().catch(() => ({}));
+    const rows = document.querySelector('#rows');
+    if (response.status === 401) { rows.innerHTML = '<tr><td colspan="9">请先 <a href="auth.html">登录管理员账号</a>。</td></tr>'; return; }
+    if (!response.ok) { rows.innerHTML = `<tr><td colspan="9">${esc(data.message || '读取失败。')}</td></tr>`; return; }
+    const s = data.stats;
+    if (s) {
+      const card = (num, label) => `<div class="card"><b>${esc(num)}</b><span>${esc(label)}</span></div>`;
+      document.querySelector('#cards').innerHTML = [
+        card(s.users.total, `注册用户（24 小时 +${s.users.day}，7 天 +${s.users.week}）`),
+        card(s.users.withPhone, '留了手机号'),
+        card(s.reports.users, `生成过报告的用户（共 ${s.reports.total} 份，7 天 ${s.reports.week} 份）`),
+        card(s.unlockedUsers, '已开通完整版的用户'),
+        card(yuan(s.paid.cents) || '¥0', `在线支付 ${s.paid.orders} 笔`),
+        card(s.redeemed, '已使用的兑换码'),
+        ...Object.entries(LEAD).map(([kind, label]) => card(s.leads[kind]?.total || 0, `${label}（未处理 ${s.leads[kind]?.fresh || 0}）`)),
+      ].join('');
+    }
+    pages = Math.max(Math.ceil(data.total / data.pageSize), 1);
+    document.querySelector('#count').textContent = `共 ${data.total} 位`;
+    document.querySelector('#pageinfo').textContent = `第 ${data.page} / ${pages} 页`;
+    rows.innerHTML = data.items.map(u => `<tr>
+      <td>${esc(when(u.createdAt))}</td>
+      <td>${esc(u.loginName || '—')}${String(u.roles || '').split(',').filter(Boolean).map(r => `<span class="tag">${r === 'admin' ? '管理员' : '审核员'}</span>`).join('')}</td>
+      <td>${esc(u.contactPhone || '未留')}</td>
+      <td>${u.reports || ''}</td><td>${esc(when(u.lastReportAt))}</td><td>${esc(provinces(u.provinces))}</td>
+      <td class="${u.unlocked ? 'yes' : ''}">${esc(u.unlocked || '')}</td><td>${esc(yuan(u.paidCents))}</td>
+      <td>${u.feedback ? `<a href="feedback-admin.html">${u.feedback} 条</a>` : ''}</td>
+    </tr>`).join('') || '<tr><td colspan="9" class="muted">没有找到。</td></tr>';
+  }
+
+  document.querySelector('#search').onsubmit = event => { event.preventDefault(); page = 1; load(); };
+  document.querySelector('#prev').onclick = () => { if (page > 1) { page--; load(); } };
+  document.querySelector('#next').onclick = () => { if (page < pages) { page++; load(); } };
+  document.querySelector('#export').onclick = async () => {
+    const q = document.querySelector('#q').value.trim();
+    const response = await fetch(`/api/admin/customers?export=1&q=${encodeURIComponent(q)}`);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) { alert(data.message || '导出失败。'); return; }
+    const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [['注册时间', '账户名', '手机号', '报告份数', '最近生成', '省份', '已开通', '已付(元)', '留言条数'].map(cell).join(',')]
+      .concat(data.items.map(u => [when(u.createdAt), u.loginName, u.contactPhone ? '\t' + u.contactPhone : '', u.reports, when(u.lastReportAt), provinces(u.provinces), u.unlocked, u.paidCents / 100 || '', u.feedback].map(cell).join(',')));
+    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `客户-${new Date().toISOString().slice(0, 10)}.csv` });
+    link.click(); URL.revokeObjectURL(link.href);
+  };
+  load();
+</script>
+</body>
+</html>

@@ -464,9 +464,10 @@ form.addEventListener('submit', async event => {
     if (data.unlocked === false && data.report?.locked) {
       // 免费预览：服务器只下发了部分内容。点「下载完整报告」时才弹出开通窗口和价格。
       const locked = data.report.locked;
-      const more = [locked.dirTable && '各方向逐组合对比', locked.differences && '家长和孩子想法的对照', locked.gates && '学科门类逐组合对比', locked.goals && locked.goals + ' 个目标逐条核对', locked.strength && '目标与“双一流”名单对照', locked.history && locked.history + ' 所院校往年投档', locked.findings && locked.findings + ' 条关键发现', locked.actions && locked.actions + ' 条行动建议', locked.unknowns && locked.unknowns + ' 项待核验清单'].filter(Boolean).join('、');
+      const more = [locked.combosHidden && `选哪三门（${locked.combos} 种组合的排序）`, locked.dirTable && '各方向逐组合对比', locked.differences && '家长和孩子想法的对照', locked.gates && '学科门类逐组合对比', locked.goals && locked.goals + ' 个目标逐条核对', locked.strength && '目标与“双一流”名单对照', locked.history && locked.history + ' 所院校往年投档', locked.findings && locked.findings + ' 条关键发现', locked.actions && locked.actions + ' 条行动建议', locked.unknowns && locked.unknowns + ' 项待核验清单'].filter(Boolean).join('、');
       const unlock = element('button', '下载完整报告', 'primary');
       unlock.type = 'button';
+      unlock.dataset.unlock = '1';
       unlock.onclick = () => window.openPayModal ? window.openPayModal({ stage, next: savedUrl }) : location.assign('redeem.html?stage=' + stage);
       $('#report-actions').replaceChildren(element('p', '这是预览版' + (more ? '，完整报告里还有 ' + more : '') + '。', 'locked-note'), unlock, link('稍后在“我的账号”查看 →', savedUrl));
     } else $('#report-actions').replaceChildren(link('打开已保存的报告与下载入口 →', savedUrl));

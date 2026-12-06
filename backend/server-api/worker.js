@@ -8,6 +8,7 @@ import { adminResetPassword, bindContactPhone, changePassword, loginWithPassword
 import { bulkApprove, candidateSummary, drawSample, listSnapshots, pageCandidates, pendingCandidates, pendingPages, requireRole, reviewCandidate, reviewCandidates, sampleStatus } from './fact-review.mjs';
 import { listEntitlements, listProducts, provinceOpenMin, publicFactCoverage } from './catalog.mjs';
 import { listFeedback, markFeedbackDone, submitFeedback } from './feedback.mjs';
+import { customerStats, listCustomers } from './admin-customers.mjs';
 import { createJob, failJob, findJobByRequest, finishJob, readJob, requireNoRunningJob } from './report-jobs.mjs';
 import { issueCode, redeemCode, listCodes, revokeCode, sendCodeSms } from './redemption.mjs';
 import { alipayConfigured, closeOrder, createPagePayment, handleNotify, queryLatestPendingOrder, queryOrder, queryRefund, refundOrder, safeReturnPath } from './alipay-webpay.mjs';
@@ -65,12 +66,14 @@ function ipRateLimited(request, scope, limit, windowMs) {
 
 // 每个账户每天可生成的 AI 报告份数（每份要调用两次大模型）。可用 REPORTS_DAILY_LIMIT 调整。
 async function requireReportQuota(db, userId, env, free = false) {
-  // 未开通的高一家庭可以免费生成预览报告，但份数更少（REPORTS_FREE_DAILY_LIMIT，默认 3）。
-  const limit = Number(free ? (env.REPORTS_FREE_DAILY_LIMIT || 3) : (env.REPORTS_DAILY_LIMIT || 20));
+  // 未开通的高一家庭可以免费生成预览报告，每天 1 份（REPORTS_FREE_DAILY_LIMIT，默认 1；每份要调用两次大模型）。
+  const limit = Number(free ? (env.REPORTS_FREE_DAILY_LIMIT || 1) : (env.REPORTS_DAILY_LIMIT || 20));
   if (!Number.isFinite(limit) || limit <= 0) return;
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const used = await db.prepare("SELECT COUNT(*) AS n FROM audit_events WHERE user_id = ? AND event_type = 'report_generated' AND created_at > ?").bind(userId, since).all();
-  if (Number(used.results?.[0]?.n || 0) >= limit) throw new ReportInputError('REPORT_RATE_LIMITED', `24 小时内最多生成 ${limit} 份报告，请稍后再试。已生成的报告可在“我的账号”查看。`);
+  if (Number(used.results?.[0]?.n || 0) >= limit) throw new ReportInputError('REPORT_RATE_LIMITED', free
+    ? `免费预览 24 小时内可以生成 ${limit} 份，已经用完，请明天再试。已生成的报告可在“我的账号”查看；开通完整版后可以多次生成、对比不同组合。`
+    : `24 小时内最多生成 ${limit} 份报告，请稍后再试。已生成的报告可在“我的账号”查看。`);
 }
 
 export default {
@@ -213,6 +216,18 @@ export default {
         if (request.method === 'POST') return json({ ok: true, ...(await markFeedbackDone(env.DB, (await request.json().catch(() => ({}))).id)) });
         return json({ ok: true, items: await listFeedback(env.DB, { status: url.searchParams.get('status') || 'new' }) });
       } catch (error) { return json({ error: error.code || 'FEEDBACK_UNAVAILABLE', message: publicMessage(error, '无法读取反馈。') }, error.code === 'AUTH_REQUIRED' ? 401 : error.code === 'REVIEWER_REQUIRED' ? 403 : 503); }
+    }
+    if (request.method === 'GET' && url.pathname === '/api/admin/customers') {
+      try {
+        const userId = await userFromSession(request, env);
+        await requireRole(env.DB, userId, 'admin');
+        const exporting = url.searchParams.get('export') === '1';
+        const result = await listCustomers(env.DB, { q: url.searchParams.get('q'), page: url.searchParams.get('page'), pageSize: exporting ? 5000 : 50 });
+        // 客户手机号是个人信息：导出整表时留一条审计记录。
+        if (exporting) await env.DB.prepare(`INSERT INTO audit_events (id, user_id, event_type, subject_type, subject_id, metadata_json, created_at) VALUES (?, ?, 'customers_exported', 'user', NULL, ?, ?)`)
+          .bind(crypto.randomUUID(), userId, JSON.stringify({ rows: result.items.length, q: url.searchParams.get('q') || '' }), new Date().toISOString()).run();
+        return json({ ok: true, stats: exporting ? undefined : await customerStats(env.DB), ...result });
+      } catch (error) { return json({ error: error.code || 'CUSTOMERS_UNAVAILABLE', message: publicMessage(error, '无法读取客户列表。') }, error.code === 'AUTH_REQUIRED' ? 401 : error.code === 'REVIEWER_REQUIRED' ? 403 : 503); }
     }
     if (request.method === 'POST' && url.pathname === '/api/auth/send-code') {
       return json({ error: 'SMS_LOGIN_DISABLED', message: '本站已改用账户名和密码登录，不发送登录验证码。' }, 410);

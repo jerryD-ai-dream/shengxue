@@ -1547,3 +1547,5 @@ footer {
 .rv-locked { margin: 18px 0; padding: 18px 20px; border: 1px dashed #c9a24a; border-radius: 12px; background: #fffaf0; }
 .rv-locked p { margin: 0 0 12px; }
 .rv-unlock { border: 0; border-radius: 9px; background: #d4380d; color: #fff; padding: 11px 20px; font: inherit; font-weight: 700; cursor: pointer; }
+
+.cta-fine{display:block;margin:8px 0 0;font-size:13px;font-weight:400;color:#7a8290}

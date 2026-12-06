@@ -1,4 +1,5 @@
 import { ReportInputError } from './ai-report.mjs';
+import { DIRECTIONS } from './selection-directions.mjs';
 
 const dbRows = async (db, sql, bindings) => {
   if (!db?.prepare) throw new ReportInputError('DATABASE_NOT_CONFIGURED', '账户与报告数据库尚未连接。');
@@ -45,6 +46,29 @@ export async function requireDownloadAccess(db,userId,stage,provinceCode){
 
 export const reportStage = report => String(report?.derived?.productId || '').startsWith('selection') ? 'selection' : 'admission';
 
+// 一句话里出现 3 门及以上选考科目（全称，或“物化生”这样的简称）就算点名了组合。
+// 方向名（如“化学、化工与材料”）和“生物学”“地理科学”这类专业、学科名不算点名科目。
+const ELECTIVES = [['思想政治', '政'], ['政治', '政'], ['物理', '物'], ['化学', '化'], ['生物', '生'], ['历史', '史'], ['地理', '地'], ['技术', '技']];
+const NOT_SUBJECT = new RegExp(`${DIRECTIONS.map(item => item.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')}|(?:思想政治|政治|物理|化学|生物|历史|地理|技术)(?=学|科|工|与|方向|专业|系)`, 'g');
+export function namesCombo(sentence) {
+  let rest = String(sentence || '').replace(NOT_SUBJECT, '|');
+  const found = new Set();
+  for (const [name, short] of ELECTIVES) if (rest.includes(name)) { found.add(short); rest = rest.split(name).join('|'); }
+  for (const run of rest.match(/[物化生政史地技]{3,}/g) || []) for (const ch of run) found.add(ch);
+  return found.size >= 3;
+}
+export const COMBO_HIDDEN_TEXT = '（具体选哪三门，在完整报告里）';
+export function hideComboSentences(text) {
+  if (typeof text !== 'string' || !text) return text;
+  const parts = text.match(/[^。！？；\n]+[。！？；]?|\n/g) || [text];
+  const out = [];
+  for (const part of parts) {
+    if (!namesCombo(part)) out.push(part);
+    else if (out.at(-1) !== COMBO_HIDDEN_TEXT) out.push(COMBO_HIDDEN_TEXT);
+  }
+  return out.join('');
+}
+
 // 未开通时网页上只给「预览版」：摘要、前两条发现、第一条行动；其余内容在服务器端就不下发，
 // 只告诉前端还锁着多少条，付款下载后才能看到完整版。
 export function previewReport(content = {}) {
@@ -53,21 +77,25 @@ export function previewReport(content = {}) {
   const unknowns = Array.isArray(content.unknowns) ? content.unknowns : [];
   const shownFindings = findings.slice(0, 2);
   const shownIds = new Set(shownFindings.flatMap(item => item.evidenceIds || []));
-  // 高一的计算结果：预览只给推荐的前三个组合和各科位置；门类表、目标逐条、历年投档、全部组合排序留在完整版。
+  // 高一免费预览：孩子的情况、值得了解的方向（不含逐组合比例）和“三件事”。
+  // 选哪三门（组合排序、推荐、成绩最匹配）一个都不下发，只告诉前端共几种、几种能保住方向；
+  // 门类表、目标逐条、历年投档、家长孩子对照也留在完整版。
   const analysis = content.analysis;
-  // 免费预览：孩子的情况、方向（不含逐组合比例）和前三个组合；其余在完整版。
-  const previewAnalysis = analysis ? { ...analysis, combos: (analysis.combos || []).slice(0, 3), gates: null, goals: [], history: [], strength: null, differences: null,
+  const combos = analysis?.combos || [];
+  const previewAnalysis = analysis ? { ...analysis, combos: [], recommended: [], bestFit: null, gates: null, goals: [], history: [], strength: null, differences: null,
     directions: (analysis.directions || []).map(({ shares, ...rest }) => ({ ...rest, shares: null })) } : undefined;
+  // AI 写的摘要和前几条里如果点名了具体组合，预览里把那一句换成提示，免得绕过上面的遮挡。
+  const hide = analysis ? hideComboSentences : value => value;
   return {
     ...content,
-    ...(analysis ? { analysis: previewAnalysis } : {}),
-    findings: shownFindings,
-    actions: actions.slice(0, 1),
+    ...(analysis ? { analysis: previewAnalysis, summary: hide(content.summary) } : {}),
+    findings: shownFindings.map(item => ({ ...item, title: hide(item.title), analysis: hide(item.analysis) })),
+    actions: actions.slice(0, 1).map(item => ({ ...item, action: hide(item.action) })),
     unknowns: [],
     references: (content.references || []).filter(ref => shownIds.has(ref.id)),
     locked: {
       findings: Math.max(findings.length - 2, 0), actions: Math.max(actions.length - 1, 0), unknowns: unknowns.length,
-      ...(analysis ? { combos: Math.max((analysis.combos || []).length - 3, 0), gates: analysis.gates?.rows?.length || 0, goals: (analysis.goals || []).length, history: (analysis.history || []).length, strength: analysis.strength?.goals?.length || 0, differences: analysis.differences ? 1 : 0, dirTable: (analysis.directions || []).length } : {}),
+      ...(analysis ? { combos: combos.length, combosHidden: true, combosKeep: combos.filter(row => !row.blockedDirs?.length && !row.blockedGoals).length, gates: analysis.gates?.rows?.length || 0, goals: (analysis.goals || []).length, history: (analysis.history || []).length, strength: analysis.strength?.goals?.length || 0, differences: analysis.differences ? 1 : 0, dirTable: (analysis.directions || []).length } : {}),
     },
   };
 }

@@ -14,7 +14,7 @@ if (!reportId) { $('#report-status').textContent = '缺少报告编号。'; } el
     const content = report.report || {};
     const stage = report.stage || (String(report.derived?.productId || '').startsWith('selection') ? 'selection' : 'admission');
     const askToPay = () => window.openPayModal ? window.openPayModal({ stage, next: 'report-view.html?id=' + reportId }) : location.assign('redeem.html?stage=' + stage);
-    const download=document.createElement('button');download.textContent=report.unlocked===false?'下载完整报告':'下载资料（HTML 文件，可打印成 PDF）';download.type='button';download.className='rv-download';
+    const download=document.createElement('button');download.textContent=report.unlocked===false?'下载完整报告':'下载资料（HTML 文件，可打印成 PDF）';download.type='button';download.className='rv-download';if(report.unlocked===false)download.dataset.unlock='1';
     download.onclick=async()=>{
       download.disabled=true;
       try{
