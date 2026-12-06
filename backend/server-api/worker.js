@@ -12,7 +12,7 @@ import { customerStats, listCustomers } from './admin-customers.mjs';
 import { recalcReport } from './report-recalc.mjs';
 import { createJob, failJob, findJobByRequest, finishJob, readJob, requireNoRunningJob } from './report-jobs.mjs';
 import { issueCode, redeemCode, listCodes, revokeCode, sendCodeSms } from './redemption.mjs';
-import { alipayConfigured, closeOrder, createPagePayment, handleNotify, queryLatestPendingOrder, queryOrder, queryRefund, refundOrder, safeReturnPath } from './alipay-webpay.mjs';
+import { alipayConfigured, closeOrder, createPagePayment, isMobileAgent, handleNotify, queryLatestPendingOrder, queryOrder, queryRefund, refundOrder, safeReturnPath } from './alipay-webpay.mjs';
 import { publicPaymentsEnabled } from './commerce-config.mjs';
 
 /**
@@ -132,7 +132,9 @@ export default {
       try {
         const userId = await userFromSession(request, env);
         const input = await request.json();
-        const payment = await createPagePayment(env.DB, env, userId, input.productId, input.next);
+        // 页面说明是不是手机；没说时按 User-Agent 判断。
+        const mobile = typeof input.mobile === 'boolean' ? input.mobile : isMobileAgent(request.headers.get('user-agent'));
+        const payment = await createPagePayment(env.DB, env, userId, input.productId, input.next, { mobile });
         return new Response(payment.paymentHtml, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
       } catch (error) { return paymentError(error); }
     }

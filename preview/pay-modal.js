@@ -44,10 +44,13 @@
     return dialog;
   }
 
+  // 微信内置浏览器打不开支付宝收银台，先提示到系统浏览器里打开。
+  const inWeChat = /MicroMessenger/i.test(navigator.userAgent);
   async function pay(productId, next, button, message) {
+    if (inWeChat) { message.textContent = '微信里打不开支付宝。请点右上角“…”，选“在浏览器中打开”，登录后再点下载付款。'; return; }
     button.disabled = true; message.textContent = ''; button.textContent = '正在打开支付宝…';
     try {
-      const response = await fetch('/api/payments/alipay/page', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ productId, next }) });
+      const response = await fetch('/api/payments/alipay/page', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ productId, next, mobile: /Mobile|Android|iPhone|iPad|iPod|HarmonyOS|MicroMessenger/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) }) });
       if (response.status === 401) { location.assign('auth.html?next=' + encodeURIComponent(next || location.pathname.slice(1) + location.search)); return; }
       const type = response.headers.get('content-type') || '';
       if (!response.ok || !type.includes('text/html')) {

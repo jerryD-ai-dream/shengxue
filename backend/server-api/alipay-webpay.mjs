@@ -56,7 +56,11 @@ export function safeReturnPath(value) {
   return /^(report-view\.html\?id=[0-9a-f-]{36}|planning\.html\?stage=(selection|admission)|family\.html\?stage=(selection|admission))$/.test(text) ? text : '';
 }
 
-export async function createPagePayment(db, env, userId, productId, next = '') {
+// 手机浏览器用“手机网站支付”（alipay.trade.wap.pay，能拉起支付宝 App），电脑用“电脑网站支付”（alipay.trade.page.pay）。
+// 两个产品要分别在支付宝开放平台签约；订单、查询、回调、退款完全共用。
+export const isMobileAgent = userAgent => /Mobile|Android|iPhone|iPad|iPod|HarmonyOS|MicroMessenger/i.test(String(userAgent || ''));
+
+export async function createPagePayment(db, env, userId, productId, next = '', { mobile = false } = {}) {
   // Validate before creating a database row: a missing secret must never leave
   // an apparently payable order behind.
   await config(env);
@@ -71,11 +75,16 @@ export async function createPagePayment(db, env, userId, productId, next = '') {
     // The browser return only carries a local order reference.  The return
     // handler binds it to the signed-in account and queries Alipay again; it
     // never grants entitlement from browser query parameters.
-    const options = { returnUrl: `${origin}/api/payments/alipay/return?order=${encodeURIComponent(id)}${safeReturnPath(next) ? `&next=${encodeURIComponent(safeReturnPath(next))}` : ''}`, bizContent: { out_trade_no: outTradeNo, total_amount: money(product.price_cents), subject: product.name, product_code: 'FAST_INSTANT_TRADE_PAY' } };
+    const back = safeReturnPath(next);
+    const bizContent = { out_trade_no: outTradeNo, total_amount: money(product.price_cents), subject: product.name, product_code: mobile ? 'QUICK_WAP_WAY' : 'FAST_INSTANT_TRADE_PAY' };
+    // 手机收银台上点“返回商家”时回到原来的页面。
+    if (mobile) bizContent.quit_url = `${origin}/${back || 'account.html'}`;
+    const options = { returnUrl: `${origin}/api/payments/alipay/return?order=${encodeURIComponent(id)}${back ? `&next=${encodeURIComponent(back)}` : ''}`, bizContent };
     if (env.ALIPAY_NOTIFY_URL) options.notifyUrl = env.ALIPAY_NOTIFY_URL;
-    const paymentHtml = (await sdk(env)).pageExec('alipay.trade.page.pay', 'POST', options);
+    const method = mobile ? 'alipay.trade.wap.pay' : 'alipay.trade.page.pay';
+    const paymentHtml = (await sdk(env)).pageExec(method, 'POST', options);
     if (typeof paymentHtml !== 'string' || !paymentHtml.includes('<form')) throw new Error('invalid payment form');
-    return { orderId: id, outTradeNo, paymentHtml };
+    return { orderId: id, outTradeNo, method, paymentHtml };
   } catch (error) {
     // 面单创建失败必须留痕：回调/网关的真实报错不能被 422 吞掉，否则无法排查。
     console.error('[alipay] page payment failed:', error);

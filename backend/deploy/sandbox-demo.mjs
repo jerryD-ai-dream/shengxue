@@ -55,11 +55,11 @@ const gateway = {
     const biz = options.bizContent;
     const orderId = new URL(options.returnUrl).searchParams.get('order');
     trades.set(biz.out_trade_no, {
-      orderId, returnUrl: options.returnUrl,
+      orderId, returnUrl: options.returnUrl, method,
       totalAmount: String(biz.total_amount), subject: biz.subject,
       status: 'WAIT_BUYER_PAY', tradeNo: null,
     });
-    const inputs = Object.entries({ out_trade_no: biz.out_trade_no, total_amount: String(biz.total_amount), subject: biz.subject })
+    const inputs = Object.entries({ out_trade_no: biz.out_trade_no, total_amount: String(biz.total_amount), subject: biz.subject, method, product_code: biz.product_code, quit_url: biz.quit_url || '' })
       .map(([key, value]) => `<input type="hidden" name="${key}" value="${value}">`).join('');
     return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>正在跳转收银台…</title></head><body><form id="f" method="POST" action="${ORIGIN}/sandbox/cashier">${inputs}</form><script>document.getElementById('f').submit()</script></body></html>`;
   },
