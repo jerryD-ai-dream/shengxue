@@ -10,7 +10,7 @@
  */
 import { MAJOR_CLASS_GATE, MAJOR_NAME_GATE } from './major-categories.mjs';
 import { SYL_SCHOOLS, SYL_SOURCE } from './syl-2022.mjs';
-import { DIRECTIONS, DIRECTION_BY_ID, VALUES, directionOf, gatesOfDirection, scoreDirections } from './selection-directions.mjs';
+import { DIRECTIONS, DIRECTION_BY_ID, VALUES, classOf, directionOf, gatesOfDirection, scoreDirections } from './selection-directions.mjs';
 
 export const ANALYSIS_VERSION = 'selection-analysis-3';
 
@@ -36,6 +36,7 @@ export const TRAITS = { R: '动手做、修理、操作设备', I: '钻研问题
 const BIT = Object.fromEntries(SUBJECTS.map((subject, index) => [subject, 1 << index]));
 const MODE_BY_PROVINCE = { BJ: '33', TJ: '33', SH: '33', SD: '33', HI: '33', ZJ: '33-tech' };
 export const modeFor = province => MODE_BY_PROVINCE[province] || '312';
+export const MAX_DIRECTIONS = 5;
 const PROVINCE_NAMES = { BJ: '北京', TJ: '天津', HE: '河北', SX: '山西', NM: '内蒙古', LN: '辽宁', JL: '吉林', HL: '黑龙江', SH: '上海', JS: '江苏', ZJ: '浙江', AH: '安徽', FJ: '福建', JX: '江西', SD: '山东', HA: '河南', HB: '湖北', HN: '湖南', GD: '广东', GX: '广西', HI: '海南', CQ: '重庆', SC: '四川', GZ: '贵州', YN: '云南', XZ: '西藏', SN: '陕西', GS: '甘肃', QH: '青海', NX: '宁夏', XJ: '新疆' };
 
 export function combinations(mode) {
@@ -71,9 +72,20 @@ export function sanitizeSelection(raw, provinceCode) {
   const traits = {};
   for (const key of Object.keys(TRAITS)) { const value = int(input.traits?.[key], 1, 5); if (value) traits[key] = value; }
   const gates = [...new Set(Array.isArray(input.gates) ? input.gates.filter(code => PREFERABLE_GATES.includes(code)) : [])].slice(0, 6);
-  // 孩子自己选的方向和家长希望保留的方向分开收，报告里对照两边的不同。
+  // 孩子自己选的方向和家长希望保留的方向分开收，报告里对照两边的不同。每边最多 5 个方向；
+  // 方向下面可以只勾其中几个专业类（focus），没勾或勾满等于整个方向。
   const pick = (list, max) => [...new Set(Array.isArray(list) ? list.filter(id => DIRECTION_BY_ID[id]) : [])].slice(0, max);
-  const directions = { child: pick(input.directions?.child, 3), parent: pick(input.directions?.parent, 3) };
+  const focusOf = (raw, ids) => {
+    const out = {};
+    for (const id of ids) {
+      const all = DIRECTION_BY_ID[id].classes;
+      const chosen = [...new Set(Array.isArray(raw?.[id]) ? raw[id].filter(cls => all.includes(cls)) : [])];
+      if (chosen.length && chosen.length < all.length) out[id] = all.filter(cls => chosen.includes(cls));
+    }
+    return out;
+  };
+  const childIds = pick(input.directions?.child, MAX_DIRECTIONS), parentIds = pick(input.directions?.parent, MAX_DIRECTIONS);
+  const directions = { child: childIds, parent: parentIds, childFocus: focusOf(input.directions?.childFocus, childIds), parentFocus: focusOf(input.directions?.parentFocus, parentIds) };
   const child = {
     values: [...new Set(Array.isArray(input.child?.values) ? input.child.values.filter(key => VALUES[key]) : [])].slice(0, 3),
     absorbed: shortText(input.child?.absorbed, 120), worry: shortText(input.child?.worry, 120), wish: shortText(input.child?.wish, 120),
@@ -171,7 +183,7 @@ async function loadRequirements(db, provinceCode) {
     const sourceKey = [row.source_publisher, payload?.source?.title || '', payload?.source?.notice || row.source_url].join('|');
     const source = sources.get(sourceKey) || { publisher: row.source_publisher, title: payload?.source?.title || '', url: payload?.source?.notice || row.source_url, version: row.version, checkedAt: row.checked_at, count: 0 };
     source.count++; sources.set(sourceKey, source);
-    return { inst, prog, mask, requirement, gate: gateOf(prog), dir: directionOf(prog), scope: yearScope(row.source_locator + ' ' + row.claim) };
+    return { inst, prog, mask, requirement, gate: gateOf(prog), dir: directionOf(prog), cls: classOf(prog), scope: yearScope(row.source_locator + ' ' + row.claim) };
   });
   const value = { versions, programs, sources: [...sources.values()].sort((a, b) => b.count - a.count) };
   cache.set(key, value);
@@ -232,16 +244,27 @@ export async function buildSelectionAnalysis(db, profile) {
   const dirScore = Object.fromEntries(scoredDirs.map(item => [item.id, item]));
   const childPicks = selection.directions?.child || [], parentPicks = selection.directions?.parent || [];
   const picked = [...new Set([...childPicks, ...parentPicks])];
+  // 一个方向要保住哪些专业类：任何一边选了整个方向就是整个方向；两边都只勾了其中几类，就按两边勾的合起来算。
+  const childFocus = selection.directions?.childFocus || {}, parentFocus = selection.directions?.parentFocus || {};
+  const focus = Object.fromEntries(picked.map(id => {
+    const sides = [childPicks.includes(id) ? childFocus[id] || null : undefined, parentPicks.includes(id) ? parentFocus[id] || null : undefined].filter(side => side !== undefined);
+    const all = DIRECTION_BY_ID[id].classes;
+    const union = sides.some(side => side === null) ? null : all.filter(cls => sides.some(side => side.includes(cls)));
+    return [id, union && union.length < all.length ? union : null];
+  }));
+  const withFocus = (id, list) => DIRECTION_BY_ID[id].name + (list?.[id] ? `（${list[id].join('、')}）` : '');
+  const dirLabel = id => withFocus(id, focus);
+  const dirRows = id => { const rows = rowsByDir.get(id) || []; return focus[id] ? rows.filter(row => focus[id].includes(row.cls)) : rows; };
   // 本省清单里少于 5 个专业的方向不主动推荐（孩子或家长自己选的照样列出）。
   const systemPicks = scoredDirs.filter(item => item.fit !== null && !picked.includes(item.id) && (rowsByDir.get(item.id)?.length || 0) >= 5)
     // 匹配相同时，本省专业多的排前面（可选的路更多）；连同孩子和家长选的最多列 6 个方向，系统至少补 1 个。
-    .sort((a, b) => b.fit - a.fit || (rowsByDir.get(b.id)?.length || 0) - (rowsByDir.get(a.id)?.length || 0)).slice(0, Math.min(3, Math.max(1, 6 - picked.length))).map(item => item.id);
+    .sort((a, b) => b.fit - a.fit || (rowsByDir.get(b.id)?.length || 0) - (rowsByDir.get(a.id)?.length || 0)).slice(0, Math.min(3, Math.max(1, 8 - picked.length))).map(item => item.id);
   const shownIds = [...picked, ...systemPicks];
   const keep = new Set(shownIds);
   const prefs = keep.size ? [...new Set(shownIds.flatMap(gatesOfDirection))] : selection.gates;
-  const keepLabel = keep.size ? shownIds.map(id => DIRECTION_BY_ID[id].name) : selection.gates.map(code => GATES[code]);
-  const keepRows = keep.size ? judged.filter(row => keep.has(row.dir)) : selection.gates.length ? judged.filter(row => selection.gates.includes(row.gate)) : [];
-  const dirShare = (id, mask) => { const rows = rowsByDir.get(id) || []; return pct(rows.filter(row => canApply(row.mask, mask)).length, rows.length); };
+  const keepLabel = keep.size ? shownIds.map(dirLabel) : selection.gates.map(code => GATES[code]);
+  const keepRows = keep.size ? shownIds.flatMap(dirRows) : selection.gates.length ? judged.filter(row => selection.gates.includes(row.gate)) : [];
+  const dirShare = (id, mask) => { const rows = dirRows(id); return pct(rows.filter(row => canApply(row.mask, mask)).length, rows.length); };
 
   const goals = parseGoals(profile.goals || [], institutions).map(goal => {
     const rows = judged.filter(row => (!goal.school || row.inst === goal.school) && (!goal.program || row.prog.includes(goal.program)));
@@ -260,7 +283,7 @@ export async function buildSelectionAnalysis(db, profile) {
     const fits = combo.split('+').map(subject => perf[subject] ? subjectFit(perf[subject]) : null);
     const goalCounts = goals.filter(goal => goal.matched).map(goal => goal.rows.filter(row => canApply(row.mask, mask)).length);
     // 孩子或家长自己选的方向，这个组合只能报一半以下的，算“关上了”。
-    const blockedDirs = picked.filter(id => (rowsByDir.get(id)?.length || 0) && dirShare(id, mask) < 50).map(id => DIRECTION_BY_ID[id].name);
+    const blockedDirs = picked.filter(id => dirRows(id).length && dirShare(id, mask) < 50).map(dirLabel);
     return { combo, eligible, total: judged.length, share: pct(eligible, judged.length), prefEligible, prefTotal: prefRows.length, prefShare: keepLabel.length && prefRows.length ? pct(prefEligible, prefRows.length) : null,
       fit: fits.every(value => value !== null) ? Math.round(fits.reduce((a, b) => a + b, 0) / 3 * 100) / 100 : null,
       blockedGoals: goalCounts.filter(count => count === 0).length, blockedDirs };
@@ -290,16 +313,16 @@ export async function buildSelectionAnalysis(db, profile) {
   const directionRows = shownIds.map(id => {
     const score = dirScore[id];
     const direction = DIRECTION_BY_ID[id];
-    return { id, name: direction.name, total: rowsByDir.get(id)?.length || 0, child: childPicks.includes(id), parent: parentPicks.includes(id), system: systemPicks.includes(id),
+    return { id, name: direction.name, focus: focus[id] || null, total: dirRows(id).length, child: childPicks.includes(id), parent: parentPicks.includes(id), system: systemPicks.includes(id),
       fit: score.fit, interest: score.interest, subject: score.subject, note: direction.note || '',
       traits: score.traitValues.map(item => ({ key: item.key, label: TRAITS[item.key], value: item.value })),
       subjects: score.subjectValues.map(item => ({ subject: item.subject, avgTopPct: perf[item.subject]?.avgTopPct ?? null, liking: perf[item.subject]?.liking ?? null })),
       shares: columns.map(combo => dirShare(id, maskOf(combo))) };
   });
   const differences = childPicks.length && parentPicks.length ? {
-    both: childPicks.filter(id => parentPicks.includes(id)).map(id => DIRECTION_BY_ID[id].name),
-    childOnly: childPicks.filter(id => !parentPicks.includes(id)).map(id => ({ name: DIRECTION_BY_ID[id].name, fit: dirScore[id].fit })),
-    parentOnly: parentPicks.filter(id => !childPicks.includes(id)).map(id => ({ name: DIRECTION_BY_ID[id].name, fit: dirScore[id].fit, interest: dirScore[id].interest, traits: dirScore[id].traitValues.map(t => `${TRAITS[t.key]}（${t.value}）`) })),
+    both: childPicks.filter(id => parentPicks.includes(id)).map(dirLabel),
+    childOnly: childPicks.filter(id => !parentPicks.includes(id)).map(id => ({ name: withFocus(id, childFocus), fit: dirScore[id].fit })),
+    parentOnly: parentPicks.filter(id => !childPicks.includes(id)).map(id => ({ name: withFocus(id, parentFocus), fit: dirScore[id].fit, interest: dirScore[id].interest, traits: dirScore[id].traitValues.map(t => `${TRAITS[t.key]}（${t.value}）`) })),
   } : null;
   // ---- 报告开头的三个数：都是上面算好的确定结果，不做预测；免费预览也给，让家长先看到“没想到的”和“会失去的” ----
   // 关上的方向优先看孩子自己选的；孩子没选时看家长选的。
@@ -309,7 +332,7 @@ export async function buildSelectionAnalysis(db, profile) {
     systemAdded: systemPicks.map(id => DIRECTION_BY_ID[id].name),
     closing: closingIds.length ? {
       whose: childPicks.length ? 'child' : 'parent',
-      count: combos.filter(row => closingIds.some(id => (rowsByDir.get(id)?.length || 0) && dirShare(id, maskOf(row.combo)) < 50)).length,
+      count: combos.filter(row => closingIds.some(id => dirRows(id).length && dirShare(id, maskOf(row.combo)) < 50)).length,
       total: combos.length,
     } : null,
     differ: differences ? { count: differences.childOnly.length + differences.parentOnly.length, both: differences.both.length } : null,
@@ -468,7 +491,7 @@ export async function buildSelectionAnalysis(db, profile) {
     if (parts.length && basedOn.length) derivations.push({ id: 'D_PROFILE', statement: `孩子的情况（按家长和孩子填写整理）：${parts.join('；')}。`, basedOn });
   }
   if (directionRows.length) {
-    const lines = directionRows.map(d => `${d.name}（${[d.child && '孩子选的', d.parent && '家长选的', d.system && '按兴趣和成绩算出'].filter(Boolean).join('、')}${d.fit !== null ? `，匹配 ${d.fit}` : ''}${d.traits.length ? `，相关兴趣：${d.traits.map(t => t.label + '（' + t.value + '）').join('；')}` : ''}${d.subjects.length ? `，相关科目：${d.subjects.map(s => s.subject + (s.avgTopPct !== null ? ` 前 ${s.avgTopPct}%` : '') + (s.liking ? ` 喜欢 ${s.liking}/5` : '')).join('、')}` : ''}；${provinceName}清单中 ${d.total} 个专业${d.note ? '；' + d.note : ''}）`);
+    const lines = directionRows.map(d => `${d.name}${d.focus ? `（只看其中的${d.focus.join('、')}）` : ''}（${[d.child && '孩子选的', d.parent && '家长选的', d.system && '按兴趣和成绩算出'].filter(Boolean).join('、')}${d.fit !== null ? `，匹配 ${d.fit}` : ''}${d.traits.length ? `，相关兴趣：${d.traits.map(t => t.label + '（' + t.value + '）').join('；')}` : ''}${d.subjects.length ? `，相关科目：${d.subjects.map(s => s.subject + (s.avgTopPct !== null ? ` 前 ${s.avgTopPct}%` : '') + (s.liking ? ` 喜欢 ${s.liking}/5` : '')).join('、')}` : ''}；${provinceName}清单中 ${d.total} 个专业${d.note ? '；' + d.note : ''}）`);
     const basedOn = [...pTraits, ...pScores, ...pDirs, ...reqBase];
     if (basedOn.length) derivations.push({ id: 'D_DIR', statement: `值得先了解的方向：${lines.join('；')}。匹配＝相关兴趣自评（换算到 0–1）和相关科目“年级位置 70% + 喜欢程度 30%”各占一半，是试用规则，不是测评。`, basedOn });
   }
@@ -487,6 +510,8 @@ export async function buildSelectionAnalysis(db, profile) {
   return { analysis, facts, derivations, unknowns };
 }
 
+const focusLabel = (id, focus) => DIRECTION_BY_ID[id].name + (focus?.[id]?.length ? `（只看${focus[id].join('、')}）` : '');
+
 // 家长自述（成绩、兴趣性格、关注门类）整理成短文本，作为 P_ 证据交给 AI。
 export function selectionNotes(selection) {
   const performance = subjectPerformance(selection).filter(item => item.count);
@@ -496,6 +521,6 @@ export function selectionNotes(selection) {
     preferenceSummary: selection.gates.length ? '关注的学科门类：' + selection.gates.map(code => GATES[code]).join('、') : '',
     childSummary: [selection.child?.absorbed && '做什么最投入：' + selection.child.absorbed, selection.child?.worry && '最怕哪科、为什么：' + selection.child.worry, selection.child?.wish && '将来想做什么：' + selection.child.wish].filter(Boolean).join('；'),
     valueSummary: selection.child?.values?.length ? '孩子将来更看重：' + selection.child.values.map(key => VALUES[key]).join('、') : '',
-    directionSummary: [selection.directions?.child?.length && '孩子自己想了解：' + selection.directions.child.map(id => DIRECTION_BY_ID[id].name).join('、'), selection.directions?.parent?.length && '家长希望保留：' + selection.directions.parent.map(id => DIRECTION_BY_ID[id].name).join('、')].filter(Boolean).join('；'),
+    directionSummary: [selection.directions?.child?.length && '孩子自己想了解：' + selection.directions.child.map(id => focusLabel(id, selection.directions.childFocus)).join('；'), selection.directions?.parent?.length && '家长希望保留：' + selection.directions.parent.map(id => focusLabel(id, selection.directions.parentFocus)).join('；')].filter(Boolean).join('；'),
   };
 }

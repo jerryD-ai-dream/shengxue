@@ -27,10 +27,12 @@ function selectPriority(value) {
 const MODE_BY_PROVINCE = { BJ: '33', TJ: '33', SH: '33', SD: '33', HI: '33', ZJ: '33-tech' };
 const MODE_NAMES = { '312': '3+1+2（物理、历史二选一，再从化学、生物、地理、政治中选两门）', '33': '六选三（物理、化学、生物、历史、地理、政治中选三门）', '33-tech': '七选三（含技术）' };
 const SUBJECTS7 = ['物理', '化学', '生物', '历史', '地理', '政治', '技术'];
-// 方向和服务器 server-api/selection-directions.mjs 的 DIRECTIONS 一一对应（编号、名称都要一致）。
-const DIRECTION_CHOICES = [['clinical', '临床与口腔医学'], ['nursing', '护理与医学技术'], ['pharm', '药学与中医药'], ['health', '公共卫生与预防医学'], ['psych', '心理学'], ['bio', '生物科学与生物工程'], ['chem', '化学、化工与材料'], ['math', '数学与统计'], ['physics', '物理、天文与力学'], ['cs', '计算机与电子信息'], ['electric', '电气、自动化与能源'], ['mech', '机械、航空航天与交通'], ['civil', '土木、建筑与水利'], ['earth', '地理、地质与海洋'], ['env', '环境、生态与安全'], ['agri', '农林与动物医学'], ['food', '食品、轻工与纺织'], ['econ', '经济与金融'], ['biz', '工商管理与会计'], ['public', '公共管理与社会学'], ['law', '法学与政治学'], ['edu', '教育与体育'], ['chinese', '中文与新闻传播'], ['lang', '外国语言'], ['history', '历史与哲学'], ['art', '艺术与设计']];
+// 方向 → 专业类 → 典型专业，来自 direction-catalog.js（由 backend/deploy/build-direction-catalog.mjs 按服务器的方向表和教育部 2026 年专业目录生成）。
+const DIRECTION_CATALOG = window.DIRECTION_CATALOG || [];
+const DIRECTION_CHOICES = DIRECTION_CATALOG.map(d => [d.id, d.name]);
+const MAX_DIRECTIONS = 5;
 const VALUE_CHOICES = [['interest', '做自己感兴趣的事'], ['stable', '工作稳定'], ['income', '收入高'], ['help', '能帮助别人'], ['near', '离家近'], ['city', '去大城市发展'], ['balance', '不想长期加班熬夜'], ['study', '愿意读研深造']];
-const directionName = id => (DIRECTION_CHOICES.find(([code]) => code === id) || [])[1] || id;
+const directionName = (id, focus) => ((DIRECTION_CHOICES.find(([code]) => code === id) || [])[1] || id) + (focus?.[id]?.length ? `（只看${focus[id].join('、')}）` : '');
 const TRAIT_ITEMS = [['R', '喜欢动手做、修理、操作设备'], ['I', '喜欢钻研问题、推理计算'], ['A', '喜欢写作、设计、艺术表达'], ['S', '喜欢帮助、照顾、教别人'], ['E', '喜欢组织活动、说服别人'], ['C', '喜欢按规则把事情做细做准']];
 const EXAM_LABELS = ['高一上期中', '高一上期末', '最近一次月考', '其他考试'];
 let examCount = 2;
@@ -109,9 +111,74 @@ function limitedChips(container, name, choices, max) {
     if (boxes.length > max) { event.target.checked = false; note.textContent = `最多选 ${max} 个。`; } else note.textContent = '';
   });
 }
+// 两级方向选择：先勾方向（每边最多 5 个），想细看的再展开勾专业类。不勾专业类 = 整个方向都看。
+// 勾专业类会顺带勾上它的方向；取消方向会清掉它下面勾的专业类。
+function focusOf(side) {
+  const out = {};
+  for (const input of form.querySelectorAll(`input[name="${side}Focus"]:checked`)) {
+    const [id, cls] = input.value.split('|');
+    if (form.querySelector(`input[name="${side}Direction"][value="${id}"]`)?.checked) (out[id] ||= []).push(cls);
+  }
+  return out;
+}
+function showPicked(side) {
+  const ids = [...form.querySelectorAll(`input[name="${side}Direction"]:checked`)].map(box => box.value);
+  const focus = focusOf(side);
+  $(`#${side}-direction-picked`).textContent = ids.length ? `已选 ${ids.length}/${MAX_DIRECTIONS}：${ids.map(id => directionName(id, focus)).join('；')}` : '';
+}
+function openDirection(box, open) {
+  box.classList.toggle('open', open);
+  box.querySelector('.dir-classes').hidden = !open;
+  box.querySelector('.dir-more').setAttribute('aria-expanded', String(open));
+}
+function directionPicker(container, side) {
+  const note = element('p', '', 'chips-note');
+  const picked = element('p', '', 'dir-picked');
+  picked.id = side + '-direction-picked';
+  picked.setAttribute('aria-live', 'polite');
+  container.replaceChildren(...DIRECTION_CATALOG.map(d => {
+    const box = element('div', '', 'dir');
+    const head = element('div', '', 'dir-head');
+    const more = element('button', d.classes.length > 1 ? `细分 ${d.classes.length} 类` : '看专业', 'dir-more');
+    const panel = element('div', '', 'dir-classes');
+    more.type = 'button';
+    panel.id = `${side}-dir-${d.id}`;
+    more.setAttribute('aria-controls', panel.id);
+    more.setAttribute('aria-label', `${d.name}：展开 ${d.classes.length} 个专业类`);
+    more.onclick = () => openDirection(box, panel.hidden);
+    head.append(checkboxChip(side + 'Direction', d.id, d.name), more);
+    panel.append(element('p', '不勾 = 整个方向都看；只关心其中几类就勾上。', 'dir-tip'), ...d.classes.map(c => {
+      const label = element('label', '', 'cls');
+      const input = document.createElement('input');
+      Object.assign(input, { type: 'checkbox', name: side + 'Focus', value: `${d.id}|${c.name}` });
+      label.append(input, element('span', c.name, 'cls-name'), element('span', c.examples.join('、') + (c.count > c.examples.length ? ` 等 ${c.count} 个专业` : ''), 'cls-eg'));
+      return label;
+    }));
+    if (d.note) panel.append(element('p', d.note, 'dir-tip'));
+    box.append(head, panel);
+    openDirection(box, false);
+    return box;
+  }));
+  container.after(picked, note);
+  container.addEventListener('change', event => {
+    const target = event.target;
+    const box = target.closest('.dir');
+    if (!box) return;
+    const main = box.querySelector(`input[name="${side}Direction"]`);
+    if (target !== main && target.checked) main.checked = true;
+    if (target === main && !main.checked) box.querySelectorAll(`input[name="${side}Focus"]`).forEach(input => { input.checked = false; });
+    if (container.querySelectorAll(`input[name="${side}Direction"]:checked`).length > MAX_DIRECTIONS) {
+      target.checked = false;
+      main.checked = false;
+      box.querySelectorAll(`input[name="${side}Focus"]`).forEach(input => { input.checked = false; });
+      note.textContent = `最多选 ${MAX_DIRECTIONS} 个方向。想换一个，先取消已选的。`;
+    } else note.textContent = '';
+    showPicked(side);
+  });
+}
 function buildSelectionInputs() {
-  limitedChips($('#child-direction-list'), 'childDirection', DIRECTION_CHOICES, 3);
-  limitedChips($('#parent-direction-list'), 'parentDirection', DIRECTION_CHOICES, 3);
+  directionPicker($('#child-direction-list'), 'child');
+  directionPicker($('#parent-direction-list'), 'parent');
   limitedChips($('#value-list'), 'childValue', VALUE_CHOICES, 3);
   $('#trait-list').replaceChildren(...TRAIT_ITEMS.map(([key, text]) => {
     const label = element('label', text, 'trait');
@@ -149,7 +216,7 @@ function readSelection() {
   const checked = name => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map(item => item.value);
   return {
     mode: currentMode(), exams, liking, traits, gates: [], offered: checked('offered'),
-    directions: { child: checked('childDirection').slice(0, 3), parent: checked('parentDirection').slice(0, 3) },
+    directions: { child: checked('childDirection').slice(0, MAX_DIRECTIONS), parent: checked('parentDirection').slice(0, MAX_DIRECTIONS), childFocus: focusOf('child'), parentFocus: focusOf('parent') },
     child: { values: checked('childValue').slice(0, 3), absorbed: value('childAbsorbed').trim(), worry: value('childWorry').trim(), wish: value('childWish').trim() },
     problems: [...new Set(problems)],
   };
@@ -166,8 +233,17 @@ function fillSelection(selection) {
   for (const [subject, n] of Object.entries(selection.liking || {})) if (form.elements['like-' + subject]) form.elements['like-' + subject].value = n;
   for (const [key, n] of Object.entries(selection.traits || {})) if (form.elements['trait-' + key]) form.elements['trait-' + key].value = n;
   const setChips = (name, list) => { for (const box of form.querySelectorAll(`input[name="${name}"]`)) box.checked = (list || []).includes(box.value); };
-  setChips('childDirection', selection.directions?.child);
-  setChips('parentDirection', selection.directions?.parent);
+  for (const side of ['child', 'parent']) {
+    const ids = (selection.directions?.[side] || []).slice(0, MAX_DIRECTIONS);
+    const focus = selection.directions?.[side + 'Focus'] || {};
+    setChips(side + 'Direction', ids);
+    for (const input of form.querySelectorAll(`input[name="${side}Focus"]`)) {
+      const [id, cls] = input.value.split('|');
+      input.checked = ids.includes(id) && (focus[id] || []).includes(cls);
+    }
+    for (const box of form.querySelectorAll(`#${side}-direction-list .dir`)) openDirection(box, Boolean(box.querySelector(`input[name="${side}Focus"]:checked`)));
+    showPicked(side);
+  }
   setChips('childValue', selection.child?.values);
   for (const key of ['absorbed', 'worry', 'wish']) form.elements['child' + key[0].toUpperCase() + key.slice(1)].value = selection.child?.[key] || '';
   buildOffered(selection.offered || []);
@@ -183,7 +259,7 @@ function compareSubjects() {
   const lines = [
     childFilled ? '孩子自己的部分已填。' : '孩子自己的部分还没填：报告会少了孩子的想法，方向只能按成绩推。',
     selection.exams.length ? `已填 ${selection.exams.length} 次考试、${filled.size} 门选考科目的名次。` : '还没填名次：组合排序不会结合成绩。',
-    `将比较 ${selection.offered.length || total} 种组合。${selection.directions.parent.length ? '家长希望保留：' + selection.directions.parent.map(directionName).join('、') + '。' : ''}${selection.directions.child.length ? '孩子想了解：' + selection.directions.child.map(directionName).join('、') + '。' : ''}`,
+    `将比较 ${selection.offered.length || total} 种组合。${selection.directions.parent.length ? '家长希望保留：' + selection.directions.parent.map(id => directionName(id, selection.directions.parentFocus)).join('；') + '。' : ''}${selection.directions.child.length ? '孩子想了解：' + selection.directions.child.map(id => directionName(id, selection.directions.childFocus)).join('；') + '。' : ''}`,
     ...selection.problems.map(text => text + '，这一格不会计入。'),
   ];
   result.replaceChildren(...lines.map(text => element('p', text)));
@@ -421,7 +497,7 @@ form.addEventListener('submit', async event => {
   const name = form.elements.provinceCode.selectedOptions[0].textContent;
   if (event.submitter?.value !== 'generate') {
     const focus = stage === 'selection'
-      ? [profile.selection.exams.length ? `${profile.selection.exams.length} 次考试名次` : '未填名次', profile.selection.directions.child.length ? '孩子想了解' + profile.selection.directions.child.map(directionName).join('、') : '', profile.selection.directions.parent.length ? '家长希望保留' + profile.selection.directions.parent.map(directionName).join('、') : '', profile.selection.offered.length ? `学校开设 ${profile.selection.offered.length} 种组合` : '比较全部组合']
+      ? [profile.selection.exams.length ? `${profile.selection.exams.length} 次考试名次` : '未填名次', profile.selection.directions.child.length ? '孩子想了解' + profile.selection.directions.child.map(id => directionName(id, profile.selection.directions.childFocus)).join('；') : '', profile.selection.directions.parent.length ? '家长希望保留' + profile.selection.directions.parent.map(id => directionName(id, profile.selection.directions.parentFocus)).join('；') : '', profile.selection.offered.length ? `学校开设 ${profile.selection.offered.length} 种组合` : '比较全部组合']
       : [priority && priorities[priority], profile.workspace.rank && '本省位次 ' + profile.workspace.rank, profile.workCity, profile.studyPlan];
     $('#free-summary').textContent = [name + ' · ' + profile.examYear + '届', ...focus, ...profile.goals, ...profile.constraints].filter(Boolean).join(' ／ ');
     return;

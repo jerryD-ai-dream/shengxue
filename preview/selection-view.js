@@ -10,6 +10,8 @@
     return node;
   };
   const label = combo => String(combo).replace(/\+/g, '');
+  // 只勾了方向里的部分专业类时，方向名后面写明只看哪几类（与 report-export.mjs 一致）。
+  const dirName = d => d.name + (d.focus?.length ? `（只看${d.focus.join('、')}）` : '');
   const pct = value => value === null || value === undefined ? '—' : value + '%';
   function table(head, rows, className) {
     const wrap = el('div', '', 'sv-scroll');
@@ -134,7 +136,7 @@
         if (d.parent) who.append(el('span', '家长选的', 'sv-tag parent'));
         if (d.system) who.append(el('span', '按兴趣和成绩算出', 'sv-tag'));
         const why = [d.traits.length && '兴趣：' + d.traits.map(t => `${t.label}（${t.value}）`).join('；'), d.subjects.length && '科目：' + d.subjects.map(s => s.subject + (s.avgTopPct !== null ? ` 前 ${s.avgTopPct}%` : '') + (s.liking ? ` 喜欢 ${s.liking}/5` : '')).join('、'), d.note].filter(Boolean).join('；') || '—';
-        return [d.name, who, why, d.fit === null ? '—' : d.fit.toFixed(2), `${d.total} 个`];
+        return [dirName(d), who, why, d.fit === null ? '—' : d.fit.toFixed(2), `${d.total} 个`];
       });
       box.append(table(['方向', '谁提的', '为什么值得了解', '匹配', '本省专业'], rows, 'sv-dirs'));
     }
@@ -192,7 +194,7 @@
     if (analysis.directions?.length && analysis.directions[0].shares && columns.length) {
       box.append(el('h3', '每个方向，各组合能报多少'));
       box.append(el('p', '低于 50% 的标红：选这个组合，这个方向的大部分专业就报不了。', 'sv-note'));
-      box.append(table(['方向（本省专业数）', ...columns.map(columnName)], analysis.directions.map(d => [`${d.name}（${d.total}）`, ...d.shares.map(lowCell)]), 'sv-gates'));
+      box.append(table(['方向（本省专业数）', ...columns.map(columnName)], analysis.directions.map(d => [`${dirName(d)}（${d.total}）`, ...d.shares.map(lowCell)]), 'sv-gates'));
     } else if (locked?.dirTable) box.append(el('p', `完整版有 ${locked.dirTable} 个方向的逐组合对比。`, 'sv-lock'));
   }
 

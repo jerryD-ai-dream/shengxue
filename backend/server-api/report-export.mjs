@@ -73,6 +73,8 @@ const comboText = combo => String(combo).replace(/\+/g, '');
 function htmlTable(head, rows) {
   return `<div class="tbl"><table>${head.some(Boolean) ? `<thead><tr>${head.map(cell => `<th>${esc(cell)}</th>`).join('')}</tr></thead>` : ''}<tbody>${rows.map(cells => `<tr>${cells.map((cell, i) => i ? `<td>${cell}</td>` : `<th>${cell}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
+// 家长或孩子只勾了方向里的部分专业类时，方向名后面写明只看哪几类（与 selection-view.js 一致）。
+const dirName = d => d.name + (d.focus?.length ? `（只看${d.focus.join('、')}）` : '');
 const lowText = share => share !== null && share !== undefined && share < 50 ? `<strong class="low">${pctText(share)}</strong>` : pctText(share);
 // 前半部分：孩子的情况、值得了解的方向、家长和孩子的不同、组合推荐（放在 AI 解读前面）。
 // 报告开头的三句话。和 preview/selection-view.js 的 signalLines 写法相同，改一处要两处一起改。
@@ -114,7 +116,7 @@ function analysisTopHtml(a) {
   }
   if (a.directions?.length) {
     html += '<h2>值得先去了解的方向</h2><p class="muted">包括孩子自己选的、家长希望保留的，以及按孩子的兴趣自评和各科表现算出来的。匹配＝相关兴趣自评和相关科目（年级位置 70% + 喜欢程度 30%）各占一半，是试用规则，不是测评，最后要靠孩子自己去体验和判断。</p>';
-    html += htmlTable(['方向', '谁提的', '为什么值得了解', '匹配', '本省专业'], a.directions.map(d => [esc(d.name), esc([d.child && '孩子选的', d.parent && '家长选的', d.system && '按兴趣和成绩算出'].filter(Boolean).join('、')),
+    html += htmlTable(['方向', '谁提的', '为什么值得了解', '匹配', '本省专业'], a.directions.map(d => [esc(dirName(d)), esc([d.child && '孩子选的', d.parent && '家长选的', d.system && '按兴趣和成绩算出'].filter(Boolean).join('、')),
       esc([d.traits.length && '兴趣：' + d.traits.map(t => `${t.label}（${t.value}）`).join('；'), d.subjects.length && '科目：' + d.subjects.map(s => s.subject + (s.avgTopPct !== null ? ` 前 ${s.avgTopPct}%` : '') + (s.liking ? ` 喜欢 ${s.liking}/5` : '')).join('、'), d.note].filter(Boolean).join('；') || '—'),
       d.fit === null ? '—' : esc(Number(d.fit).toFixed(2)), `${esc(d.total)} 个`]));
   }
@@ -136,7 +138,7 @@ function analysisTopHtml(a) {
   const columns = a.gates?.columns || [];
   if (a.directions?.length && a.directions[0].shares && columns.length) {
     html += '<h3>每个方向，各组合能报多少</h3><p class="muted">低于 50% 的加粗标出：选这个组合，这个方向的大部分专业就报不了。</p>';
-    html += htmlTable(['方向（本省专业数）', ...columns.map(colName)], a.directions.map(d => [`${esc(d.name)}（${esc(d.total)}）`, ...d.shares.map(lowText)]));
+    html += htmlTable(['方向（本省专业数）', ...columns.map(colName)], a.directions.map(d => [`${esc(dirName(d))}（${esc(d.total)}）`, ...d.shares.map(lowText)]));
   }
   return html;
 }

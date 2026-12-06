@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="description" content="填写孩子的兴趣、学科表现和目标专业，免费生成可查依据的高一选科 AI 报告预览。"><title>家庭 AI 升学报告｜升学有据</title>
-  <link rel="stylesheet" href="family.css?v=20261205b">
+  <link rel="stylesheet" href="family.css?v=20261206">
   <script defer src="planning-engine.js"></script>
   <script defer src="pay-modal.js?v=20261204"></script>
-  <script defer src="selection-view.js?v=20261206b"></script>
-  <script defer src="family.js?v=20261206b"></script>
+  <script defer src="direction-catalog.js?v=20261206"></script>
+  <script defer src="selection-view.js?v=20261206c"></script>
+  <script defer src="family.js?v=20261206d"></script>
 </head>
 <body>
   <header><a class="brand" href="index.html">升学<span>有据</span></a><nav aria-label="页面导航"><a href="index.html">首页</a><a href="account.html">我的报告</a></nav></header>
@@ -29,8 +30,9 @@
             <h3 class="sub">这些描述像不像你</h3>
             <p class="hint">1 是很不像，5 是很像。这只是自我描述，不是心理测评。</p>
             <div class="trait-list" id="trait-list"></div>
-            <h3 class="sub">你自己想了解的方向（最多 3 个）</h3>
-            <div class="chips" id="child-direction-list"></div>
+            <h3 class="sub">你自己想了解的方向（最多 5 个）</h3>
+            <p class="hint">先勾大方向；只对其中几类专业感兴趣，点“细分”再勾，不勾就是整个方向都看。</p>
+            <div class="dir-list" id="child-direction-list"></div>
             <h3 class="sub">将来你更看重什么（最多 3 项）</h3>
             <div class="chips" id="value-list"></div>
             <label>做什么事的时候最投入、最有成就感？<input name="childAbsorbed" maxlength="120" placeholder="例如：做生物实验的时候，一下午都不觉得累"></label>
@@ -43,9 +45,9 @@
             <p class="hint">用年级名次，不用分数：各科难度不同，名次才能互相比较。没考或记不清的格子留空，至少填两次更准。喜欢程度请问孩子。</p>
             <div class="score-wrap"><table class="score-table" id="score-table"></table></div>
             <button type="button" class="quiet small" id="add-exam">再加一次考试</button>
-            <h3 class="sub">家长希望保留的方向（最多 3 个）</h3>
-            <p class="hint">还不确定就不选。系统也会按孩子的兴趣和成绩补充几个值得了解的方向。</p>
-            <div class="chips" id="parent-direction-list"></div>
+            <h3 class="sub">家长希望保留的方向（最多 5 个）</h3>
+            <p class="hint">还不确定就不选。可以点“细分”只勾其中几类专业。系统也会按孩子的兴趣和成绩补充几个值得了解的方向。</p>
+            <div class="dir-list" id="parent-direction-list"></div>
             <details class="offered"><summary>学校只开部分组合？勾上学校开设的（不勾就比较全部组合）</summary><div class="chips" id="offered-list"></div></details>
           </div>
           <div class="stage-result" id="combo-result" aria-live="polite"></div>
