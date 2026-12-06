@@ -1,0 +1,85 @@
+# 推送到 main 后自动更新服务器。
+# 只打包 backend/（不含官方原件 source-data）和 preview/，上传到服务器后运行 backend/deploy/update.sh。
+# 需要的 5 个 Secrets 由服务器上的 backend/deploy/setup-auto-deploy.sh 生成；没设置时本流程只提示、不报错。
+name: 自动部署
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '!backend/source-data/**'
+      - 'preview/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+    steps:
+      - name: 检查服务器参数
+        id: cfg
+        run: |
+          if [ -z "$DEPLOY_HOST" ]; then
+            echo "::warning::还没有设置 DEPLOY_HOST 等 Secrets，本次跳过部署。设置方法见 backend/deploy/setup-auto-deploy.sh"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 取代码（不下载官方原件）
+        if: steps.cfg.outputs.ready == 'true'
+        uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /backend/
+            !/backend/source-data/
+            /preview/
+
+      - name: 打包
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          tar -czf release.tgz \
+            --exclude=backend/source-data --exclude=backend/data --exclude=backend/node_modules \
+            backend preview
+          ls -lh release.tgz
+
+      - name: 上传并更新服务器
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          TARGET="${DEPLOY_USER:-root}@${DEPLOY_HOST}"
+          PORT="${DEPLOY_PORT:-22}"
+          OPTS=(-i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o ConnectTimeout=30 -o ServerAliveInterval=15)
+          scp "${OPTS[@]}" -P "$PORT" release.tgz "$TARGET:/tmp/shengxue-release.tgz"
+          ssh "${OPTS[@]}" -p "$PORT" "$TARGET" "RELEASE_SHA=${GITHUB_SHA::7} bash -s" <<'REMOTE'
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          trap 'rm -rf "$dir" /tmp/shengxue-release.tgz' EXIT
+          tar -xzf /tmp/shengxue-release.tgz -C "$dir"
+          if [ "$(id -u)" -eq 0 ]; then
+            bash "$dir/backend/deploy/update.sh"
+          else
+            sudo -n env RELEASE_SHA="$RELEASE_SHA" bash "$dir/backend/deploy/update.sh"
+          fi
+          REMOTE

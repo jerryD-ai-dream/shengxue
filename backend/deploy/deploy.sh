@@ -153,8 +153,16 @@ systemctl enable "${SERVICE}" >/dev/null 2>&1 || true
 systemctl restart "${SERVICE}"
 
 # ------------------------------------------------------------ Nginx
-step "写入 Nginx 站点配置"
-sed "s/__DOMAIN__/${DOMAIN}/g" "${APP_DIR}/deploy/nginx.conf" > "/etc/nginx/conf.d/shengxue.conf"
+# 已有配置且和模板不同（例如配好了 HTTPS 证书）就不覆盖，新模板另存为 .new 供对照。
+NGINX_CONF="/etc/nginx/conf.d/shengxue.conf"
+NGINX_NEW="$(sed "s/__DOMAIN__/${DOMAIN}/g" "${APP_DIR}/deploy/nginx.conf")"
+if [ -f "${NGINX_CONF}" ] && [ "$(cat "${NGINX_CONF}")" != "${NGINX_NEW}" ]; then
+  printf '%s\n' "${NGINX_NEW}" > "/etc/nginx/shengxue.conf.new"
+  warn "已有 Nginx 配置（可能含 HTTPS），保持不变；新模板另存为 /etc/nginx/shengxue.conf.new"
+else
+  step "写入 Nginx 站点配置"
+  printf '%s\n' "${NGINX_NEW}" > "${NGINX_CONF}"
+fi
 rm -f /etc/nginx/sites-enabled/default
 nginx -t
 systemctl reload nginx

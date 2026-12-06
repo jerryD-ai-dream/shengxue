@@ -4,6 +4,7 @@
  * 用法：
  *   node --experimental-sqlite deploy/migrate.mjs data/app.db
  *   node --experimental-sqlite deploy/migrate.mjs data/app.db --baseline 0010_contact_phone.sql
+ *   node --experimental-sqlite deploy/migrate.mjs data/app.db --check   只检查不执行：没有待执行的迁移退出 0，有则列出并退出 10
  *
  * 迁移记录表沿用 wrangler D1 的 d1_migrations（id, name, applied_at），
  * 所以从本地 .wrangler D1 导出的库可以直接接着用。
@@ -22,6 +23,7 @@ const ROOT = path.resolve(HERE, '..');
 const args = process.argv.slice(2);
 const baselineIndex = args.indexOf('--baseline');
 const baseline = baselineIndex >= 0 ? args[baselineIndex + 1] : null;
+const checkOnly = args.includes('--check');
 const positional = args.filter((arg, index) => !arg.startsWith('--') && (baselineIndex < 0 || index !== baselineIndex + 1));
 const target = path.resolve(ROOT, positional[0] || 'data/app.db');
 const migrationsDir = path.join(ROOT, 'drizzle');
@@ -41,6 +43,16 @@ const ensureLedger = () => db.exec(`CREATE TABLE IF NOT EXISTS d1_migrations(
   name TEXT UNIQUE,
   applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
 )`);
+
+// --check：只读，不建迁移记录表，供 update.sh 判断要不要先备份数据库。
+if (checkOnly) {
+  const done = hasTable('d1_migrations') ? new Set(db.prepare('SELECT name FROM d1_migrations').all().map(row => row.name)) : new Set();
+  const todo = files.filter(file => !done.has(file));
+  db.close();
+  if (!todo.length) { console.log('[ok] 没有待执行的迁移'); process.exit(0); }
+  console.log(`[pending] ${todo.length} 个待执行：${todo.join(', ')}`);
+  process.exit(10);
+}
 
 if (baseline) {
   if (!files.includes(baseline)) {
