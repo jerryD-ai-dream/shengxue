@@ -1,5 +1,6 @@
 # 不登录服务器也能做的几件维护：查看状态、修改几项非密钥设置。
 # 在 GitHub 仓库 → Actions → “服务器维护” → Run workflow 手动运行，用的是自动部署那把钥匙。
+# “导入投档数据”：把仓库里的投档数据包传到服务器，导入并启用（已导入的跳过），导入前备份数据库。
 # 仓库是公开的，运行日志任何人都能看：这里只打印非密钥设置的值，密钥只显示“已填/未填”，不打印日志内容。
 name: 服务器维护
 
@@ -9,7 +10,7 @@ on:
       action:
         description: 要做什么
         type: choice
-        options: [查看状态, 修改设置, 查看支付日志]
+        options: [查看状态, 修改设置, 查看支付日志, 导入投档数据]
         default: 查看状态
       key:
         description: 设置项（“修改设置”时用）
@@ -31,7 +32,7 @@ permissions:
 jobs:
   ops:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
     steps:
       - name: 检查输入
         env:
@@ -42,6 +43,7 @@ jobs:
           case "$ACTION" in
             查看状态) printf 'OP=status\nSAFE_KEY=none\nSAFE_VALUE=none\n' >> "$GITHUB_ENV" ;;
             查看支付日志) printf 'OP=paylog\nSAFE_KEY=none\nSAFE_VALUE=none\n' >> "$GITHUB_ENV" ;;
+            导入投档数据) printf 'OP=import\nSAFE_KEY=none\nSAFE_VALUE=none\n' >> "$GITHUB_ENV" ;;
             修改设置)
               case "$KEY" in
                 REPORTS_FREE_TOTAL_LIMIT|REPORTS_FREE_DAILY_LIMIT|REPORTS_PAID_TOTAL_LIMIT|REPORTS_DAILY_LIMIT) [[ "$VALUE" =~ ^[0-9]{1,3}$ ]] || { echo "::error::$KEY 要填 0–999 的整数"; exit 1; } ;;
@@ -53,6 +55,25 @@ jobs:
               printf 'OP=set\nSAFE_KEY=%s\nSAFE_VALUE=%s\n' "$KEY" "$VALUE" >> "$GITHUB_ENV" ;;
             *) echo "::error::不支持的操作"; exit 1 ;;
           esac
+
+      # 导入投档数据：自动部署不上传 source-data，这里只取投档数据包（admissions_*、dualcheck-*-admissions，共约 200 MB，压缩后几十 MB）
+      - name: 取投档数据包
+        if: env.OP == 'import'
+        uses: actions/checkout@v5
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /backend/source-data/admissions_*_20*.json
+            /backend/source-data/dualcheck-*-20*-admissions.json
+
+      - name: 打包投档数据
+        if: env.OP == 'import'
+        run: |
+          cd backend/source-data
+          tar -czf "$RUNNER_TEMP/admissions.tgz" admissions_*_20*.json dualcheck-*-20*-admissions.json
+          ls admissions_*_20*.json | wc -l | xargs echo "数据包份数："
+          ls -lh "$RUNNER_TEMP/admissions.tgz"
 
       - name: 在服务器上执行
         env:
@@ -69,7 +90,10 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           USER_NAME="${DEPLOY_USER:-root}"
           RUN="bash -s"; [ "$USER_NAME" = root ] || RUN="sudo -n bash -s"
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o ConnectTimeout=30 -p "${DEPLOY_PORT:-22}" "$USER_NAME@$DEPLOY_HOST" \
+          if [ "$OP" = import ]; then
+            scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o ConnectTimeout=30 -P "${DEPLOY_PORT:-22}" "$RUNNER_TEMP/admissions.tgz" "$USER_NAME@$DEPLOY_HOST:/tmp/shengxue-admissions.tgz"
+          fi
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o ConnectTimeout=30 -o ServerAliveInterval=15 -p "${DEPLOY_PORT:-22}" "$USER_NAME@$DEPLOY_HOST" \
             "OP=$OP KEY=$SAFE_KEY VALUE=$SAFE_VALUE $RUN" <<'REMOTE'
           set -euo pipefail
           APP_DIR=/opt/shengxue
@@ -99,6 +123,28 @@ jobs:
               const e = db.prepare('SELECT COUNT(*) n, MAX(created_at) last FROM wechat_notify_events').get();
               console.log('  收到并验签通过的回调：' + e.n + ' 次' + (e.last ? '，最近一次 ' + e.last : ''));
             " 2>&1) || echo "  读取数据库失败"
+            exit 0
+          fi
+
+          # 导入投档数据：先备份数据库（只留最近一份导入前备份），再导入并启用机器核对通过的行；已导入的快照会跳过。
+          # 审核人用库里唯一的管理员账号（--by-admin），日志里不出现登录名。只打印条数。
+          if [ "$OP" = import ]; then
+            PKG=/tmp/shengxue-admissions.tgz
+            trap 'rm -f "$PKG"' EXIT
+            [ -s "$PKG" ] || { echo "没有收到数据包" >&2; exit 1; }
+            DB="$APP_DIR/data/app.db"
+            mkdir -p "$APP_DIR/source-data"
+            tar -xzf "$PKG" -C "$APP_DIR/source-data"
+            { ls -1t "$DB".bak-import-* 2>/dev/null || true; } | xargs -r rm -f --
+            NEED=$(( $(stat -c %s "$DB") * 12 / 10 )); AVAIL=$(df -PB1 "$APP_DIR/data" | awk 'NR==2 {print $4}')
+            [ "$AVAIL" -gt "$NEED" ] || { echo "磁盘剩余 $((AVAIL / 1048576)) MB，不够先备份数据库（需要约 $((NEED / 1048576)) MB），没有导入" >&2; exit 1; }
+            BACKUP="$DB.bak-import-$(date +%Y%m%d%H%M%S)"
+            sqlite3 "$DB" ".backup '$BACKUP'"
+            echo "已备份数据库（导入前）"
+            cd "$APP_DIR"
+            NODE_NO_WARNINGS=1 node --experimental-sqlite deploy/import-all.mjs data/app.db --by-admin --only admissions --no-roles 2>&1 | grep -v '示例原文'
+            systemctl restart "$SERVICE"
+            if healthy; then echo "服务已重启，接口自检 200"; else echo "重启后接口没有响应" >&2; exit 1; fi
             exit 0
           fi
 

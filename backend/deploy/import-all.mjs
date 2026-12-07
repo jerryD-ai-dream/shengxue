@@ -6,6 +6,7 @@
  * 可选：
  *   --only requirements|admissions   只做选科要求或只做投档
  *   --no-roles                       不给 --by 账号授予审核员和管理员角色
+ *   --by-admin                       代替 --by：用库里唯一一个管理员账号（GitHub“服务器维护”流程用，日志里不出现登录名）
  *
  * 做的事：
  *   1. 补跑数据库迁移；给 --by 账号授予 fact_reviewer（审核台）和 admin（反馈、兑换码）角色
@@ -27,10 +28,11 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
 const optValue = name => (args.includes(name) ? args[args.indexOf(name) + 1] : '');
 const dbArg = args[0];
-const by = optValue('--by');
+let by = optValue('--by');
+const byAdmin = args.includes('--by-admin');
 const only = optValue('--only');
-if (!dbArg || dbArg.startsWith('--') || !by || (only && !['requirements', 'admissions'].includes(only))) {
-  console.error('用法：node --experimental-sqlite deploy/import-all.mjs <数据库> --by <登录名> [--only requirements|admissions] [--no-roles]');
+if (!dbArg || dbArg.startsWith('--') || (!by && !byAdmin) || (only && !['requirements', 'admissions'].includes(only))) {
+  console.error('用法：node --experimental-sqlite deploy/import-all.mjs <数据库> --by <登录名>|--by-admin [--only requirements|admissions] [--no-roles]');
   process.exit(2);
 }
 const dbPath = path.resolve(dbArg);
@@ -108,12 +110,18 @@ console.log('== 1. 数据库迁移');
 run('迁移', node('deploy/migrate.mjs', dbPath));
 {
   const db = createD1(dbPath);
+  if (byAdmin) {
+    const admins = (await db.prepare("SELECT u.login_name FROM user_roles r JOIN users u ON u.id = r.user_id WHERE r.role = 'admin'").all()).results || [];
+    if (admins.length !== 1) { db.close(); console.error(`--by-admin 需要库里正好有一个管理员账号，现在有 ${admins.length} 个。请改用 --by <登录名>。`); process.exit(2); }
+    by = admins[0].login_name;
+    console.log('== 审核人：库里的管理员账号');
+  }
   const user = (await db.prepare('SELECT id FROM users WHERE login_name = ?').bind(by).all()).results?.[0];
   db.close();
   if (!user) { console.error(`数据库里没有登录名“${by}”。请先在网站上注册这个账号，再运行本脚本。`); process.exit(2); }
 }
 if (!args.includes('--no-roles')) {
-  console.log(`== 授予 ${by} 审核员和管理员角色`);
+  console.log(`== 授予 ${byAdmin ? '管理员账号' : by} 审核员和管理员角色`);
   run('授予审核员', node('deploy/grant-role.mjs', dbPath, by, 'fact_reviewer'));
   run('授予管理员', node('deploy/grant-role.mjs', dbPath, by, 'admin'));
 }
