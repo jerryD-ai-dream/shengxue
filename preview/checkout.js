@@ -181,6 +181,11 @@
     const { data } = await getJson('/api/entitlements').catch(() => ({ data: {} }));
     const ent = (data.entitlements || []).filter(e => e.productId === state.productId).sort((a, b) => String(b.endsAt).localeCompare(String(a.endsAt)))[0];
     const product = state.products.find(p => p.id === state.productId);
+    // 1 分钱接通测试不开通任何服务，单独提示。
+    if (state.productId === 'paytest-1fen') {
+      app.innerHTML = `<div class="card done"><p class="group">付款成功</p><h2>测试付款成功</h2><p class="muted">微信支付已接通。这笔测试不开通任何服务。</p><a class="cta" href="account.html">去我的账号 →</a></div>`;
+      return;
+    }
     app.innerHTML = `<div class="card done">
       <p class="group">付款成功</p>
       <h2>已开通「${esc(ent?.productName || product?.name || '所购服务')}」</h2>
