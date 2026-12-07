@@ -22,6 +22,15 @@ const OFFICIAL_HOSTS = {
   HE: ['www.hebeea.edu.cn', 'hebeea.edu.cn', 'file.hebeea.edu.cn', 'jyt.hebei.gov.cn'],
   JS: ['www.jseea.cn', 'jseea.cn', 'jyt.jiangsu.gov.cn'],
   SC: ['www.sceea.cn', 'sceea.cn', 'edu.sc.gov.cn'],
+  // 第二阶段（2026-12）：其余省份的省级教育考试院 / 招生考试机构官网
+  TJ: ['www.zhaokao.net', 'zhaokao.net'], SX: ['www.sxkszx.cn', 'sxkszx.cn'], NM: ['www.nm.zsks.cn', 'nm.zsks.cn'],
+  LN: ['www.lnzsks.com', 'lnzsks.com'], JL: ['www.jleea.com.cn', 'jleea.com.cn'], HL: ['www.lzk.hl.cn', 'lzk.hl.cn'],
+  SH: ['www.shmeea.edu.cn', 'shmeea.edu.cn'], AH: ['www.ahzsks.cn', 'ahzsks.cn'], FJ: ['www.eeafj.cn', 'eeafj.cn'],
+  JX: ['www.jxeea.cn', 'jxeea.cn'], HB: ['www.hbea.edu.cn', 'hbea.edu.cn'], HN: ['www.hneao.cn', 'hneao.cn'],
+  GX: ['www.gxeea.cn', 'gxeea.cn'], HI: ['ea.hainan.gov.cn'], CQ: ['www.cqksy.cn', 'cqksy.cn'],
+  GZ: ['zsksy.guizhou.gov.cn'], YN: ['www.ynzs.cn', 'ynzs.cn'], XZ: ['zsks.edu.xizang.gov.cn'],
+  SN: ['www.sneac.com', 'sneac.com'], GS: ['www.ganseea.cn', 'ganseea.cn'], QH: ['www.qhjyks.com', 'qhjyks.com'],
+  NX: ['www.nxjyks.cn', 'nxjyks.cn'], XJ: ['www.xjzk.gov.cn', 'xjzk.gov.cn'],
 };
 
 const [code, fileUrl, ...rest] = process.argv.slice(2);

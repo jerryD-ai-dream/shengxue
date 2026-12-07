@@ -25,6 +25,8 @@ export const ADMISSION_PROVINCES = {
   GD: { name: '广东', dataYear: 2026, prevYear: 2025, batch: '本科批次普通类', unit: '院校专业组', volunteers: null },
   JS: { name: '江苏', dataYear: 2026, prevYear: 2025, batch: '普通类本科批次', unit: '院校专业组', volunteers: null },
   BJ: { name: '北京', dataYear: 2026, prevYear: 2025, batch: '本科普通批', unit: '院校专业组', volunteers: 30 },
+  LN: { name: '辽宁', dataYear: 2026, prevYear: 2025, batch: '普通类本科批', unit: '院校+专业', volunteers: null },
+  FJ: { name: '福建', dataYear: 2026, prevYear: null, batch: '普通类本科批', unit: '院校专业组', volunteers: null },
 };
 export const admissionOpen = provinceCode => Boolean(ADMISSION_PROVINCES[provinceCode]);
 export const BANDS = [
@@ -91,7 +93,7 @@ export function rankFromScore(provinceCode, year, track, score) {
   const hit = table.rows.find(row => row[0] === score);
   return hit ? { rank: hit[1], atMost: false, row: hit[2], table } : null;
 }
-const rowWhere = (table, row) => table.rowLabel === '页' ? `原表第${row}页` : `原表第${row}行`;
+const rowWhere = (table, row) => table.rowLabel === '页' ? `原表第${row}页` : table.rowLabel === '张图' ? `原表第${row}张图` : `原表第${row}行`;
 
 // ---------- 院校所在地（教育部名单；校区写法先找校名本身，括号里是城市名时用那个城市） ----------
 const MOE = INSTITUTIONS.list;
@@ -107,6 +109,9 @@ export function institutionInfo(name) {
   // 河北的写法“安徽财经大学(蚌埠市)[公办]”：方括号里是公办/民办，先拿掉。
   const key = full(String(name || '').replace(/\[[^\]]*\]|【[^】]*】/g, ''));
   let info = null;
+  // 分校区名字后面再带一个说明括注（福建：“山东大学威海分校（中外合作）”）：括注是说明，按括号前的名字认（保留分校区）
+  const noteParen = !MOE[key] && key.match(/^(.+?)（([^）]*(?:专项|合作|计划|办学|项目|组\d+)[^）]*)）$/);
+  if (noteParen && !MOE[noteParen[1]]) { const inner = institutionInfo(noteParen[1]); if (inner) { instMemo.set(name, inner); return inner; } }
   if (MOE[key]) info = { name: key, province: MOE[key][0], city: MOE[key][1], owner: MOE[key][2], note: MOE[key][3], campus: '' };
   else {
     const paren = key.match(/^(.+?)（([^）]+)）(.*)$/);
@@ -116,8 +121,8 @@ export function institutionInfo(name) {
       const [mainProvince, mainCity, owner, note] = MOE[baseName];
       const campusText = key.slice(baseName.length).replace(/^（|）$/g, '') || (paren ? paren[2] : '');
       const cityGuess = [campusText.replace(/校区$/, '') + '市', campusText.replace(/校区$/, ''), (paren?.[2] || '').replace(/校区$/, '') + '市'].find(city => CITY_PROVINCE.has(city));
-      // 括号里是“高校专项计划”“中外合作办学”这类说明，或者写的就是学校本部所在城市（河北的写法）：不算分校区。
-      if (/专项|合作|计划|办学|联合|定向|预科|民族班|公办|民办/.test(campusText) || cityGuess === mainCity) info = { name: baseName, province: mainProvince, city: mainCity, owner, note, campus: '' };
+      // 括号里是“高校专项计划”“中外合作办学”“国际课程项目”“组1”（福建的写法）这类说明，或者写的就是学校本部所在城市（河北的写法）：不算分校区。
+      if (/专项|合作|计划|办学|联合|定向|预科|民族班|公办|民办|项目|^组\d+$/.test(campusText) || cityGuess === mainCity) info = { name: baseName, province: mainProvince, city: mainCity, owner, note, campus: '' };
       // 分校区：能从名字认出城市就用那个城市和它所在的省；认不出城市时只知道省份是本部所在省（不一定对，不写城市）。
       else info = { name: baseName, province: cityGuess ? CITY_PROVINCE.get(cityGuess) || null : mainProvince, city: cityGuess || null, owner, note, campus: campusText || key, cityFromName: Boolean(cityGuess) };
     }

@@ -10,7 +10,7 @@
  * 做的事：
  *   1. 补跑数据库迁移；给 --by 账号授予 fact_reviewer（审核台）和 admin（反馈、兑换码）角色
  *   2. 23 省 2027 选科要求：导入审核队列 → 迁移沙箱里人工核对过的山东结论 → 机器比对通过的行直接启用
- *   3. 6 省 2025/2026 历史投档：导入 → 启用
+ *   3. 8 省 2025/2026 历史投档：导入 → 启用
  *   4. 打印每个快照的启用条数，和本地沙箱的结果比对
  *
  * 可以重复执行：快照版本固定为数据冻结日 2026-12-04，已导入的候选会跳过，已审核的行不会再动。
@@ -64,6 +64,10 @@ const REQUIREMENTS = [
 
 const PDF_ADM = '官方 PDF 用文字坐标和表格线两种独立方法切表，逐行逐字段一致，行数一致';
 const XLS_ADM = '官方 xls 原件分别用 SheetJS 和 Excel 两种方式读取，逐行逐单元格一致，行数一致';
+// 辽宁 2025 的原件是加密工作簿（文件名 .xlsx、实际是加密的 OLE），SheetJS 打不开：方法 A 读的是 Excel 另存的解密副本，方法 B 是 Excel 直接读原件。
+const XLS_ENC_ADM = '官方加密工作簿：Excel 直接读原件，与 SheetJS 读 Excel 另存的解密副本逐行逐单元格一致，行数一致';
+// 福建只有扫描件（PDF 里每页一张图）：见 deploy/extract-admissions-ocr.mjs；没通过的 192 行（含 29 行“线上无生源”）不启用。
+const OCR_ADM = '官方扫描件：中文、英文 OCR 各两种比例四份读法，数字字段多数一致且与按本表字形的像素读法一致；投档最低分不低于本科批控制线；院校代号符合全表升序；院校名称在教育部本科学校名单内、括注完整；选考要求合规且同一专业组代号全表一致';
 const ADMISSIONS = [
   { p: 'BJ', y: 2026, method: PDF_ADM, expected: 1597 }, { p: 'BJ', y: 2025, method: PDF_ADM, expected: 1397 },
   { p: 'SD', y: 2026, method: XLS_ADM, expected: 23852 }, { p: 'SD', y: 2025, method: XLS_ADM, expected: 21380 },
@@ -71,6 +75,8 @@ const ADMISSIONS = [
   { p: 'GD', y: 2026, method: PDF_ADM, expected: 6043 }, { p: 'GD', y: 2025, method: PDF_ADM, expected: 5137 },
   { p: 'HE', y: 2026, method: XLS_ADM, expected: 27283 }, { p: 'HE', y: 2025, method: XLS_ADM, expected: 25845 },
   { p: 'JS', y: 2026, method: PDF_ADM, expected: 5103 }, { p: 'JS', y: 2025, method: PDF_ADM, expected: 4306 },
+  { p: 'LN', y: 2026, method: XLS_ADM, expected: 15014 }, { p: 'LN', y: 2025, method: XLS_ENC_ADM, expected: 14440 },
+  { p: 'FJ', y: 2026, method: OCR_ADM, expected: 4396 },
 ];
 const SD_REVIEWS = 'source-data/reviews-sandbox-SD-2026-12-04.json';
 

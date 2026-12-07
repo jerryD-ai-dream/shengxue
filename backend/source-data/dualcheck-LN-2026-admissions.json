@@ -1,0 +1,22 @@
+{
+ "summary": {
+  "profile": "LN-2026",
+  "province": "LN",
+  "year": 2026,
+  "files": [
+   "LN-2026-bk-lishi.xlsx",
+   "LN-2026-bk-wuli.xlsx"
+  ],
+  "sheetsA": 2,
+  "sheetsB": 2,
+  "rowsA": 15059,
+  "rowsB": 15059,
+  "cellMismatches": 0,
+  "dataRows": 15014,
+  "records": 15014,
+  "rowCountMatch": true,
+  "flagged": 0,
+  "notes": []
+ },
+ "issues": {}
+}

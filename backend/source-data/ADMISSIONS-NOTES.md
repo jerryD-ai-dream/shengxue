@@ -19,6 +19,9 @@
 | 河北 HE | 2025 | 同上 | 26,151 | 25,845 | 306 | `HE-2025-admissions` |
 | 江苏 JS | 2026 | 普通类本科批次平行志愿投档线（历史/物理等科目类）（PDF，院校专业组，最低分＋同分排序项，无位次） | 5,103 | 5,103 | 0 | `JS-2026-admissions` |
 | 江苏 JS | 2025 | 同上 | 4,306 | 4,306 | 0 | `JS-2025-admissions` |
+| 辽宁 LN | 2026 | 普通类本科批历史/物理学科类投档最低分（xlsx，院校+专业，最低分＋同分排序项，无位次、无选考要求；2026-12-07 补入，见审计报告二之二十二） | 15,014 | 15,014 | 0 | `LN-2026-admissions` |
+| 辽宁 LN | 2025 | 同上（原件是加密工作簿，方法 A 读 Excel 另存的解密副本） | 14,440 | 14,440 | 0 | `LN-2025-admissions` |
+| 福建 FJ | 2026 | 普通类本科批常规志愿院校专业组投档最低分（物理、历史科目组；官网 zip 内扫描 PDF，没有文字层；只有最低分，无位次；2026-12-07 补入，见审计报告二之二十三） | 4,588 | 4,396 | 189（另 3 条重复，启用时驳回） | `FJ-2026-admissions` |
 | 河南 HA | — | **没有官方公开表，跳过** | — | — | — | — |
 | 四川 SC | — | **没有官方公开表，跳过** | — | — | — | — |
 
@@ -54,6 +57,15 @@
 - **江苏**（江苏省教育考试院）
   - 2026：历史 https://www.jseea.cn/webfile/index/index_zkxx/2026-07-18/7484047541940523008.html 、物理 https://www.jseea.cn/webfile/index/index_zkxx/2026-07-18/7484048378054053888.html ，2026-07-18，`JS-2026-bk-lishi.pdf` SHA-256 `4d2d6c10…9f0d6a`、`JS-2026-bk-wuli.pdf` SHA-256 `854096b1…4757ae`
   - 2025：历史 https://www.jseea.cn/webfile/index/index_zkxx/2025-07-18/7351781284785426432.html 、物理 …/7351781448019349504.html ，2025-07-18，`JS-2025-bk-lishi.pdf` SHA-256 `44c98521…5ac95`、`JS-2025-bk-wuli.pdf` SHA-256 `a48cefe2…d87dd559`
+
+- **辽宁**（辽宁省招生考试办公室）
+  - 2026：公告 https://www.lnzsks.com/newsinfo/IMS_20260721_46231_UeWXLvA8x6.htm ，2026-07-21，`LN-2026-bk-lishi.xlsx` SHA-256 `a816ae1b…5e6d4e`、`LN-2026-bk-wuli.xlsx` SHA-256 `6fc525da…8d572c`
+  - 2025：公告 https://www.lnzsks.com/newsinfo/IMS_20250720_45051_8gfnOHDWBK.htm ，2025-07-20，`LN-2025-bk-lishi.xlsx` SHA-256 `726c803d…30b8f2`、`LN-2025-bk-wuli.xlsx` SHA-256 `74a4f899…7fcdf2`
+- **福建**（福建省教育考试院 eeafj.cn）
+  - 2026 投档：物理 https://www.eeafj.cn/gkptgkgsgg/20260725/14750.html 、历史 …/20260725/14749.html ，2026-07-25，`FJ-2026-bk-wuli.zip` SHA-256 `23f25c83…8d69ca`、`FJ-2026-bk-lishi.zip` SHA-256 `ade85101…f04c9e`（zip 内各一份扫描 PDF，117 页 / 48 页）
+  - 2026 一分一段（成绩分布，各 4 张图）：物理 https://www.eeafj.cn/gkptgkgsgg/20260625/14699.html 、历史 …/20260625/14698.html ，2026-06-25
+  - 2026 本科批控制线（用于拦下低于控制线的读数）：https://www.eeafj.cn/gkptgkgsgg/20260624/14697.html ，2026-06-24
+  - 2025 投档表官网只有图片版，没有接入，福建报告没有上一年对照
 
 完整 URL 和完整哈希以 `SOURCES.json` 为准。上线前可以复核官网文件有没有变：
 `node deploy/fetch-admission-source.mjs <省份> <文件URL> --page <公告页> --publisher <发布单位> --published <日期> --as <文件名> --verify`（一致返回 0，不一致返回 2；带 `--verify` 时不覆盖本地文件）。
@@ -137,6 +149,9 @@
    node --experimental-sqlite deploy/import-admissions.mjs <数据库> source-data/admissions_HE_2025.json --label HE-2025-admissions --checks source-data/dualcheck-HE-2025-admissions.json
    node --experimental-sqlite deploy/import-admissions.mjs <数据库> source-data/admissions_JS_2026.json --label JS-2026-admissions --checks source-data/dualcheck-JS-2026-admissions.json
    node --experimental-sqlite deploy/import-admissions.mjs <数据库> source-data/admissions_JS_2025.json --label JS-2025-admissions --checks source-data/dualcheck-JS-2025-admissions.json
+   node --experimental-sqlite deploy/import-admissions.mjs <数据库> source-data/admissions_LN_2026.json --label LN-2026-admissions --checks source-data/dualcheck-LN-2026-admissions.json
+   node --experimental-sqlite deploy/import-admissions.mjs <数据库> source-data/admissions_LN_2025.json --label LN-2025-admissions --checks source-data/dualcheck-LN-2025-admissions.json
+   node --experimental-sqlite deploy/import-admissions.mjs <数据库> source-data/admissions_FJ_2026.json --label FJ-2026-admissions --checks source-data/dualcheck-FJ-2026-admissions.json
    ```
 4. 启用机器比对通过的行（只动 pending 且没有标记的行），用 `--method` 直接写上实际的核对方法，分 PDF 和 xls 两组：
    ```

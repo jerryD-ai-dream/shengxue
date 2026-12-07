@@ -41,7 +41,7 @@ export async function wordsFromPdf(file) {
         offset += width;
       }
     }
-    pages.push({ page: p, width: view.width, height: view.height, words });
+    pages.push({ page: p, kind: 'pdf', width: view.width, height: view.height, words });
   }
   return pages;
 }
@@ -60,14 +60,21 @@ export function rowsOf(page) {
     if (last && Math.abs(cy - last.cy) < h * 0.5) { last.words.push(w); last.cy += (cy - last.cy) / last.words.length; }
     else rows.push({ cy, words: [w] });
   }
+  // 数字片段之间多近才拼成一个数：PDF 文字层里同一个数的字几乎贴着（间隔约 0），而相邻两列可能只隔几个点（辽宁的表）；
+  // OCR 的字框不准，同一个数也可能被拆开、隔开大半个字（相邻两列之间远大于这个距离）。
+  const join = h * (page.kind === 'pdf' ? 0.2 : 0.8);
   return rows.map(row => {
     const out = [];
     for (const w of row.words.sort((a, b) => a.x - b.x)) {
       const prev = out.at(-1);
-      // OCR 偶尔把一个数拆成两段（间隔不到 0.8 个字高；相邻两列之间远大于这个距离），拼回去
-      if (prev && /^\d+$/.test(prev.t) && /^\d+$/.test(w.t) && w.x - (prev.x + prev.w) < h * 0.8) out[out.length - 1] = { ...prev, t: prev.t + w.t, w: w.x + w.w - prev.x };
-      else out.push({ ...w, t: String(w.t).trim() });
+      const t = String(w.t).trim(), gap = prev ? w.x - (prev.x + prev.w) : Infinity;
+      if (prev && /^\d+$/.test(prev.t) && /^\d+$/.test(t) && gap < join) out[out.length - 1] = { ...prev, t: prev.t + t, w: w.x + w.w - prev.x };
+      // 千分位：“6”“,”“0”“2”“8”是一个数（辽宁的表，有的 PDF 一个字一段；OCR 常把逗号认成全角“，”），逗号和逗号后的数字要紧挨着才拼
+      else if (prev && /^\d[\d,]*$/.test(prev.t) && /[,，]/.test(prev.t + t) && /^(\d+|[,，])$/.test(t) && gap < join) out[out.length - 1] = { ...prev, t: prev.t + t.replace('，', ','), w: w.x + w.w - prev.x };
+      else out.push({ ...w, t });
     }
+    // 拼好的千分位数（格式必须是 1,234 这样）去掉逗号；格式不对的保持原样，读表时不会当成数字
+    for (const w of out) if (/^\d{1,3}(,\d{3})+$/.test(w.t)) w.t = w.t.replace(/,/g, '');
     return { cy: row.cy, h, words: out };
   });
 }
@@ -79,7 +86,17 @@ function columnsOf(pages, k) {
   edges.sort((a, b) => a - b);
   const gap = (hSum / Math.max(hN, 1)) * 1.2, clusters = [];
   for (const x of edges) { const c = clusters.at(-1); if (c && x - c.last < gap) { c.sum += x; c.n++; c.last = x; } else clusters.push({ sum: x, n: 1, last: x }); }
-  const top = clusters.sort((a, b) => b.n - a.n).slice(0, k).map(c => c.sum / c.n).sort((a, b) => a - b);
+  let top = clusters.sort((a, b) => b.n - a.n).slice(0, k).map(c => c.sum / c.n).sort((a, b) => a - b);
+  // OCR 在两列之间认出的杂字（如“2750”“币”旁的数字碎片）会把相邻两列连成一片，列数就不够。
+  // 只在这种情况下改按密度找列：右边缘分箱计数，取最密的 k 个峰（峰与峰至少隔 2.5 个字高），列中心取峰附近右边缘的平均。
+  if (top.length < k) {
+    const bin = gap / 2, hist = new Map();
+    for (const x of edges) { const b = Math.round(x / bin); hist.set(b, (hist.get(b) || 0) + 1); }
+    const score = b => (hist.get(b - 1) || 0) + (hist.get(b) || 0) + (hist.get(b + 1) || 0);
+    const minSep = (gap / 1.2) * 2.5 / bin, peaks = [];
+    for (const b of [...hist.keys()].sort((a, c) => score(c) - score(a))) if (peaks.length < k && peaks.every(p => Math.abs(p - b) >= minSep)) peaks.push(b);
+    top = peaks.map(p => { const near = edges.filter(x => Math.abs(x - p * bin) <= gap); return near.reduce((s, x) => s + x, 0) / near.length; }).sort((a, b) => a - b);
+  }
   if (top.length < k) throw new Error(`只找到 ${top.length} 列，期望 ${k} 列`);
   return { centers: top, tolerance: gap };
 }
@@ -101,6 +118,9 @@ export function readTable(pages, layout) {
   let rangeFrom = null;
   for (const page of pages) for (const row of rowsOf(page)) {
     if (row.words.some(w => /\d{2,3}\s*(→|-|~|—)\s*\d{2,3}/.test(w.t))) { const m = row.words.map(w => w.t.match(/(\d{2,3})\s*(?:→|-|~|—)\s*(\d{2,3})/)).find(Boolean); if (m) rangeFrom = Math.max(rangeFrom ?? 0, Number(m[2])); continue; }
+    // OCR 常把“370—379”拆成三个词，破折号还认成“一”“乛”：分数、横线、分数三个词相连也算区间段
+    const dash = row.words.findIndex((w, i) => i > 0 && i < row.words.length - 1 && /^[一乛—–\-~→－]$/.test(w.t) && /^\d{2,3}$/.test(row.words[i - 1].t) && /^\d{2,3}$/.test(row.words[i + 1].t));
+    if (dash > 0) { rangeFrom = Math.max(rangeFrom ?? 0, Number(row.words[dash + 1].t)); continue; }
     const cells = new Array(k).fill(null);
     for (const w of row.words) {
       if (!/^\d/.test(w.t)) continue;
@@ -139,7 +159,7 @@ export function readTable(pages, layout) {
  * 合并两种方法并逐行核对。返回 { rows: [[score, cum, page]], top, bottom, stats, problems }。
  * rows 从最高分段开始；第一行是“X 分及以上”段（累计 = 本段人数）。
  */
-export function mergeAndVerify(a, b, label) {
+export function mergeAndVerify(a, b, label, opts = {}) {
   const scores = [...new Set([...a.keys(), ...b.keys()])].sort((x, y) => y - x);
   const stats = { both: 0, onlyA: 0, onlyB: 0, conflictResolved: 0, derived: 0 };
   const problems = [];
@@ -164,14 +184,38 @@ export function mergeAndVerify(a, b, label) {
     c.cum = { value: hits[0] };
     return hits[0];
   };
-  const top = scores.find(s => cell.get(s).top && topCum(s) !== undefined) ?? scores.find(s => { const c = cell.get(s); return c.cum.value !== undefined && c.count.value !== undefined && c.cum.value === c.count.value; });
+  // opts.topIsHighest：有的表（福建）最高一行不写“以上”，累计里却含更高分的人（如 685 分本段 3 人、累计 52 人）。
+  // 这时取最高分这一行作最高分段，但它的累计要被下一行印证：下一行累计 − 下一行本段人数 = 它。
+  // 下一行本段人数没读到（一位数常被 OCR 漏掉）时，退一步：两种读法读到的累计相同，且下一行累计更大。
+  const confirmedByNext = s => {
+    const c = cell.get(s), n = cell.get(s - 1);
+    if (c.cum.value === undefined || !n) return false;
+    if (optionsOf(n.cum).some(nc => optionsOf(n.count).some(nn => nc - nn === c.cum.value))) return true;
+    return a.get(s)?.cum === c.cum.value && b.get(s)?.cum === c.cum.value && n.cum.value > c.cum.value;
+  };
+  const top = scores.find(s => cell.get(s).top && topCum(s) !== undefined)
+    ?? (opts.topIsHighest ? (confirmedByNext(scores[0]) ? scores[0] : undefined) : scores.find(s => { const c = cell.get(s); return c.cum.value !== undefined && c.count.value !== undefined && c.cum.value === c.count.value; }));
   if (top === undefined) return { problems: [`${label}：找不到最高分段`] };
   if (scores.some(s => s > top && cell.get(s).cum.value !== undefined)) problems.push(`${label}：最高分段 ${top} 之上还有数字`);
   const rows = [[top, cell.get(top).cum.value, cell.get(top).page]];
   let prevCum = cell.get(top).cum.value;
   for (let s = top - 1; s >= 100; s--) {
     const c = cell.get(s);
-    if (!c) break;
+    // 表到底了才算正常结束；下面还有分数却缺了这一行，是没读出来，要报出来
+    if (!c) {
+      const lower = scores.find(x => x < s);
+      if (lower === undefined) break; // 表到底了
+      // 有的表只列有考生的分数（辽宁）：中间空着的分数是 0 人，累计不变。
+      // 只有下一个列出的分数自己对得上（累计 = 上一行累计 + 本段人数）才这样认；否则当成没读出来，停下报错。
+      const n = cell.get(lower), counts = optionsOf(n.count), cums = optionsOf(n.cum);
+      if (counts.some(k => cums.includes(prevCum + k))) {
+        for (let z = s; z > lower; z--) rows.push([z, prevCum, n.page]);
+        stats.zeroRows = (stats.zeroRows || 0) + (s - lower);
+        s = lower + 1;
+        continue;
+      }
+      problems.push(`${label}：缺 ${s} 分这一行（下面还有分数，且下一行对不上）`); break;
+    }
     const next = cell.get(s - 1);
     const nextCount = next?.count.value;
     // 候选累计：直接读到的，或冲突里两种读法之一；必须满足 = 上一行累计 + 本段人数（本段人数读到时），

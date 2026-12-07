@@ -78,6 +78,10 @@ const PROFILES = {
   },
 };
 PROFILES['HE-2025'] = { ...PROFILES['HE-2026'], year: 2025, id: f => `HE-2025-bk-${f.track === '历史类' ? 'ls' : 'wl'}-${f.institutionCode}-${f.programCode}` };
+// 辽宁：院校编号 | 招生院校 | 专业编号 | 招生专业 | 投档最低分 | 同分排序项（一）…（七）。版式与河北相同，只公布有投档考生的专业。
+PROFILES['LN-2026'] = { ...PROFILES['HE-2026'], province: 'LN', provinceName: '辽宁', year: 2026, batch: '普通类本科批',
+  id: f => `LN-2026-bk-${f.track === '历史类' ? 'ls' : 'wl'}-${f.institutionCode}-${f.programCode}` };
+PROFILES['LN-2025'] = { ...PROFILES['LN-2026'], year: 2025, id: f => `LN-2025-bk-${f.track === '历史类' ? 'ls' : 'wl'}-${f.institutionCode}-${f.programCode}` };
 
 const [profileName, sourcesPath, outRecords, outCheck, ...pairs] = process.argv.slice(2);
 const P = PROFILES[profileName];
@@ -92,10 +96,12 @@ const totals = { sheetsA: 0, sheetsB: 0, rowsA: 0, rowsB: 0, cellMismatches: 0, 
 let rowCountMatch = true;
 
 for (let k = 0; k < pairs.length; k += 2) {
-  const file = pairs[k], dumpFile = pairs[k + 1];
+  // 写成“原件@副本”时：来源按原件查，方法 A 读副本（原件是 Excel 默认密码加密的工作簿、SheetJS 打不开时，用 deploy/xls-decrypt-copy.ps1 存的解密副本）
+  const [file, copy] = pairs[k].split('@'), dumpFile = pairs[k + 1];
   const source = sources.find(s => s.file === path.basename(file));
   if (!source) throw new Error('SOURCES.json 里没有这个文件：' + file);
-  const wb = XLSX.readFile(file);
+  if (copy) notes.push(`${source.file}：原件是加密工作簿，方法 A 读的是 Excel 另存的解密副本（方法 B 直接用 Excel 读原件）`);
+  const wb = XLSX.readFile(copy || file);
   const dump = JSON.parse(fs.readFileSync(dumpFile, 'utf8').replace(/^\uFEFF/, ''));
   const sheetsB = Array.isArray(dump.sheets) ? dump.sheets : [dump.sheets];
   totals.sheetsA += wb.SheetNames.length; totals.sheetsB += sheetsB.length;
@@ -146,7 +152,7 @@ for (let k = 0; k < pairs.length; k += 2) {
   });
 }
 
-const summary = { profile: profileName, province: P.province, year: P.year, files: pairs.filter((_, i) => i % 2 === 0).map(f => path.basename(f)), ...totals, records: records.length, rowCountMatch: rowCountMatch && totals.rowsA === totals.rowsB && records.length === totals.dataRows, flagged: Object.keys(issues).length, notes: notes.slice(0, 200) };
+const summary = { profile: profileName, province: P.province, year: P.year, files: pairs.filter((_, i) => i % 2 === 0).map(f => path.basename(f.split('@')[0])), ...totals, records: records.length, rowCountMatch: rowCountMatch && totals.rowsA === totals.rowsB && records.length === totals.dataRows, flagged: Object.keys(issues).length, notes: notes.slice(0, 200) };
 fs.writeFileSync(outRecords, JSON.stringify({ meta: { recordType: 'admission_history', province: P.province, year: P.year, batch: P.batch, sources: sources.filter(s => summary.files.includes(s.file)), extractedAt: new Date().toISOString(), method: `deploy/extract-admissions-xls.mjs ${profileName}` }, records }, null, 1));
 fs.writeFileSync(outCheck, JSON.stringify({ summary, issues }, null, 1));
 console.log(JSON.stringify({ ...summary, notes: summary.notes.slice(0, 20) }, null, 1));

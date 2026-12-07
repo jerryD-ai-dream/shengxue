@@ -9,7 +9,10 @@ $ErrorActionPreference = 'Stop'
 $orig = (Resolve-Path $Path).Path
 # Excel can rewrite an old-format .xls even when it is opened read-only (seen: SHA-256 changed after a dump),
 # so it only ever opens a temporary copy; the official original is never touched.
-$full = Join-Path ([IO.Path]::GetTempPath()) ("xlsdump-" + [guid]::NewGuid().ToString() + [IO.Path]::GetExtension($orig))
+# The copy is named by the real format (first bytes), not the served extension: some boards serve old .xls as ".xlsx".
+$head = [byte[]]::new(4); $fs = [IO.File]::OpenRead($orig); [void]$fs.Read($head, 0, 4); $fs.Close()
+$ext = if ($head[0] -eq 0xD0 -and $head[1] -eq 0xCF) { '.xls' } elseif ($head[0] -eq 0x50 -and $head[1] -eq 0x4B) { '.xlsx' } else { [IO.Path]::GetExtension($orig) }
+$full = Join-Path ([IO.Path]::GetTempPath()) ("xlsdump-" + [guid]::NewGuid().ToString() + $ext)
 Copy-Item -LiteralPath $orig -Destination $full
 $excel = New-Object -ComObject Excel.Application
 $excel.Visible = $false

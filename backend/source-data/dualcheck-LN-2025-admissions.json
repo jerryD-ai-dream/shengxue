@@ -1,0 +1,25 @@
+{
+ "summary": {
+  "profile": "LN-2025",
+  "province": "LN",
+  "year": 2025,
+  "files": [
+   "LN-2025-bk-lishi.xlsx",
+   "LN-2025-bk-wuli.xlsx"
+  ],
+  "sheetsA": 2,
+  "sheetsB": 2,
+  "rowsA": 14483,
+  "rowsB": 14483,
+  "cellMismatches": 0,
+  "dataRows": 14440,
+  "records": 14440,
+  "rowCountMatch": true,
+  "flagged": 0,
+  "notes": [
+   "LN-2025-bk-lishi.xlsx：原件是加密工作簿，方法 A 读的是 Excel 另存的解密副本（方法 B 直接用 Excel 读原件）",
+   "LN-2025-bk-wuli.xlsx：原件是加密工作簿，方法 A 读的是 Excel 另存的解密副本（方法 B 直接用 Excel 读原件）"
+  ]
+ },
+ "issues": {}
+}

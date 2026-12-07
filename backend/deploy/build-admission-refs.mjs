@@ -93,28 +93,42 @@ const OTHER_TABLES = [
   { p: 'JS', year: 2026, file: 'JS-2026-yifenyiduan-lishi.jpg', kind: 'scan', layout: { groups: 3, roles: ['score', 'count:历史', 'cum:历史'] }, needDown: { 历史: 484 } },
   { p: 'JS', year: 2025, file: 'JS-2025-yifenyiduan-wuli.jpg', kind: 'scan', layout: { groups: 3, roles: ['score', 'count:物理', 'cum:物理'] }, needDown: { 物理: 463 } },
   { p: 'JS', year: 2025, file: 'JS-2025-yifenyiduan-lishi.jpg', kind: 'scan', layout: { groups: 3, roles: ['score', 'count:历史', 'cum:历史'] }, needDown: { 历史: 482 } },
+  { p: 'LN', year: 2026, file: 'LN-2026-yifenyiduan-wuli.pdf', kind: 'pdf', layout: { groups: 4, roles: ['score', 'count:物理', 'cum:物理'] }, needDown: { 物理: 314 } },
+  { p: 'LN', year: 2026, file: 'LN-2026-yifenyiduan-lishi.pdf', kind: 'pdf', layout: { groups: 4, roles: ['score', 'count:历史', 'cum:历史'] }, needDown: { 历史: 413 } },
+  { p: 'LN', year: 2025, file: 'LN-2025-yifenyiduan-wuli.pdf', kind: 'pdf', layout: { groups: 4, roles: ['score', 'count:物理', 'cum:物理'] }, needDown: { 物理: 367 } },
+  { p: 'LN', year: 2025, file: 'LN-2025-yifenyiduan-lishi.pdf', kind: 'pdf', layout: { groups: 4, roles: ['score', 'count:历史', 'cum:历史'] }, needDown: { 历史: 429 } },
+  // 福建：每科 4 张图；最高一行（685 / 668 分）的累计含更高分的考生，不写“以上”。投档最低分不会低于本科批控制线 446 / 458。
+  { p: 'FJ', year: 2026, files: [1, 2, 3, 4].map(i => `FJ-2026-yifenyiduan-wuli-${i}.jpg`), kind: 'scan', topIsHighest: true, layout: { groups: 3, roles: ['score', 'count:物理', 'cum:物理'] }, needDown: { 物理: 446 } },
+  { p: 'FJ', year: 2026, files: [1, 2, 3, 4].map(i => `FJ-2026-yifenyiduan-lishi-${i}.jpg`), kind: 'scan', topIsHighest: true, layout: { groups: 3, roles: ['score', 'count:历史', 'cum:历史'] }, needDown: { 历史: 458 } },
 ];
 for (const t of OTHER_TABLES) {
   const dir = 'source-data/raw-admissions/' + t.p;
-  const src = sources(dir).find(item => item.file === t.file) || fail(`${t.p}/SOURCES.json 里没有 ${t.file}`);
-  const path = root + dir + '/' + t.file;
-  if (sha(path) !== src.sha256) fail(`${t.file} 的哈希与 SOURCES.json 不一致`);
-  const ocr = lang => { const f = path.replace(/\.(pdf|jpg|png)$/, `.ocr-${lang}.json`); return fs.existsSync(f) ? wordsFromOcr(f) : fail(`缺少 OCR 结果 ${f}（用 deploy/ocr-table.ps1 生成）`); };
-  const pagesA = t.kind === 'pdf' ? await wordsFromPdf(path) : ocr('zh');
+  // 一张表可能分成几张图片（福建：每科 4 张）：files 按顺序给，页码就是第几张图
+  const files = t.files || [t.file];
+  t.file ||= files[0].replace(/-1\.(jpg|png)$/, '.$1');
+  const srcs = files.map(file => {
+    const item = sources(dir).find(x => x.file === file) || fail(`${t.p}/SOURCES.json 里没有 ${file}`);
+    if (sha(root + dir + '/' + file) !== item.sha256) fail(`${file} 的哈希与 SOURCES.json 不一致`);
+    return item;
+  });
+  const src = srcs[0];
+  const ocrOf = (file, lang) => { const f = root + dir + '/' + file.replace(/\.(pdf|jpg|png)$/, `.ocr-${lang}.json`); return fs.existsSync(f) ? wordsFromOcr(f) : fail(`缺少 OCR 结果 ${f}（用 deploy/ocr-table.ps1 生成）`); };
+  const ocr = lang => files.flatMap((file, i) => ocrOf(file, lang).map(page => ({ ...page, page: files.length > 1 ? i + 1 : page.page })));
+  const pagesA = t.kind === 'pdf' ? await wordsFromPdf(root + dir + '/' + files[0]) : ocr('zh');
   const pagesB = t.kind === 'pdf' ? ocr('zh') : ocr('en');
   const A = readTable(pagesA, t.layout), B = readTable(pagesB, t.layout);
   const methods = t.kind === 'pdf' ? 'PDF 文字层 + 中文 OCR' : '中文 OCR + 英文 OCR';
   for (const track of Object.keys(A.tracks)) {
-    const v = mergeAndVerify(A.tracks[track], B.tracks[track] || new Map(), `${t.file} ${track}`);
+    const v = mergeAndVerify(A.tracks[track], B.tracks[track] || new Map(), `${t.file} ${track}`, { topIsHighest: Boolean(t.topIsHighest) });
     if (!v.rows) fail(v.problems.join('\n'));
     const need = t.needDown?.[track];
     if (need && v.bottom > need) fail(`${t.file} ${track}：只核对到 ${v.bottom} 分，投档表最低分是 ${need} 分。\n${v.problems.join('\n')}`);
     (scoreTables[t.p] ||= {})[t.year] ||= {};
     scoreTables[t.p][t.year][track] = {
-      source: { url: src.url, page: src.page, title: src.title, publisher: src.publisher, published: src.published, sha256: src.sha256 },
-      top: v.top, bottom: v.bottom, rowLabel: '页', rows: v.rows,
+      source: { url: src.url, page: src.page, title: src.title.replace(/第1张$/, ''), publisher: src.publisher, published: src.published, sha256: src.sha256, ...(files.length > 1 ? { images: srcs.map(x => ({ url: x.url, sha256: x.sha256 })) } : {}) },
+      top: v.top, bottom: v.bottom, rowLabel: files.length > 1 ? '张图' : '页', rows: v.rows,
     };
-    report.generatedFrom.push({ file: t.file, track, sha256: src.sha256, rows: v.rows.length });
+    for (const x of srcs) report.generatedFrom.push({ file: x.file, track, sha256: x.sha256, rows: v.rows.length });
     report.checks.push(`${t.file} ${track}：${methods}；${v.rows.length} 个分数段（${v.top}–${v.bottom}）累计人数逐行连续${need ? `，覆盖投档最低分 ${need}` : ''}。两种读法一致 ${v.stats.both} 格、只一种读到 ${v.stats.onlyA + v.stats.onlyB} 格、不一致按上下行核对后采用 ${v.stats.conflictResolved} 格、由累计差推出 ${v.stats.derived} 格。${v.problems.length ? '表尾截断：' + v.problems[0] : ''}`);
   }
 }

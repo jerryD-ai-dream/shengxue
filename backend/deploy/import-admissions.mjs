@@ -36,7 +36,8 @@ for (const r of data.records) {
 const checks = {};
 for (const file of checkFiles) {
   const check = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (check.summary && check.summary.rowCountMatch !== true) throw new Error(`${file}：两种方法的行数对不上（rowCountMatch=${check.summary.rowCountMatch}），拒绝导入`);
+  // 扫描件（deploy/extract-admissions-ocr.mjs）几份 OCR 行数本来就不一样，改看 rowsVerified：每页行数符合表格结构，只有一份读法读到的行逐行标出
+  if (check.summary && check.summary.rowCountMatch !== true && check.summary.rowsVerified !== true) throw new Error(`${file}：两种方法的行数对不上（rowCountMatch=${check.summary.rowCountMatch}），拒绝导入`);
   for (const [id, list] of Object.entries(check.issues || {})) checks[id] = [...new Set([...(checks[id] || []), ...list])];
 }
 const unknown = Object.keys(checks).filter(id => !ids.has(id));
