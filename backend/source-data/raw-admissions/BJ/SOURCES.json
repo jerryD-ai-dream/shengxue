@@ -24,5 +24,31 @@
     "sha256": "4d2fe5bacb8c50f6ff7c4a30a864a7b3a074fb4cfd1a98285ddff27fba61c277",
     "contentType": "application/pdf",
     "fetchedAt": "2026-12-04T06:41:34.342Z"
+  },
+  {
+    "file": "BJ-2026-yifenyiduan.pdf",
+    "url": "https://www.bjeea.cn/uploads/soft/260625/2026%E5%B9%B4%E5%8C%97%E4%BA%AC%E5%B8%82%E9%AB%98%E8%80%83%E8%80%83%E7%94%9F%E5%88%86%E6%95%B0%E5%88%86%E5%B8%83.pdf",
+    "page": "https://www.bjeea.cn/uploads/soft/260625/2026%E5%B9%B4%E5%8C%97%E4%BA%AC%E5%B8%82%E9%AB%98%E8%80%83%E8%80%83%E7%94%9F%E5%88%86%E6%95%B0%E5%88%86%E5%B8%83.pdf",
+    "title": "北京市2026年高考考生分数分布",
+    "publisher": "北京教育考试院",
+    "published": "2026-06-25",
+    "year": 2026,
+    "bytes": 134541,
+    "sha256": "39f1e77097c56cbd7e1cd2971793e6231ba2ca9230811ba502a830153c4556a8",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-07T06:17:28.945Z"
+  },
+  {
+    "file": "BJ-2025-yifenyiduan.pdf",
+    "url": "https://www.bjeea.cn/uploads/soft/250625/172-2506250Q456.pdf",
+    "page": "https://www.bjeea.cn/uploads/soft/250625/172-2506250Q456.pdf",
+    "title": "北京市2025年高考考生分数分布",
+    "publisher": "北京教育考试院",
+    "published": "2025-06-25",
+    "year": 2025,
+    "bytes": 156767,
+    "sha256": "338827fa23721b1a0450f7052f35d35b5b8502b8e80e462c724d88ec34b80a6c",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-07T06:21:15.227Z"
   }
 ]

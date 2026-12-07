@@ -13,8 +13,9 @@ const stageUrl = 'family.html?stage=' + stage;
 let localPreview = false;
 let lastReport = null; // 本页刚生成的高一报告 { id, provinceCode, examYear }，用来“只重算表格”
 // ---------- 高三：分数或位次、选考科目、预算、专项资格、愿意考虑的路径（服务器 admission-analysis.mjs 计算） ----------
-// 先在山东试点；其他省份的投档数据核对完再开。
-const ADMISSION_OPEN = ['SD'];
+// 已接入本省官方投档表和一分一段表的省份；其他省份数据核对完再开。
+const ADMISSION_OPEN = ['SD', 'ZJ', 'HE', 'GD', 'JS', 'BJ'];
+const MUNICIPALITIES = ['BJ', 'TJ', 'SH', 'CQ'];
 const ADM_SUBJECTS = ['物理', '化学', '生物', '政治', '历史', '地理'];
 const ADM_BUDGETS = [['tight', '尽量少花钱：只看公办'], ['normal', '正常学费：民办也可以看'], ['flexible', '学费高些也行：中外合作也看']];
 const ADM_SPECIAL = [['yes', '符合'], ['no', '不符合'], ['unsure', '不清楚']];
@@ -30,9 +31,27 @@ function radioChips(container, name, choices, value) {
 }
 function buildAdmissionInputs() {
   limitedChips($('#adm-subjects'), 'admSubject', ADM_SUBJECTS.map(s => [s, s]), 3);
+  syncAdmissionProvince();
   radioChips($('#adm-budget'), 'admBudget', ADM_BUDGETS, 'normal');
   radioChips($('#adm-special'), 'admSpecial', ADM_SPECIAL, 'unsure');
   $('#adm-paths').replaceChildren(...ADM_PATHS.map(([code, text]) => checkboxChip('admPath', code, text)));
+}
+// 换省时：浙江多一门技术；3+1+2 省份提示物理、历史二选一；“只看本省”按省名改字。已勾的科目保留。
+function syncAdmissionProvince() {
+  const code = form.elements.provinceCode.value, mode = currentMode();
+  const kept = new Set([...form.querySelectorAll('input[name="admSubject"]:checked')].map(box => box.value));
+  const pool = mode === '33-tech' ? [...ADM_SUBJECTS, '技术'] : ADM_SUBJECTS;
+  $('#adm-subjects').replaceChildren(...pool.map(s => checkboxChip('admSubject', s, s, kept.has(s))));
+  const name = (PlanningEngine.provinces.find(p => p.code === code) || {}).name;
+  $('#adm-mode-note').textContent = !code ? '' : mode === '312' ? '本省是 3+1+2：物理和历史必须选一门，也只能选一门，再从化学、生物、地理、政治中选两门。' : mode === '33-tech' ? '本省是七选三：物理、化学、生物、历史、地理、政治、技术中选三门。' : '本省是六选三：物理、化学、生物、历史、地理、政治中选三门。';
+  const home = form.elements.region?.querySelector('option[value="home"]');
+  if (home) home.textContent = name ? '只看' + name + (MUNICIPALITIES.includes(code) ? '市内' : '省内') : '只看本省';
+  compareAdmission();
+}
+function admissionSubjectProblem(subjects) {
+  if (subjects.length !== 3) return `选考科目还差 ${3 - subjects.length} 门。`;
+  if (currentMode() === '312' && subjects.filter(s => s === '物理' || s === '历史').length !== 1) return '本省是 3+1+2：物理和历史必须选一门，也只能选一门。';
+  return '';
 }
 function readAdmission() {
   const value = name => form.elements[name]?.value ?? '';
@@ -60,7 +79,7 @@ function compareAdmission() {
   const childFilled = Object.keys(adm.traits).length || adm.directions.child.length || adm.child.values.length || adm.child.absorbed || adm.child.wish;
   const lines = [
     adm.rank ? `按${adm.rankKind === 'gaokao' ? '高考' : '模考'}位次 ${adm.rank} 分档。` : adm.score ? `按${adm.rankKind === 'gaokao' ? '高考' : '模考'}总分 ${adm.score} 换算位次${adm.rankKind === 'mock' ? '（模考只能粗略参考）' : ''}。` : '还没填分数或位次：没法分档。',
-    adm.subjects.length === 3 ? '选考科目：' + adm.subjects.join('、') + '。' : `选考科目还差 ${3 - adm.subjects.length} 门。`,
+    admissionSubjectProblem(adm.subjects) || '选考科目：' + adm.subjects.join('、') + '。',
     adm.directions.child.length || adm.directions.parent.length ? '只看选定的方向：' + [...new Set([...adm.directions.child, ...adm.directions.parent])].map(id => directionName(id)).join('、') + '。' : '还没选方向：会列出所有能报的专业，系统按孩子的兴趣补充方向。',
     childFilled ? '孩子自己的部分已填。' : '孩子自己的部分还没填：报告会少了孩子的想法。',
   ];
@@ -516,11 +535,14 @@ async function init() {
   if (PlanningEngine.provinces.some(p => p.code === params.get('province'))) province.value = params.get('province');
   if (stage === 'admission') {
     if (!province.value) province.value = ADMISSION_OPEN[0];
-    // 高三先在山东试点：选到别的省份时提示，并给登记入口。
+    // 还没接入数据的省份：提示，并给登记入口。
     province.addEventListener('change', () => {
       $('#access').replaceChildren();
-      if (province.value && !ADMISSION_OPEN.includes(province.value)) { status.textContent = '高三志愿报告先在山东试点，这个省份的投档数据还在核对，暂时不能生成。可以先登记，开通时通知你。'; $('#access').append(provinceRequestLink(province.value)); }
+      syncAdmissionProvince();
+      if (status.textContent.startsWith('高三志愿报告目前开通了')) status.textContent = '';
+      if (province.value && !ADMISSION_OPEN.includes(province.value)) { status.textContent = '高三志愿报告目前开通了' + ADMISSION_OPEN.map(code => PlanningEngine.provinces.find(p => p.code === code).name).join('、') + '。这个省份的投档数据还在核对，暂时不能生成。可以先登记，开通时通知你。'; $('#access').append(provinceRequestLink(province.value)); }
     });
+    syncAdmissionProvince();
   }
   if (stage === 'selection') {
     // 换省时科目表、组合清单跟着本省的选科方式换（已填的名次按科目保留）。

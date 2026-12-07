@@ -50,5 +50,31 @@
     "sha256": "2852813a5723c67d97925dc8ad3a897b4b37c3bc50fd58dfae758625f3daa7f0",
     "contentType": "application/pdf",
     "fetchedAt": "2026-12-04T06:41:38.060Z"
+  },
+  {
+    "file": "GD-2026-yifenyiduan-lishi.pdf",
+    "url": "https://eea.gd.gov.cn/attachment/0/618/618107/4916165.pdf",
+    "page": "https://eea.gd.gov.cn/ptgk/content/post_4916165.html",
+    "title": "广东省2026年高考普通类（历史）分数段统计表（含本、专科层次加分）",
+    "publisher": "广东省教育考试院",
+    "published": "2026-06-25",
+    "year": 2026,
+    "bytes": 541569,
+    "sha256": "3da4cef3ae6e85b8601f85184a906d4b3f7232c5a631f5678ff3b990e69a7219",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-07T06:17:30.871Z"
+  },
+  {
+    "file": "GD-2026-yifenyiduan-wuli.pdf",
+    "url": "https://eea.gd.gov.cn/attachment/0/618/618126/4916165.pdf",
+    "page": "https://eea.gd.gov.cn/ptgk/content/post_4916165.html",
+    "title": "广东省2026年高考普通类（物理）分数段统计表（含本、专科层次加分）",
+    "publisher": "广东省教育考试院",
+    "published": "2026-06-25",
+    "year": 2026,
+    "bytes": 550540,
+    "sha256": "9bde2c4aaddf28cf3c294e2fdde3fa76981ae2ec4c6df39185d34d6d31044f9f",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-07T06:17:32.451Z"
   }
 ]

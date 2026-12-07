@@ -9,8 +9,8 @@
   <script defer src="pay-modal.js?v=20261207c"></script>
   <script defer src="direction-catalog.js?v=20261206"></script>
   <script defer src="selection-view.js?v=20261208"></script>
-  <script defer src="admission-view.js?v=20261209"></script>
-  <script defer src="family.js?v=20261208"></script>
+  <script defer src="admission-view.js?v=20261210"></script>
+  <script defer src="family.js?v=20261210b"></script>
 </head>
 <body>
   <header><a class="brand" href="index.html">升学<span>有据</span></a><nav aria-label="页面导航"><a href="index.html">首页</a><a href="account.html">我的报告</a></nav></header>
@@ -54,7 +54,7 @@
           <div class="stage-result sel-only" id="combo-result" aria-live="polite"></div>
         </section>
         <section class="stage-work" id="admission-work" hidden>
-          <p>先在山东试点。报告把孩子的位次和山东省教育招生考试院公布的往年投档表逐条对照，把能报的“院校+专业”分成冲、稳、保三档，再找出家长容易漏掉的路。不给录取概率，往年位次只作参考。</p>
+          <p>目前开通山东、浙江、河北、广东、江苏、北京。报告把孩子的位次和本省教育考试院公布的往年投档表逐条对照，把能报的“院校+专业”或“院校专业组”分成冲、稳、保三档，再找出家长容易漏掉的路。不给录取概率，往年位次只作参考。</p>
           <div class="part" id="adm-part">
             <h3 class="part-title">家长填：成绩和家里的条件</h3>
             <div class="grid">
@@ -63,6 +63,7 @@
             </div>
             <label>全省位次（知道就填，比用分数换算准）<input name="rank" type="number" min="1" step="1" inputmode="numeric" placeholder="例如 78000；不填就按分数和去年的一分一段表换算"></label>
             <h3 class="sub">三门选考科目</h3>
+            <p class="hint" id="adm-mode-note"></p>
             <div class="chips" id="adm-subjects"></div>
             <h3 class="sub">学费预算</h3>
             <div class="chips" id="adm-budget"></div>
@@ -73,7 +74,7 @@
             <div class="chips" id="adm-paths"></div>
             <div class="grid">
               <label>性别（有的专业只招男生或女生）<select name="gender"><option value="">不填</option><option value="male">男</option><option value="female">女</option></select></label>
-              <label>学校范围<select name="region"><option value="any">省内外都可以</option><option value="home">只看山东省内</option></select></label>
+              <label>学校范围<select name="region"><option value="any">省内外都可以</option><option value="home">只看本省</option></select></label>
             </div>
           </div>
           <div class="stage-result" id="adm-result" aria-live="polite"></div>

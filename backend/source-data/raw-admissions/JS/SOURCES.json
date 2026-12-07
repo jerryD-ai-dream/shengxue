@@ -50,5 +50,57 @@
     "sha256": "a48cefe20c836ba971336784572e19f24ffb9fbbac83c6aacc10f7d7d87dd559",
     "contentType": "application/pdf",
     "fetchedAt": "2026-12-04T06:41:43.728Z"
+  },
+  {
+    "file": "JS-2026-yifenyiduan-lishi.jpg",
+    "url": "http://www.jseea.cn/webfile/upload/2026/06-24/18-24-3205871556923388.jpg",
+    "page": "https://www.jseea.cn/webfile/index/index_zkxx/2026-06-24/7475494421979467776.html",
+    "title": "江苏省2026年普通高考普通类（历史等科目类）逐分段统计表（第一阶段）",
+    "publisher": "江苏省教育考试院",
+    "published": "2026-06-24",
+    "year": 2026,
+    "bytes": 2285122,
+    "sha256": "c90751acf88c8cc0129f7cb11c0e48736832a39688bdbf98a49245313b2de46b",
+    "contentType": "image/jpeg",
+    "fetchedAt": "2026-12-07T06:20:36.111Z"
+  },
+  {
+    "file": "JS-2026-yifenyiduan-wuli.jpg",
+    "url": "http://www.jseea.cn/webfile/upload/2026/06-24/18-24-3208191910823240.jpg",
+    "page": "https://www.jseea.cn/webfile/index/index_zkxx/2026-06-24/7475494421979467776.html",
+    "title": "江苏省2026年普通高考普通类（物理等科目类）逐分段统计表（第一阶段）",
+    "publisher": "江苏省教育考试院",
+    "published": "2026-06-24",
+    "year": 2026,
+    "bytes": 3022147,
+    "sha256": "90b38029cd2e345c28400f1cfa9ebaf66030bec6e32b6a06070713fa5af56c96",
+    "contentType": "image/jpeg",
+    "fetchedAt": "2026-12-07T06:20:36.659Z"
+  },
+  {
+    "file": "JS-2025-yifenyiduan-lishi.jpg",
+    "url": "http://www.jseea.cn/webfile/upload/2025/06-24/19-09-080264-1984111850.jpg",
+    "page": "https://www.jseea.cn/webfile/index/index_zkxx/2025-06-24/7343234265133355008.html",
+    "title": "江苏省2025年普通高考普通类（历史等科目类）逐分段统计表（第一阶段）",
+    "publisher": "江苏省教育考试院",
+    "published": "2025-06-24",
+    "year": 2025,
+    "bytes": 1935825,
+    "sha256": "e6a629b4c977d7c0358f638516854eee0b39c5c398ec64b25c6a2405d1632ecd",
+    "contentType": "image/jpeg",
+    "fetchedAt": "2026-12-07T06:21:25.252Z"
+  },
+  {
+    "file": "JS-2025-yifenyiduan-wuli.jpg",
+    "url": "http://www.jseea.cn/webfile/upload/2025/06-24/19-09-070773-818991274.jpg",
+    "page": "https://www.jseea.cn/webfile/index/index_zkxx/2025-06-24/7343234265133355008.html",
+    "title": "江苏省2025年普通高考普通类（物理等科目类）逐分段统计表（第一阶段）",
+    "publisher": "江苏省教育考试院",
+    "published": "2025-06-24",
+    "year": 2025,
+    "bytes": 2391318,
+    "sha256": "fcff5805ada8cffd60879bfbc859c5c31d7a9a1cac0db47ad49d995594144058",
+    "contentType": "image/jpeg",
+    "fetchedAt": "2026-12-07T06:21:25.848Z"
   }
 ]

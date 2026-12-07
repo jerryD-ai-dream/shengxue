@@ -33,7 +33,7 @@ export const GATES = { '01': '哲学', '02': '经济学', '03': '法学', '04': 
 export const PREFERABLE_GATES = ['08', '07', '10', '09', '02', '12', '03', '05', '04', '06', '13', '01'];
 export const SUBJECTS = ['物理', '化学', '生物', '历史', '地理', '政治', '技术'];
 export const TRAITS = { R: '动手做、修理、操作设备', I: '钻研问题、推理计算', A: '写作、设计、艺术表达', S: '帮助、照顾、教别人', E: '组织活动、说服别人', C: '按规则把事情做细做准' };
-const BIT = Object.fromEntries(SUBJECTS.map((subject, index) => [subject, 1 << index]));
+export const BIT = Object.fromEntries(SUBJECTS.map((subject, index) => [subject, 1 << index]));
 const MODE_BY_PROVINCE = { BJ: '33', TJ: '33', SH: '33', SD: '33', HI: '33', ZJ: '33-tech' };
 export const modeFor = province => MODE_BY_PROVINCE[province] || '312';
 export const MAX_DIRECTIONS = 5;
@@ -48,8 +48,8 @@ export function combinations(mode) {
   }
   return out;
 }
-const maskOf = combo => combo.split('+').reduce((mask, subject) => mask | (BIT[subject] || 0), 0);
-const canApply = (requirementMask, comboMask) => (requirementMask & ~comboMask) === 0;
+export const maskOf = combo => combo.split('+').reduce((mask, subject) => mask | (BIT[subject] || 0), 0);
+export const canApply = (requirementMask, comboMask) => (requirementMask & ~comboMask) === 0;
 
 // ---------- 输入清洗 ----------
 const int = (value, min, max) => { const n = Number(value); return Number.isInteger(n) && n >= min && n <= max ? n : null; };
@@ -155,14 +155,15 @@ function yearScope(text) {
   const onwards = text.match(/(20\d{2})年(?:及以后|起)/);
   return { years, onwards: onwards ? Number(onwards[1]) : null };
 }
-const appliesTo = (scope, examYear) => !examYear || scope.years.includes(examYear) || (scope.onwards !== null && examYear >= scope.onwards);
+export const appliesTo = (scope, examYear) => !examYear || scope.years.includes(examYear) || (scope.onwards !== null && examYear >= scope.onwards);
 
 // ---------- 读库（按省缓存，快照变了自动重读） ----------
 const rowsOf = async (db, sql, bindings) => { const result = await db.prepare(sql).bind(...bindings).all(); return Array.isArray(result?.results) ? result.results : []; };
 const cache = new Map();
 const PUBLISHED = `f.active = 1 AND f.verification_status = 'human_verified' AND s.status = 'published'`;
 
-async function loadRequirements(db, provinceCode) {
+// 高三报告（admission-analysis.mjs）也用这份选科要求，判断能不能报、专业组里可能有哪些专业。
+export async function loadRequirements(db, provinceCode) {
   const versions = (await rowsOf(db, `SELECT DISTINCT s.version FROM official_facts f JOIN official_fact_snapshots s ON s.id = f.snapshot_id
     WHERE ${PUBLISHED} AND f.fact_type = 'program_requirement' AND f.province_code = ? AND f.stage IN ('selection', 'all')`, [provinceCode])).map(row => row.version).sort();
   const key = provinceCode + '|' + versions.join(',');

@@ -1,15 +1,17 @@
 /**
- * 高三志愿报告用的几张小表：山东一分一段表（2025、2026）、定向培养军士体检资格线（2026）、教育部全国普通高等学校名单（2026，只取本科）。
- * 每张官方 xls 都用两种互相独立的方法读：A 用 SheetJS 解析原件，B 用本机 Excel 打开原件（deploy/xls-dump-excel.ps1 生成的 *.excel-dump.json）。
- * 两边逐行逐格比较，有任何一格不同就停下，不生成。另外核对：一分一段表累计人数 = 上一行累计 + 本段人数；名单本科校数与官网说明一致。
+ * 高三志愿报告用的几张小表：各省一分一段表（山东、北京、广东、浙江、河北、江苏）、山东定向培养军士体检资格线（2026）、教育部全国普通高等学校名单（2026，只取本科）。
+ * 官方 xls 用两种互相独立的方法读：A 用 SheetJS 解析原件，B 用本机 Excel 打开原件（deploy/xls-dump-excel.ps1 生成的 *.excel-dump.json），逐格比较。
+ * PDF 和图片版的一分一段表见 deploy/score-tables.mjs：A、B 两种读法（文字层 + OCR，或中文 OCR + 英文 OCR）合并，逐行核对累计人数。
+ * 另外核对：一分一段表累计人数 = 上一行累计 + 本段人数，并且覆盖到该省投档表里最低的投档分；名单本科校数与官网说明一致。
  *
- * 用法：SHEETJS_DIR=<装有 xlsx 包的目录> node deploy/build-admission-refs.mjs [--check]
+ * 用法：SHEETJS_DIR=<装有 xlsx 包的目录> PDFJS_PATH=<pdfjs-dist/legacy/build/pdf.mjs> node deploy/build-admission-refs.mjs [--check]
  * 输出：server-api/admission-refs.mjs（不要手改）、source-data/dualcheck-admission-refs.json。--check 只比较不写文件，输出与现有文件不同时返回 1。
  */
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { wordsFromPdf, wordsFromOcr, readTable, mergeAndVerify } from './score-tables.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const require = createRequire((process.env.SHEETJS_DIR || (console.error('请设置环境变量 SHEETJS_DIR，指向装有 xlsx（SheetJS）的目录'), process.exit(2))).replace(/\/?$/, '/'));
@@ -44,7 +46,7 @@ const fail = message => { console.error(message); process.exit(1); };
 
 // ---- 山东一分一段表 ----
 const sdSources = sources('source-data/raw-admissions/SD');
-const scoreTables = {};
+const scoreTables = { SD: {} };
 for (const year of [2025, 2026]) {
   const file = `SD-${year}-yifenyiduan.xls`;
   const src = sdSources.find(item => item.file === file) || fail(`SOURCES.json 里没有 ${file}`);
@@ -67,13 +69,54 @@ for (const year of [2025, 2026]) {
     prev = { score, cumulative };
     data.push([score, cumulative, index + 1]);
   });
-  scoreTables[year] = {
+  scoreTables.SD[year] = { 综合: {
     source: { url: src.url, page: src.page, title: src.title, publisher: src.publisher, published: src.published, sha256: src.sha256 },
     // [分数, 全体考生中该分数及以上的累计人数, 原表行号]；第一行是最高分段（含以上），最后一行是最低分段。
-    top: data[0][0], bottom: data.at(-1)[0], rows: data,
-  };
+    top: data[0][0], bottom: data.at(-1)[0], rowLabel: '行', rows: data,
+  } };
   report.generatedFrom.push({ file, sha256: src.sha256, rows: data.length });
   report.checks.push(`${file}：两种读法逐格一致；${data.length} 个分数段（${data[0][0]}–${data.at(-1)[0]}），累计人数逐行连续。`);
+}
+
+// ---- 其他省份的一分一段表（PDF / 图片） ----
+// needDown：该省该年该科类投档表里最低的投档最低分（2026-12 入库数据），表必须覆盖到这里，否则投档分没法折算位次。
+// 只用来换算孩子分数的表（投档表本身给了位次）写 needDown: null。
+const OTHER_TABLES = [
+  { p: 'BJ', year: 2026, file: 'BJ-2026-yifenyiduan.pdf', kind: 'pdf', layout: { groups: 1, roles: ['score', 'count:综合', 'cum:综合'] }, needDown: { 综合: 429 } },
+  { p: 'BJ', year: 2025, file: 'BJ-2025-yifenyiduan.pdf', kind: 'pdf', layout: { groups: 1, roles: ['score', 'count:综合', 'cum:综合'] }, needDown: { 综合: 430 } },
+  { p: 'GD', year: 2026, file: 'GD-2026-yifenyiduan-wuli.pdf', kind: 'pdf', layout: { groups: 1, roles: ['score', 'count:物理', 'cum:物理', 'skip', 'skip'] }, needDown: null },
+  { p: 'GD', year: 2026, file: 'GD-2026-yifenyiduan-lishi.pdf', kind: 'pdf', layout: { groups: 1, roles: ['score', 'count:历史', 'cum:历史', 'skip', 'skip'] }, needDown: null },
+  { p: 'ZJ', year: 2026, file: 'ZJ-2026-yifenyiduan.pdf', kind: 'pdf', layout: { groups: 3, roles: ['score', 'count:综合', 'cum:综合'] }, needDown: null },
+  { p: 'HE', year: 2026, file: 'HE-2026-yifenyiduan.pdf', kind: 'scan', layout: { groups: 1, roles: ['score', 'count:物理', 'cum:物理', 'count:历史', 'cum:历史'] }, needDown: { 物理: 308, 历史: 365 } },
+  { p: 'HE', year: 2025, file: 'HE-2025-yifenyiduan.pdf', kind: 'scan', layout: { groups: 1, roles: ['score', 'count:物理', 'cum:物理', 'count:历史', 'cum:历史'] }, needDown: { 物理: 342, 历史: 361 } },
+  { p: 'JS', year: 2026, file: 'JS-2026-yifenyiduan-wuli.jpg', kind: 'scan', layout: { groups: 3, roles: ['score', 'count:物理', 'cum:物理'] }, needDown: { 物理: 456 } },
+  { p: 'JS', year: 2026, file: 'JS-2026-yifenyiduan-lishi.jpg', kind: 'scan', layout: { groups: 3, roles: ['score', 'count:历史', 'cum:历史'] }, needDown: { 历史: 484 } },
+  { p: 'JS', year: 2025, file: 'JS-2025-yifenyiduan-wuli.jpg', kind: 'scan', layout: { groups: 3, roles: ['score', 'count:物理', 'cum:物理'] }, needDown: { 物理: 463 } },
+  { p: 'JS', year: 2025, file: 'JS-2025-yifenyiduan-lishi.jpg', kind: 'scan', layout: { groups: 3, roles: ['score', 'count:历史', 'cum:历史'] }, needDown: { 历史: 482 } },
+];
+for (const t of OTHER_TABLES) {
+  const dir = 'source-data/raw-admissions/' + t.p;
+  const src = sources(dir).find(item => item.file === t.file) || fail(`${t.p}/SOURCES.json 里没有 ${t.file}`);
+  const path = root + dir + '/' + t.file;
+  if (sha(path) !== src.sha256) fail(`${t.file} 的哈希与 SOURCES.json 不一致`);
+  const ocr = lang => { const f = path.replace(/\.(pdf|jpg|png)$/, `.ocr-${lang}.json`); return fs.existsSync(f) ? wordsFromOcr(f) : fail(`缺少 OCR 结果 ${f}（用 deploy/ocr-table.ps1 生成）`); };
+  const pagesA = t.kind === 'pdf' ? await wordsFromPdf(path) : ocr('zh');
+  const pagesB = t.kind === 'pdf' ? ocr('zh') : ocr('en');
+  const A = readTable(pagesA, t.layout), B = readTable(pagesB, t.layout);
+  const methods = t.kind === 'pdf' ? 'PDF 文字层 + 中文 OCR' : '中文 OCR + 英文 OCR';
+  for (const track of Object.keys(A.tracks)) {
+    const v = mergeAndVerify(A.tracks[track], B.tracks[track] || new Map(), `${t.file} ${track}`);
+    if (!v.rows) fail(v.problems.join('\n'));
+    const need = t.needDown?.[track];
+    if (need && v.bottom > need) fail(`${t.file} ${track}：只核对到 ${v.bottom} 分，投档表最低分是 ${need} 分。\n${v.problems.join('\n')}`);
+    (scoreTables[t.p] ||= {})[t.year] ||= {};
+    scoreTables[t.p][t.year][track] = {
+      source: { url: src.url, page: src.page, title: src.title, publisher: src.publisher, published: src.published, sha256: src.sha256 },
+      top: v.top, bottom: v.bottom, rowLabel: '页', rows: v.rows,
+    };
+    report.generatedFrom.push({ file: t.file, track, sha256: src.sha256, rows: v.rows.length });
+    report.checks.push(`${t.file} ${track}：${methods}；${v.rows.length} 个分数段（${v.top}–${v.bottom}）累计人数逐行连续${need ? `，覆盖投档最低分 ${need}` : ''}。两种读法一致 ${v.stats.both} 格、只一种读到 ${v.stats.onlyA + v.stats.onlyB} 格、不一致按上下行核对后采用 ${v.stats.conflictResolved} 格、由累计差推出 ${v.stats.derived} 格。${v.problems.length ? '表尾截断：' + v.problems[0] : ''}`);
+  }
 }
 
 // ---- 定向培养军士体检资格线 ----
@@ -121,8 +164,8 @@ const institutions = (() => {
   return { source: { url: src.url, page: src.page, title: src.title, publisher: src.publisher, published: src.published, sha256: src.sha256 }, list };
 })();
 
-const out = `// 由 deploy/build-admission-refs.mjs 从官方 xls 原件生成，不要手改。每张表都用 SheetJS 和 Excel 两种方法读取，逐格一致。
-export const SCORE_TABLES = { SD: ${JSON.stringify(scoreTables)} };
+const out = `// 由 deploy/build-admission-refs.mjs 从官方原件生成，不要手改。xls 用 SheetJS 和 Excel 两种方法读取逐格一致；PDF、图片用文字层/OCR 两种读法合并并逐行核对累计人数。
+export const SCORE_TABLES = ${JSON.stringify(scoreTables)};
 export const JUNSHI_LINES = { SD: ${JSON.stringify(junshi)} };
 export const INSTITUTIONS = ${JSON.stringify(institutions)};
 `;

@@ -5,7 +5,7 @@
 (function (root) {
   const SV = () => root.SelectionView;
   const el = (...args) => SV().el(...args);
-  const TAGS = { gaoxiao: '高校专项', difang: '地方专项', coop: '中外合作', teacher: '师范类', day: '走读', campus: '分校区', private: '民办', dup: '同名多代号' };
+  const TAGS = { gaoxiao: '高校专项', difang: '地方专项', coop: '中外合作', teacher: '师范类', day: '走读', campus: '分校区', private: '民办', dup: '同名多代号', req: '选考要求待核对' };
   const n = value => value === null || value === undefined ? '—' : Number(value).toLocaleString('zh-CN');
   const where = item => [item.city || item.province || '', item.syl ? '双一流' : ''].filter(Boolean).join(' · ') || '—';
   const tags = item => (item.tags || []).filter(tag => TAGS[tag]).map(tag => TAGS[tag]).join('、');
@@ -15,11 +15,15 @@
     const value = r.atMost ? `前 ${n(r.value)} 名以内` : n(r.value);
     return r.from === 'rank'
       ? `全省位次 ${value}（家长填写的${r.kind === 'gaokao' ? '高考' : '模考'}位次${r.kind === 'gaokao' ? '' : '，只能粗略参考'}）`
-      : `${r.score} 分，按${a.provinceName}${r.table?.year || a.dataYear}年一分一段表换算，全省位次约 ${value}${r.kind === 'gaokao' ? '' : '（模考分数折算，模考难度和高考不同，误差可能很大）'}`;
+      : `${r.score} 分，按${a.provinceName}${r.table?.year || a.dataYear}年${a.track ? a.track + '类' : ''}一分一段表换算，全省位次约 ${value}${r.kind === 'gaokao' ? '' : '（模考分数折算，模考难度和高考不同，误差可能很大）'}`;
   };
+  const U = a => a.unitWord || '专业';
+  // 专业组后面列“可能包含”的专业（按本省选考要求名单推断）；投档表只给分数的省份，位次后面写上原来的最低分。
+  const progCell = item => item.prog + (item.maybe?.length ? `（可能包含：${item.maybe.join('、')}${item.maybeTotal > item.maybe.length ? ' 等' : ''}）` : '');
+  const rankCell = (rank, score, from) => rank === null || rank === undefined ? '—' : n(rank) + (from === 'score' && score ? `（${score} 分）` : '');
   function itemTable(a, items, extra) {
-    const head = ['院校', '专业', `${a.dataYear}年最低位次`, `${a.prevYear}年`, '所在地', '说明', ...(extra ? [extra.head] : [])];
-    return SV().table(head, items.map(item => [item.inst, item.prog, n(item.rank), n(item.prevRank), where(item), tags(item) || '—', ...(extra ? [extra.cell(item)] : [])]), 'sv-adm');
+    const head = ['院校', U(a), `${a.dataYear}年最低位次`, ...(a.prevYear ? [`${a.prevYear}年`] : []), '所在地', '说明', ...(extra ? [extra.head] : [])];
+    return SV().table(head, items.map(item => [item.inst, progCell(item), rankCell(item.rank, item.minScore, item.rankFrom), ...(a.prevYear ? [rankCell(item.prevRank, item.prevScore, item.rankFrom)] : []), where(item), tags(item) || '—', ...(extra ? [extra.cell(item)] : [])]), 'sv-adm');
   }
   function lockedCard(title, text) {
     const card = el('div', '', 'sv-locked');
@@ -38,12 +42,12 @@
   function renderTop(a, box, locked) {
     // 1. 位次和范围
     box.append(el('h2', '孩子的位次和能报的范围'));
-    box.append(el('p', `${a.provinceName} · 按${a.dataYear}年${a.batch}投档表（${a.unit}，可填 ${a.volunteers} 个志愿）`, 'sv-meta'));
+    box.append(el('p', `${a.provinceName}${a.track ? ' · ' + a.track + '类' : ''} · 按${a.dataYear}年${a.batch}投档表（按“${a.unit}”投档${a.volunteers ? `，可填 ${a.volunteers} 个志愿` : ''}）`, 'sv-meta'));
     const card = el('dl', '', 'sv-card');
     const row = (k, v) => { card.append(el('dt', k), el('dd', v)); };
     row('位次', rankLine(a));
     row('选考科目', a.subjects?.length ? a.subjects.join('、') : '没有填全');
-    row('能报的范围', `${a.dataYear}年共 ${n(a.totals.programs)} 个“院校+专业”，按选考科目能报 ${n(a.totals.eligible)} 个${a.region === 'home' ? `，山东省内 ${n(a.totals.pool)} 个` : ''}${a.directions?.length ? `，属于下面这些方向的 ${n(a.totals.inDirs)} 个` : ''}`);
+    row('能报的范围', `${a.dataYear}年共 ${n(a.totals.programs)} 个“${a.unit || '院校+专业'}”，按选考科目能报 ${n(a.totals.eligible)} 个${a.region === 'home' ? `，${(a.regionText || '本省').replace(/^只看/, '')} ${n(a.totals.pool)} 个` : ''}${a.directions?.length ? `，属于下面这些方向的 ${n(a.totals.inDirs)} 个` : ''}`);
     row('预算', a.budgetText || '—');
     box.append(card);
 
@@ -52,11 +56,11 @@
     box.append(el('p', a.bands.map(b => `${b.name} ${n(b.total)} 个（${n(b.institutions)} 所学校）`).join(' · '), 'sv-meta'));
     const anyItems = a.bands.some(b => b.items.length);
     if (!anyItems && locked?.bandItems) {
-      box.append(lockedCard('三档里的具体院校和专业，在完整报告里', `程序已经按往年最低位次把 ${n(a.bands.reduce((s, b) => s + b.total, 0))} 个“院校+专业”分好档。每档排在前面的院校专业、两年位次对照、所在地和是否民办、中外合作，下载完整报告后都能看到。`));
+      box.append(lockedCard('三档里的具体院校和专业，在完整报告里', `程序已经按往年最低位次把 ${n(a.bands.reduce((s, b) => s + b.total, 0))} 个“${a.unit || '院校+专业'}”分好档。每档排在前面的院校${U(a)}、两年位次对照、所在地和是否民办、中外合作，下载完整报告后都能看到。`));
     } else {
       for (const band of a.bands) {
         box.append(el('h3', band.name), el('p', band.explain, 'sv-meta'));
-        if (!band.items.length) { box.append(el('p', '这一档没有符合条件的专业。', 'sv-note')); continue; }
+        if (!band.items.length) { box.append(el('p', `这一档没有符合条件的${U(a)}。`, 'sv-note')); continue; }
         box.append(itemTable(a, band.items));
         if (band.total > band.items.length) box.append(el('p', `这一档共 ${n(band.total)} 个，表里列出排在前面的 ${band.items.length} 个（孩子选的方向在前，同一所学校最多列两个）。`, 'sv-note'));
       }
@@ -68,11 +72,11 @@
       box.append(el('h2', '可能漏掉的路'));
       box.append(el('p', '下面每一类都是从官方表里直接算出来的，各有要接受的条件，适不适合要结合孩子的意愿看。', 'sv-note'));
       a.hidden.forEach((group, index) => {
-        const unit = group.type === 'door' || group.type === 'city' ? '所学校' : '个专业';
+        const unit = group.type === 'door' || group.type === 'city' ? '所学校' : '个' + U(a);
         box.append(el('h3', `${group.title}（${n(group.total)} ${unit}）`));
         if (group.condition) box.append(el('p', group.condition, 'sv-note'));
         if (group.items.length) {
-          const median = ['special', 'door', 'coop'].includes(group.type) ? { head: '该校普通专业位次中位数', cell: item => n(item.instMedian) } : null;
+          const median = ['special', 'door', 'coop'].includes(group.type) ? { head: `该校普通${U(a)}位次中位数`, cell: item => n(item.instMedian) } : null;
           box.append(itemTable(a, group.items, median));
         }
         if (locked && index === 0 && group.total > group.items.length) box.append(el('p', `完整报告里列出这一类的更多例子。`, 'sv-lock'));

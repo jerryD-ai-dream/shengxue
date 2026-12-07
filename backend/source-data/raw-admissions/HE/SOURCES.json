@@ -50,5 +50,31 @@
     "sha256": "0a2a640239e243e800b7cce3f642e9ad0b25f5d023d4cad7fda302a427527207",
     "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "fetchedAt": "2026-12-04T06:41:41.427Z"
+  },
+  {
+    "file": "HE-2026-yifenyiduan.pdf",
+    "url": "https://file.hebeea.edu.cn/upload/resources/file/2026/06/24/27144.pdf",
+    "page": "https://www.hebeea.edu.cn/c/2026-06-24/493215.html",
+    "title": "2026年河北省普通高校招生物理科目组合、历史科目组合考生成绩统计表",
+    "publisher": "河北省教育考试院",
+    "published": "2026-06-24",
+    "year": 2026,
+    "bytes": 6084765,
+    "sha256": "fcd70c8356b95dc787b92c1c1f7c97183fc5a1532dadf492714e3d5edae7cf16",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-07T06:17:37.791Z"
+  },
+  {
+    "file": "HE-2025-yifenyiduan.pdf",
+    "url": "https://file.hebeea.edu.cn/files/article/2025/06/20250624193800_658.pdf",
+    "page": "https://www.hebeea.edu.cn/c/2025-06-24/488903.html",
+    "title": "2025年河北省普通高校招生物理科目组合、历史科目组合考生成绩统计表",
+    "publisher": "河北省教育考试院",
+    "published": "2025-06-24",
+    "year": 2025,
+    "bytes": 6196484,
+    "sha256": "d4b2e17f81b3aeb80cdbe9e2b5fbdcc1318f4f57b0dbfb6a1b4707bb5f16f3e2",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-07T06:21:23.505Z"
   }
 ]

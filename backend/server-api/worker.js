@@ -1,6 +1,6 @@
 import { ReportInputError, generateReviewedReport, validateEvidenceRequest } from './ai-report.mjs';
 import { buildServerEvidencePack, sanitizeFamilyProfile } from './evidence-repository.mjs';
-import { admissionOpen } from './admission-analysis.mjs';
+import { admissionOpen, admissionMode, ADMISSION_PROVINCES } from './admission-analysis.mjs';
 import { clearSessionCookie, readCookie, verifySession } from './session.mjs';
 import { createSession, sessionCookie } from './session.mjs';
 import { hasDownloadAccess, listOwnedReports, previewReport, readOwnedReport, reportStage, requireDownloadAccess, requireStageEntitlement, saveReport } from './report-access.mjs';
@@ -575,11 +575,11 @@ export default {
                 AND (f.province_code = ? OR f.province_code = 'ALL') AND f.stage IN ('selection', 'all')`).bind(profile.provinceCode).all();
             if (Number(covered.results?.[0]?.n || 0) < provinceOpenMin(env)) throw new ReportInputError('PROVINCE_NOT_COVERED', '你所在省份的选科要求还在核验中，暂时不能生成报告。可以先登记，开通时第一时间通知你。');
           }
-          // 高三先在接好数据的省份（山东）试点；要有位次或分数和三门选考科目，程序才能分档。
+          // 高三只在接好数据（投档表 + 一分一段表）的省份开放；要有位次或分数和三门选考科目，程序才能分档。
           if (profile.stage === 'admission') {
-            if (!admissionOpen(profile.provinceCode)) throw new ReportInputError('PROVINCE_NOT_COVERED', '高三志愿报告先在山东试点，你所在省份的投档数据还在核对中。可以先登记，开通时第一时间通知你。');
+            if (!admissionOpen(profile.provinceCode)) throw new ReportInputError('PROVINCE_NOT_COVERED', `高三志愿报告已开通${Object.values(ADMISSION_PROVINCES).map(p => p.name).join('、')}，你所在省份的投档数据还在核对中。可以先登记，开通时第一时间通知你。`);
             if (!profile.admission?.score && !profile.admission?.rank) throw new ReportInputError('INVALID_PROFILE', '请填写分数或位次（模考的也可以）。');
-            if (profile.admission.subjects.length !== 3) throw new ReportInputError('INVALID_PROFILE', '请选好三门选考科目。');
+            if (profile.admission.subjects.length !== 3) throw new ReportInputError('INVALID_PROFILE', admissionMode(profile.provinceCode) === '312' ? '请选好三门选考科目（物理和历史必须选一门，也只能选一门）。' : '请选好三门选考科目。');
           }
           // 高一、高三都可以免费生成，网页上看预览，付款下载后解锁完整版。
           let entitlement = null;

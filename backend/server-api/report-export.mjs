@@ -98,7 +98,7 @@ function signalLines(s) {
 }
 
 // 高三报告里程序算出的部分（与网页 preview/admission-view.js 内容一致，改一处要两处一起改）。
-const ADM_TAGS = { gaoxiao: '高校专项', difang: '地方专项', coop: '中外合作', teacher: '师范类', day: '走读', campus: '分校区', private: '民办', dup: '同名多代号' };
+const ADM_TAGS = { gaoxiao: '高校专项', difang: '地方专项', coop: '中外合作', teacher: '师范类', day: '走读', campus: '分校区', private: '民办', dup: '同名多代号', req: '选考要求待核对' };
 const num = value => value === null || value === undefined ? '—' : Number(value).toLocaleString('zh-CN');
 function admissionRankLine(a) {
   const r = a.rank;
@@ -106,32 +106,35 @@ function admissionRankLine(a) {
   const value = r.atMost ? `前 ${num(r.value)} 名以内` : num(r.value);
   return r.from === 'rank'
     ? `全省位次 ${value}（家长填写的${r.kind === 'gaokao' ? '高考' : '模考'}位次${r.kind === 'gaokao' ? '' : '，只能粗略参考'}）`
-    : `${r.score} 分，按${a.provinceName}${r.table?.year || a.dataYear}年一分一段表换算，全省位次约 ${value}${r.kind === 'gaokao' ? '' : '（模考分数折算，模考难度和高考不同，误差可能很大）'}`;
+    : `${r.score} 分，按${a.provinceName}${r.table?.year || a.dataYear}年${a.track ? a.track + '类' : ''}一分一段表换算，全省位次约 ${value}${r.kind === 'gaokao' ? '' : '（模考分数折算，模考难度和高考不同，误差可能很大）'}`;
 }
+const admUnit = a => a.unitWord || '专业';
+const admProg = item => item.prog + (item.maybe?.length ? `（可能包含：${item.maybe.join('、')}${item.maybeTotal > item.maybe.length ? ' 等' : ''}）` : '');
+const admRank = (rank, score, from) => rank === null || rank === undefined ? '—' : num(rank) + (from === 'score' && score ? `（${score} 分）` : '');
 function admissionItems(a, items, median) {
   const where = item => [item.city || item.province || '', item.syl ? '双一流' : ''].filter(Boolean).join(' · ') || '—';
   const tags = item => (item.tags || []).filter(tag => ADM_TAGS[tag]).map(tag => ADM_TAGS[tag]).join('、') || '—';
-  return htmlTable(['院校', '专业', `${a.dataYear}年最低位次`, `${a.prevYear}年`, '所在地', '说明', ...(median ? ['该校普通专业位次中位数'] : [])],
-    items.map(item => [esc(item.inst), esc(item.prog), num(item.rank), num(item.prevRank), esc(where(item)), esc(tags(item)), ...(median ? [num(item.instMedian)] : [])]));
+  return htmlTable(['院校', admUnit(a), `${a.dataYear}年最低位次`, ...(a.prevYear ? [`${a.prevYear}年`] : []), '所在地', '说明', ...(median ? [`该校普通${admUnit(a)}位次中位数`] : [])],
+    items.map(item => [esc(item.inst), esc(admProg(item)), esc(admRank(item.rank, item.minScore, item.rankFrom)), ...(a.prevYear ? [esc(admRank(item.prevRank, item.prevScore, item.rankFrom))] : []), esc(where(item)), esc(tags(item)), ...(median ? [num(item.instMedian)] : [])]));
 }
 function admissionTopHtml(a) {
-  let html = `<h2>孩子的位次和能报的范围</h2><p class="muted">${esc(`${a.provinceName} · 按${a.dataYear}年${a.batch}投档表（${a.unit}，可填 ${a.volunteers} 个志愿）`)}</p>`;
+  let html = `<h2>孩子的位次和能报的范围</h2><p class="muted">${esc(`${a.provinceName}${a.track ? ' · ' + a.track + '类' : ''} · 按${a.dataYear}年${a.batch}投档表（按“${a.unit}”投档${a.volunteers ? `，可填 ${a.volunteers} 个志愿` : ''}）`)}</p>`;
   html += htmlTable(['', ''], [
     ['位次', esc(admissionRankLine(a))],
     ['选考科目', esc(a.subjects?.length ? a.subjects.join('、') : '没有填全')],
-    ['能报的范围', esc(`${a.dataYear}年共 ${num(a.totals.programs)} 个“院校+专业”，按选考科目能报 ${num(a.totals.eligible)} 个${a.region === 'home' ? `，山东省内 ${num(a.totals.pool)} 个` : ''}${a.directions?.length ? `，属于选定方向的 ${num(a.totals.inDirs)} 个` : ''}`)],
+    ['能报的范围', esc(`${a.dataYear}年共 ${num(a.totals.programs)} 个“${a.unit || '院校+专业'}”，按选考科目能报 ${num(a.totals.eligible)} 个${a.region === 'home' ? `，${(a.regionText || '本省').replace(/^只看/, '')} ${num(a.totals.pool)} 个` : ''}${a.directions?.length ? `，属于选定方向的 ${num(a.totals.inDirs)} 个` : ''}`)],
     ['预算', esc(a.budgetText || '—')],
   ]);
   html += `<h2>按往年位次分三档</h2><p class="muted">${esc(a.bands.map(b => `${b.name} ${num(b.total)} 个（${num(b.institutions)} 所学校）`).join(' · '))}</p>`;
   for (const band of a.bands) {
     html += `<h3>${esc(band.name)}</h3><p class="muted">${esc(band.explain)}</p>`;
-    html += band.items.length ? admissionItems(a, band.items) + (band.total > band.items.length ? `<p class="muted">${esc(`这一档共 ${num(band.total)} 个，表里列出排在前面的 ${band.items.length} 个（孩子选的方向在前，同一所学校最多列两个）。`)}</p>` : '') : '<p class="muted">这一档没有符合条件的专业。</p>';
+    html += band.items.length ? admissionItems(a, band.items) + (band.total > band.items.length ? `<p class="muted">${esc(`这一档共 ${num(band.total)} 个，表里列出排在前面的 ${band.items.length} 个（孩子选的方向在前，同一所学校最多列两个）。`)}</p>` : '') : `<p class="muted">这一档没有符合条件的${admUnit(a)}。</p>`;
   }
   html += `<p class="muted">${esc(a.method)}</p>`;
   if (a.hidden?.length) {
     html += '<h2>可能漏掉的路</h2><p class="muted">下面每一类都是从官方表里直接算出来的，各有要接受的条件，适不适合要结合孩子的意愿看。</p>';
     for (const group of a.hidden) {
-      html += `<h3>${esc(`${group.title}（${num(group.total)} ${group.type === 'door' || group.type === 'city' ? '所学校' : '个专业'}）`)}</h3>`;
+      html += `<h3>${esc(`${group.title}（${num(group.total)} ${group.type === 'door' || group.type === 'city' ? '所学校' : '个' + admUnit(a)}）`)}</h3>`;
       if (group.condition) html += `<p class="muted">${esc(group.condition)}</p>`;
       if (group.items.length) html += admissionItems(a, group.items, ['special', 'door', 'coop'].includes(group.type));
     }
