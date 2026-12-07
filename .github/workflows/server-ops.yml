@@ -86,10 +86,19 @@ jobs:
             for k in $SECRET; do if grep -qE "^$k=.+" "$ENV_FILE"; then echo "  $k：已填"; else echo "  $k：未填"; fi; done
           }
 
-          # 支付日志：只取服务自己打印的 [wechatpay] / [alipay] / [payment-error] 行（接口路径、错误码，不含密钥），最近 6 小时、最多 40 行。
+          # 支付日志：只取服务自己打印的 [wechatpay] / [alipay] / [payment-error] 行（接口路径、错误码，不含密钥），最多 40 行。
+          # 服务的输出写在 logs/api.log 和 logs/api.error.log（见 deploy.sh 的 systemd 配置）。
           if [ "$OP" = paylog ]; then
-            lines="$(journalctl -u "$SERVICE" --since "-6h" --no-pager -o cat 2>/dev/null | grep -E '^\[(wechatpay|alipay|payment-error)\]' | tail -40 || true)"
-            if [ -n "$lines" ]; then printf '%s\n' "$lines"; else echo "最近 6 小时没有支付相关的日志。"; fi
+            lines="$(cat "$APP_DIR/logs/api.log" "$APP_DIR/logs/api.error.log" 2>/dev/null | grep -E '^\[(wechatpay|alipay|payment-error)\]' | tail -40 || true)"
+            if [ -n "$lines" ]; then printf '%s\n' "$lines"; else echo "日志里没有支付相关的记录。"; fi
+            # 只打印数量和时间，不打印账号、订单号。
+            echo "微信支付订单与回调："
+            (cd "$APP_DIR" && NODE_NO_WARNINGS=1 node --experimental-sqlite -e "
+              const { DatabaseSync } = require('node:sqlite'); const db = new DatabaseSync('data/app.db', { readOnly: true });
+              for (const r of db.prepare(\"SELECT status, COUNT(*) n FROM orders WHERE provider='wechatpay' GROUP BY status\").all()) console.log('  订单 ' + r.status + '：' + r.n);
+              const e = db.prepare('SELECT COUNT(*) n, MAX(created_at) last FROM wechat_notify_events').get();
+              console.log('  收到并验签通过的回调：' + e.n + ' 次' + (e.last ? '，最近一次 ' + e.last : ''));
+            " 2>&1) || echo "  读取数据库失败"
             exit 0
           fi
 
