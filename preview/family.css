@@ -107,3 +107,8 @@ details.offered { margin-top: 16px; font-size: 15px; }
 .dir-picked { font-size: 14px; font-weight: 600; margin: 4px 0 0; }
 .dir-picked:empty { display: none; }
 @media(max-width: 480px) { .trait-list, .dir-list { grid-template-columns: 1fr; } }
+/* 高三也用孩子自己填的部分和家长的方向；只属于高一的名次表、组合清单等在高三隐藏。 */
+.workspace-admission .sel-only{display:none!important}
+/* 高三主题的表单在深色底上：浅色小按钮要用深色字，说明文字提亮。 */
+.stage-work .chips label.chip, .stage-work .dir { color: var(--ink); }
+.workspace-admission .stage-work .hint, .workspace-admission .stage-work .chips-note { color: #c9d6de; }

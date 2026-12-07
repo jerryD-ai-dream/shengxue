@@ -81,6 +81,19 @@ export function previewReport(content = {}) {
   // 选哪三门（组合排序、推荐、成绩最匹配）一个都不下发，只告诉前端共几种、几种能保住方向；
   // 门类表、目标逐条、历年投档、家长孩子对照也留在完整版。
   const analysis = content.analysis;
+  // 高三免费预览：位次、能报的范围、各档和各方向的数量都给；三档里的具体院校专业不下发。
+  // “漏掉的路”给出有几类、每类多少，第一类完整给一个例子（免费阶段也要让家长看到一条真东西）。
+  if (analysis?.kind === 'admission') {
+    const hidden = analysis.hidden || [];
+    return {
+      ...content,
+      analysis: { ...analysis, bands: (analysis.bands || []).map(band => ({ ...band, items: [] })),
+        hidden: hidden.map((group, index) => index === 0 ? { ...group, items: group.items.slice(0, 1) } : { type: group.type, title: group.title, total: group.total, condition: '', items: [] }) },
+      findings: shownFindings, actions: actions.slice(0, 1), unknowns: [],
+      references: (content.references || []).filter(ref => shownIds.has(ref.id)),
+      locked: { findings: Math.max(findings.length - 2, 0), actions: Math.max(actions.length - 1, 0), unknowns: unknowns.length, bandItems: (analysis.bands || []).reduce((n, band) => n + band.items.length, 0), hiddenItems: hidden.reduce((n, group) => n + group.items.length, 0) - Math.min(1, hidden[0]?.items.length || 0) },
+    };
+  }
   const combos = analysis?.combos || [];
   const previewAnalysis = analysis ? { ...analysis, combos: [], recommended: [], bestFit: null, gates: null, goals: [], history: [], strength: null, differences: null,
     directions: (analysis.directions || []).map(({ shares, ...rest }) => ({ ...rest, shares: null })) } : undefined;

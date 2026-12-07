@@ -1,0 +1,20 @@
+{
+  "generatedFrom": [
+    {
+      "file": "SD-2025-yifenyiduan.xls",
+      "sha256": "b04759698c8f6022628f2ee514c9181313f472fcb962b2d65dd62cc038fbbe0b",
+      "rows": 543
+    },
+    {
+      "file": "SD-2026-yifenyiduan.xls",
+      "sha256": "707cabfd571f1f4362833c379b3fd0351e5a8f6db16a2341d30de2dc59adf59e",
+      "rows": 548
+    }
+  ],
+  "checks": [
+    "SD-2025-yifenyiduan.xls：两种读法逐格一致；543 个分数段（692–150），累计人数逐行连续。",
+    "SD-2026-yifenyiduan.xls：两种读法逐格一致；548 个分数段（697–150），累计人数逐行连续。",
+    "SD-2026-junshi-zigexian.xls：两种读法逐格一致；男 426、女 532。",
+    "MOE-2026-gxmd.xls：两种读法逐格一致；普通高校 2952 所、本科 1412 所，与教育部页面说明一致。"
+  ]
+}

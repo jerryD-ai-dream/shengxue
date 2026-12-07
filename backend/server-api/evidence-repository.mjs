@@ -6,6 +6,7 @@
  */
 import { ReportInputError } from './ai-report.mjs';
 import { buildSelectionAnalysis, sanitizeSelection, selectionNotes } from './selection-analysis.mjs';
+import { admissionOpen, buildAdmissionAnalysis, sanitizeAdmission } from './admission-analysis.mjs';
 
 const text = (value, max) => typeof value === 'string' && value.trim() && value.trim().length <= max ? value.trim() : '';
 const asList = (value, max, itemMax) => Array.isArray(value) ? value.slice(0, max).map(item => text(item, itemMax)).filter(Boolean) : [];
@@ -31,6 +32,8 @@ export function sanitizeFamilyProfile(raw) {
     keyword: text(raw.keyword, 80),
     // 高一：各科名次、喜欢程度、兴趣自评、关注门类、学校开设的组合（见 selection-analysis.mjs）。
     selection: stage === 'selection' ? sanitizeSelection(raw.selection, provinceCode) : null,
+    // 高三：分数或位次、选考科目、预算、兴趣和方向（见 admission-analysis.mjs）。
+    admission: stage === 'admission' ? sanitizeAdmission(raw.admission, provinceCode) : null,
   };
 }
 
@@ -112,7 +115,8 @@ export async function buildServerEvidencePack(db, profile) {
   // format, while the fact text and source locator keep the original evidence
   // fully traceable in the saved report.
   // 高一：先做确定性的选科计算（组合覆盖、门类、目标逐条、成绩、历年投档），它带来的“全表统计”事实占几个名额。
-  const selection = profile.stage === 'selection' ? await buildSelectionAnalysis(db, profile) : null;
+  const selection = profile.stage === 'selection' ? await buildSelectionAnalysis(db, profile)
+    : profile.stage === 'admission' && admissionOpen(profile.provinceCode) ? await buildAdmissionAnalysis(db, profile) : null;
   const selectedRows = interleaveByTerm(rankedRows, terms, 80 - (selection?.facts.length || 0));
   const facts = [...(selection?.facts || []), ...selectedRows
     .map((row, index) => ({ id: `F_${String(index + 1).padStart(3, '0')}`, claim: row.claim, source: { url: row.source_url, publisher: row.source_publisher, locator: row.source_locator, snapshot: row.snapshot_version, checkedAt: row.checked_at, status: row.verification_status } }))];
@@ -126,10 +130,10 @@ export async function buildServerEvidencePack(db, profile) {
     const looseOnly = terms.filter(term => /(大学|学院|学校)$/.test(term) && !unmatched.includes(term) && rankedRows.some(row => row.fact_type === 'program_requirement' && row.matchedTerms.includes(term))
       && !rankedRows.some(row => row.matchedTerms.includes(term) && exactHit(String(row.claim || ''), term)));
     if (looseOnly.length) unknowns.push(`没有找到“${looseOnly.join('、')}”本身的选科要求记录，检索到的只是名称包含这些文字的其他院校或专业，不能当作目标本身的要求。`);
-  } else {
+  } else if (!(profile.stage === 'admission' && selection)) {
     unknowns.push('未填写高校、专业或关键词；本次仅提供本省通用政策与有限范围内的已核验事实，不作目标专业判断。');
   }
-  if (profile.stage === 'admission') {
+  if (profile.stage === 'admission' && !selection) {
     if (!profile.historicalYear) unknowns.push('未提供同口径历史研究年份。');
     if (!profile.rank) unknowns.push('未提供同口径参考位次；不会估算或虚构位次。');
   }
@@ -138,6 +142,6 @@ export async function buildServerEvidencePack(db, profile) {
   return {
     facts, derivations: selection?.derivations || [], unknowns, snapshotVersions: [...versions].sort(),
     analysis: selection?.analysis || null,
-    profileNotes: profile.selection ? selectionNotes(profile.selection) : {},
+    profileNotes: profile.selection ? selectionNotes(profile.selection) : selection?.notes || {},
   };
 }

@@ -6,7 +6,11 @@
 # (Comments and messages are ASCII on purpose: Windows PowerShell 5.1 reads BOM-less scripts as ANSI.)
 param([Parameter(Mandatory)] [string]$Path, [Parameter(Mandatory)] [string]$Out)
 $ErrorActionPreference = 'Stop'
-$full = (Resolve-Path $Path).Path
+$orig = (Resolve-Path $Path).Path
+# Excel can rewrite an old-format .xls even when it is opened read-only (seen: SHA-256 changed after a dump),
+# so it only ever opens a temporary copy; the official original is never touched.
+$full = Join-Path ([IO.Path]::GetTempPath()) ("xlsdump-" + [guid]::NewGuid().ToString() + [IO.Path]::GetExtension($orig))
+Copy-Item -LiteralPath $orig -Destination $full
 $excel = New-Object -ComObject Excel.Application
 $excel.Visible = $false
 $excel.DisplayAlerts = $false
@@ -41,5 +45,6 @@ try {
   Write-Output ("written {0}: {1} sheet(s)" -f $Out, $sheets.Count)
 } finally {
   $excel.Quit()
+  Remove-Item -LiteralPath $full -ErrorAction SilentlyContinue
   [void][Runtime.InteropServices.Marshal]::ReleaseComObject($excel)
 }

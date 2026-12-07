@@ -97,7 +97,67 @@ function signalLines(s) {
   return lines;
 }
 
+// 高三报告里程序算出的部分（与网页 preview/admission-view.js 内容一致，改一处要两处一起改）。
+const ADM_TAGS = { gaoxiao: '高校专项', difang: '地方专项', coop: '中外合作', teacher: '师范类', day: '走读', campus: '分校区', private: '民办', dup: '同名多代号' };
+const num = value => value === null || value === undefined ? '—' : Number(value).toLocaleString('zh-CN');
+function admissionRankLine(a) {
+  const r = a.rank;
+  if (!r) return '没有可用的位次，没法分档。';
+  const value = r.atMost ? `前 ${num(r.value)} 名以内` : num(r.value);
+  return r.from === 'rank'
+    ? `全省位次 ${value}（家长填写的${r.kind === 'gaokao' ? '高考' : '模考'}位次${r.kind === 'gaokao' ? '' : '，只能粗略参考'}）`
+    : `${r.score} 分，按${a.provinceName}${r.table?.year || a.dataYear}年一分一段表换算，全省位次约 ${value}${r.kind === 'gaokao' ? '' : '（模考分数折算，模考难度和高考不同，误差可能很大）'}`;
+}
+function admissionItems(a, items, median) {
+  const where = item => [item.city || item.province || '', item.syl ? '双一流' : ''].filter(Boolean).join(' · ') || '—';
+  const tags = item => (item.tags || []).filter(tag => ADM_TAGS[tag]).map(tag => ADM_TAGS[tag]).join('、') || '—';
+  return htmlTable(['院校', '专业', `${a.dataYear}年最低位次`, `${a.prevYear}年`, '所在地', '说明', ...(median ? ['该校普通专业位次中位数'] : [])],
+    items.map(item => [esc(item.inst), esc(item.prog), num(item.rank), num(item.prevRank), esc(where(item)), esc(tags(item)), ...(median ? [num(item.instMedian)] : [])]));
+}
+function admissionTopHtml(a) {
+  let html = `<h2>孩子的位次和能报的范围</h2><p class="muted">${esc(`${a.provinceName} · 按${a.dataYear}年${a.batch}投档表（${a.unit}，可填 ${a.volunteers} 个志愿）`)}</p>`;
+  html += htmlTable(['', ''], [
+    ['位次', esc(admissionRankLine(a))],
+    ['选考科目', esc(a.subjects?.length ? a.subjects.join('、') : '没有填全')],
+    ['能报的范围', esc(`${a.dataYear}年共 ${num(a.totals.programs)} 个“院校+专业”，按选考科目能报 ${num(a.totals.eligible)} 个${a.region === 'home' ? `，山东省内 ${num(a.totals.pool)} 个` : ''}${a.directions?.length ? `，属于选定方向的 ${num(a.totals.inDirs)} 个` : ''}`)],
+    ['预算', esc(a.budgetText || '—')],
+  ]);
+  html += `<h2>按往年位次分三档</h2><p class="muted">${esc(a.bands.map(b => `${b.name} ${num(b.total)} 个（${num(b.institutions)} 所学校）`).join(' · '))}</p>`;
+  for (const band of a.bands) {
+    html += `<h3>${esc(band.name)}</h3><p class="muted">${esc(band.explain)}</p>`;
+    html += band.items.length ? admissionItems(a, band.items) + (band.total > band.items.length ? `<p class="muted">${esc(`这一档共 ${num(band.total)} 个，表里列出排在前面的 ${band.items.length} 个（孩子选的方向在前，同一所学校最多列两个）。`)}</p>` : '') : '<p class="muted">这一档没有符合条件的专业。</p>';
+  }
+  html += `<p class="muted">${esc(a.method)}</p>`;
+  if (a.hidden?.length) {
+    html += '<h2>可能漏掉的路</h2><p class="muted">下面每一类都是从官方表里直接算出来的，各有要接受的条件，适不适合要结合孩子的意愿看。</p>';
+    for (const group of a.hidden) {
+      html += `<h3>${esc(`${group.title}（${num(group.total)} ${group.type === 'door' || group.type === 'city' ? '所学校' : '个专业'}）`)}</h3>`;
+      if (group.condition) html += `<p class="muted">${esc(group.condition)}</p>`;
+      if (group.items.length) html += admissionItems(a, group.items, ['special', 'door', 'coop'].includes(group.type));
+    }
+  }
+  return html;
+}
+function admissionSupportHtml(a) {
+  let html = '';
+  if (a.directions?.length) {
+    const who = d => [d.child && '孩子', d.parent && '家长', d.system && '按兴趣补充'].filter(Boolean).join('、');
+    html += '<h2>各方向在三档里有多少</h2>' + htmlTable(['方向', '谁选的', '冲', '稳', '保'], a.directions.map(d => [esc(d.name + (d.focus?.length ? `（只看${d.focus.join('、')}）` : '')), esc(who(d)), num(d.reach), num(d.match), num(d.safe)]));
+    if (a.differences) {
+      const parts = [a.differences.both.length && '两边都选了' + a.differences.both.join('、'), a.differences.childOnly.length && '只有孩子选的：' + a.differences.childOnly.join('、'), a.differences.parentOnly.length && '只有家长选的：' + a.differences.parentOnly.join('、')].filter(Boolean);
+      if (parts.length) html += `<p class="muted">${esc(parts.join('；') + '。')}</p>`;
+    }
+  }
+  if (a.junshi) {
+    const lines = Object.entries(a.junshi.lines).map(([k, v]) => `${k}生 ${v} 分`).join('、');
+    html += `<h2>定向培养军士</h2><p>${esc(`${a.provinceName}${a.junshi.year}年体检资格线：${lines}。${a.junshi.score ? `孩子 ${a.junshi.score} 分，${Object.entries(a.junshi.over).map(([k, ok]) => (ok ? '达到' : '没达到') + k + '生线').join('、')}（今年的线会重新公布）。` : '填了分数才能对照。'}还要参加体检和政治考核，院校、专业和服役要求以当年招生计划为准。`)}</p>`;
+  }
+  if (a.sources?.length) html += '<h2>这部分用到的官方资料</h2><ul>' + a.sources.map(src => `<li>${/^https?:\/\//.test(src.url || '') ? `<a href="${esc(src.url)}">${esc(`${src.publisher}《${src.title}》`)}</a>` : esc(`${src.publisher}《${src.title}》`)}${src.published ? esc(`（${src.published}）`) : ''}</li>`).join('') + '</ul>';
+  return html;
+}
+
 function analysisTopHtml(a) {
+  if (a?.kind === 'admission') return admissionTopHtml(a);
   if (!a || !Array.isArray(a.combos)) return '';
   const mode = { '312': '3+1+2', '33': '六选三', '33-tech': '七选三' }[a.mode] || '';
   const colName = combo => comboText(combo) + (combo === a.bestFit ? '（成绩最匹配）' : '');
@@ -146,6 +206,7 @@ function analysisTopHtml(a) {
 }
 // 后半部分：支撑材料（放在行动建议后面）。
 function analysisSupportHtml(a) {
+  if (a?.kind === 'admission') return admissionSupportHtml(a);
   if (!a || !Array.isArray(a.combos)) return '';
   const colName = combo => comboText(combo) + (combo === a.bestFit ? '（成绩最匹配）' : '');
   let html = '<h2>支撑材料</h2>';
@@ -222,7 +283,7 @@ ${content.summary ? `<p class="lead">${esc(content.summary)}</p>` : ''}
 ${analysisTopHtml(content.analysis)}
 <h2>${content.analysis ? 'AI 解读' : '关键发现'}</h2>
 ${findingsHtml}
-<h2>${content.analysis ? '接下来一两个月可以一起做的' : '下一步行动'}</h2>
+<h2>${content.analysis?.kind === 'admission' ? '出分前后可以做的核实' : content.analysis ? '接下来一两个月可以一起做的' : '下一步行动'}</h2>
 ${actionsHtml}
 ${analysisSupportHtml(content.analysis)}
 <h2>待核验项</h2>

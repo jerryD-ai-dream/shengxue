@@ -290,5 +290,6 @@
     if (part === 'top' || part === 'all') { const box = el('section', '', 'sv'); renderTop(analysis, box, locked); container.append(box); }
     if (part === 'support' || part === 'all') { const box = el('section', '', 'sv'); renderSupport(analysis, box, locked); container.append(box); }
   }
-  root.SelectionView = { render };
+  // 高三的 admission-view.js 共用这里的表格、来源链接和样式。
+  root.SelectionView = { render, injectStyle, table, source, el };
 })(globalThis);

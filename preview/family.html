@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="description" content="填写孩子的兴趣、学科表现和目标专业，免费生成可查依据的高一选科 AI 报告预览。"><title>家庭 AI 升学报告｜升学有据</title>
-  <link rel="stylesheet" href="family.css?v=20261207">
+  <link rel="stylesheet" href="family.css?v=20261209b">
   <script defer src="planning-engine.js"></script>
   <script defer src="pay-modal.js?v=20261207c"></script>
   <script defer src="direction-catalog.js?v=20261206"></script>
-  <script defer src="selection-view.js?v=20261207b"></script>
-  <script defer src="family.js?v=20261207b"></script>
+  <script defer src="selection-view.js?v=20261208"></script>
+  <script defer src="admission-view.js?v=20261209"></script>
+  <script defer src="family.js?v=20261208"></script>
 </head>
 <body>
   <header><a class="brand" href="index.html">升学<span>有据</span></a><nav aria-label="页面导航"><a href="index.html">首页</a><a href="account.html">我的报告</a></nav></header>
@@ -22,8 +23,8 @@
       <fieldset id="fields">
         <legend id="workspace-title"></legend>
         <section class="stage-work" id="subject-work" hidden>
-          <p>这份报告先看孩子是什么样的人、适合先去了解哪些方向，再看选哪三门能保住这些方向。一部分由家长填，一部分请孩子自己填，两边想法不一样也没关系，报告会把不同之处摆出来。</p>
-          <p class="mode-note" id="mode-note">先在下面选高考报名地，这里会按本省的选科方式列出科目。</p>
+          <p class="sel-only">这份报告先看孩子是什么样的人、适合先去了解哪些方向，再看选哪三门能保住这些方向。一部分由家长填，一部分请孩子自己填，两边想法不一样也没关系，报告会把不同之处摆出来。</p>
+          <p class="mode-note sel-only" id="mode-note">先在下面选高考报名地，这里会按本省的选科方式列出科目。</p>
           <div class="part" id="child-part">
             <h3 class="part-title">请孩子自己填</h3>
             <p class="hint">家长先别替孩子回答。答案没有对错，写“不知道”也可以。</p>
@@ -41,21 +42,41 @@
           </div>
           <div class="part" id="parent-part">
             <h3 class="part-title">家长填</h3>
-            <h3 class="sub">各科年级名次和孩子的喜欢程度</h3>
-            <p class="hint">用年级名次，不用分数：各科难度不同，名次才能互相比较。没考或记不清的格子留空，至少填两次更准。喜欢程度请问孩子。</p>
-            <div class="score-wrap"><table class="score-table" id="score-table"></table></div>
-            <button type="button" class="quiet small" id="add-exam">再加一次考试</button>
+            <h3 class="sub sel-only">各科年级名次和孩子的喜欢程度</h3>
+            <p class="hint sel-only">用年级名次，不用分数：各科难度不同，名次才能互相比较。没考或记不清的格子留空，至少填两次更准。喜欢程度请问孩子。</p>
+            <div class="score-wrap sel-only"><table class="score-table" id="score-table"></table></div>
+            <button type="button" class="quiet small sel-only" id="add-exam">再加一次考试</button>
             <h3 class="sub">家长希望保留的方向（最多 5 个）</h3>
-            <p class="hint">还不确定就不选。可以点“细分”只勾其中几类专业。系统也会按孩子的兴趣和成绩补充几个值得了解的方向。</p>
+            <p class="hint">还不确定就不选。可以点“细分”只勾其中几类专业。系统也会按孩子的兴趣<span class="sel-only">和成绩</span>补充几个值得了解的方向。</p>
             <div class="dir-list" id="parent-direction-list"></div>
-            <details class="offered"><summary>学校只开部分组合？勾上学校开设的（不勾就比较全部组合）</summary><div class="chips" id="offered-list"></div></details>
+            <details class="offered sel-only"><summary>学校只开部分组合？勾上学校开设的（不勾就比较全部组合）</summary><div class="chips" id="offered-list"></div></details>
           </div>
-          <div class="stage-result" id="combo-result" aria-live="polite"></div>
+          <div class="stage-result sel-only" id="combo-result" aria-live="polite"></div>
         </section>
         <section class="stage-work" id="admission-work" hidden>
-          <div class="priorities" role="group" aria-label="志愿优先条件"><button type="button" data-priority="就业">本科后尽快就业</button><button type="button" data-priority="城市">毕业想回家乡</button><button type="button" data-priority="预算">四年费用有上限</button></div>
-          <p class="stage-result" id="priority-result" aria-live="polite">选出最难让步的一项，看筛学校和专业时应该先查什么。</p>
-          <label>本省同科类位次（可用模考估算）<input name="rank" type="number" min="1" step="1" placeholder="例如 35000，出分后可更新"></label>
+          <p>先在山东试点。报告把孩子的位次和山东省教育招生考试院公布的往年投档表逐条对照，把能报的“院校+专业”分成冲、稳、保三档，再找出家长容易漏掉的路。不给录取概率，往年位次只作参考。</p>
+          <div class="part" id="adm-part">
+            <h3 class="part-title">家长填：成绩和家里的条件</h3>
+            <div class="grid">
+              <label>成绩来自<select name="rankKind"><option value="mock">模考（还没出分）</option><option value="gaokao">高考（已出分）</option></select></label>
+              <label>总分<input name="score" type="number" min="100" max="750" step="1" inputmode="numeric" placeholder="例如 560"></label>
+            </div>
+            <label>全省位次（知道就填，比用分数换算准）<input name="rank" type="number" min="1" step="1" inputmode="numeric" placeholder="例如 78000；不填就按分数和去年的一分一段表换算"></label>
+            <h3 class="sub">三门选考科目</h3>
+            <div class="chips" id="adm-subjects"></div>
+            <h3 class="sub">学费预算</h3>
+            <div class="chips" id="adm-budget"></div>
+            <h3 class="sub">是否符合专项计划条件</h3>
+            <p class="hint">高校专项计划、地方专项计划主要面向农村和脱贫地区考生，要先通过资格审核。不确定就选“不清楚”，报告会把这类路列出来，提醒你去确认。</p>
+            <div class="chips" id="adm-special"></div>
+            <h3 class="sub">愿意考虑的特殊路径（可多选，不选也行）</h3>
+            <div class="chips" id="adm-paths"></div>
+            <div class="grid">
+              <label>性别（有的专业只招男生或女生）<select name="gender"><option value="">不填</option><option value="male">男</option><option value="female">女</option></select></label>
+              <label>学校范围<select name="region"><option value="any">省内外都可以</option><option value="home">只看山东省内</option></select></label>
+            </div>
+          </div>
+          <div class="stage-result" id="adm-result" aria-live="polite"></div>
         </section>
         <h2 class="profile-heading" id="details-title"></h2>
         <div class="grid">

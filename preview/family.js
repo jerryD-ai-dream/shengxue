@@ -12,16 +12,59 @@ const nav = $('#switch');
 const stageUrl = 'family.html?stage=' + stage;
 let localPreview = false;
 let lastReport = null; // 本页刚生成的高一报告 { id, provinceCode, examYear }，用来“只重算表格”
-let priority = '';
-const priorities = {
-  就业: '先查目标岗位最近的应届招聘，核对本科学历、专业和工作内容，再回到本省招生计划找院校。',
-  城市: '先列出想回去的城市和当地用人单位，核对它们招哪些专业，再比较本地就读和外地就读的路径。',
-  预算: '先给学费、住宿、生活和往返交通定四年总预算，再按专业和校区查收费标准。继续读研的费用另算。'
-};
-function selectPriority(value) {
-  priority = value;
-  for (const button of form.querySelectorAll('[data-priority]')) button.setAttribute('aria-pressed', String(button.dataset.priority === value));
-  if (value) $('#priority-result').textContent = priorities[value];
+// ---------- 高三：分数或位次、选考科目、预算、专项资格、愿意考虑的路径（服务器 admission-analysis.mjs 计算） ----------
+// 先在山东试点；其他省份的投档数据核对完再开。
+const ADMISSION_OPEN = ['SD'];
+const ADM_SUBJECTS = ['物理', '化学', '生物', '政治', '历史', '地理'];
+const ADM_BUDGETS = [['tight', '尽量少花钱：只看公办'], ['normal', '正常学费：民办也可以看'], ['flexible', '学费高些也行：中外合作也看']];
+const ADM_SPECIAL = [['yes', '符合'], ['no', '不符合'], ['unsure', '不清楚']];
+const ADM_PATHS = [['teacher', '当老师（师范类）'], ['military', '军队院校、定向培养军士'], ['police', '公安、司法类院校']];
+function radioChips(container, name, choices, value) {
+  container.replaceChildren(...choices.map(([code, text]) => {
+    const label = element('label', '', 'chip');
+    const box = document.createElement('input');
+    Object.assign(box, { type: 'radio', name, value: code, checked: code === value });
+    label.append(box, ' ' + text);
+    return label;
+  }));
+}
+function buildAdmissionInputs() {
+  limitedChips($('#adm-subjects'), 'admSubject', ADM_SUBJECTS.map(s => [s, s]), 3);
+  radioChips($('#adm-budget'), 'admBudget', ADM_BUDGETS, 'normal');
+  radioChips($('#adm-special'), 'admSpecial', ADM_SPECIAL, 'unsure');
+  $('#adm-paths').replaceChildren(...ADM_PATHS.map(([code, text]) => checkboxChip('admPath', code, text)));
+}
+function readAdmission() {
+  const value = name => form.elements[name]?.value ?? '';
+  const checked = name => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map(item => item.value);
+  const shared = readSelection();
+  return {
+    score: Number(value('score')) || null, rank: Number(value('rank')) || null, rankKind: value('rankKind') === 'gaokao' ? 'gaokao' : 'mock',
+    subjects: checked('admSubject').slice(0, 3), gender: value('gender'), budget: checked('admBudget')[0] || 'normal', special: checked('admSpecial')[0] || 'unsure',
+    paths: checked('admPath'), region: value('region') === 'home' ? 'home' : 'any',
+    traits: shared.traits, directions: shared.directions, child: shared.child,
+  };
+}
+function fillAdmission(adm) {
+  if (!adm) return;
+  for (const name of ['score', 'rank', 'rankKind', 'gender', 'region']) if (adm[name] !== undefined && adm[name] !== null && form.elements[name]) form.elements[name].value = adm[name];
+  const setChips = (name, list) => { for (const box of form.querySelectorAll(`input[name="${name}"]`)) box.checked = (list || []).includes(box.value); };
+  setChips('admSubject', adm.subjects); setChips('admBudget', [adm.budget || 'normal']); setChips('admSpecial', [adm.special || 'unsure']); setChips('admPath', adm.paths);
+  fillSelection({ traits: adm.traits, directions: adm.directions, child: adm.child, exams: [], offered: [] });
+  compareAdmission();
+}
+function compareAdmission() {
+  const result = $('#adm-result');
+  if (!result || stage !== 'admission') return;
+  const adm = readAdmission();
+  const childFilled = Object.keys(adm.traits).length || adm.directions.child.length || adm.child.values.length || adm.child.absorbed || adm.child.wish;
+  const lines = [
+    adm.rank ? `按${adm.rankKind === 'gaokao' ? '高考' : '模考'}位次 ${adm.rank} 分档。` : adm.score ? `按${adm.rankKind === 'gaokao' ? '高考' : '模考'}总分 ${adm.score} 换算位次${adm.rankKind === 'mock' ? '（模考只能粗略参考）' : ''}。` : '还没填分数或位次：没法分档。',
+    adm.subjects.length === 3 ? '选考科目：' + adm.subjects.join('、') + '。' : `选考科目还差 ${3 - adm.subjects.length} 门。`,
+    adm.directions.child.length || adm.directions.parent.length ? '只看选定的方向：' + [...new Set([...adm.directions.child, ...adm.directions.parent])].map(id => directionName(id)).join('、') + '。' : '还没选方向：会列出所有能报的专业，系统按孩子的兴趣补充方向。',
+    childFilled ? '孩子自己的部分已填。' : '孩子自己的部分还没填：报告会少了孩子的想法。',
+  ];
+  result.replaceChildren(...lines.map(text => element('p', text)));
 }
 // ---------- 高一：成绩、兴趣、方向、学校开设的组合 ----------
 // 2027 届起的选科方式按省不同：北京、天津、上海、山东、海南六选三，浙江七选三（含技术），其余已改革省份 3+1+2。
@@ -178,6 +221,12 @@ function directionPicker(container, side) {
   });
 }
 function buildSelectionInputs() {
+  buildSharedInputs();
+  $('#add-exam').onclick = () => { examCount = Math.min(examCount + 1, 4); buildScoreTable(); };
+  syncModeInputs();
+}
+// 孩子自己填的部分（兴趣自评、方向、看重什么）和家长的方向，高一、高三共用。
+function buildSharedInputs() {
   directionPicker($('#child-direction-list'), 'child');
   directionPicker($('#parent-direction-list'), 'parent');
   limitedChips($('#value-list'), 'childValue', VALUE_CHOICES, 3);
@@ -186,8 +235,6 @@ function buildSelectionInputs() {
     label.append(choiceSelect('trait-' + key, text, [['5', '5 很像'], ['4', '4'], ['3', '3'], ['2', '2'], ['1', '1 很不像']]));
     return label;
   }));
-  $('#add-exam').onclick = () => { examCount = Math.min(examCount + 1, 4); buildScoreTable(); };
-  syncModeInputs();
 }
 function syncModeInputs() {
   const code = form.elements.provinceCode.value;
@@ -270,11 +317,11 @@ function openWorkspace() {
   document.body.classList.add('workspace-' + stage);
   document.title = stageName + '｜升学有据';
   $('#stage-label').textContent = selection ? '高一选科手记' : '高三志愿决策台';
-  $('#page-title').textContent = selection ? '孩子适合往哪走？选哪三门能保住它？' : '这个位次，该把哪个志愿放在前面？';
-  $('#page-intro').textContent = selection ? '先请孩子自己说说兴趣和想法，家长再填几次考试的名次和希望保留的方向。系统按孩子的兴趣和各科表现找出值得先去了解的方向，再把本省每个选科组合和官方选科要求全表核对，看哪些选法能保住这些方向、会关上什么。报告最后给出接下来一两个月可以一起做的验证。' : '先定家庭最在意的条件，再把本省位次、目标城市和孩子愿意做的工作放到同一份志愿方案里。';
-  $('#workspace-title').textContent = selection ? '孩子的想法、成绩和兴趣' : '先定志愿的取舍顺序';
-  $('#details-title').textContent = selection ? '回到我校的选科单' : '补全报考条件';
-  $('#subject-work').hidden = !selection;
+  $('#page-title').textContent = selection ? '孩子适合往哪走？选哪三门能保住它？' : '这个位次，我家漏了哪些路？';
+  $('#page-intro').textContent = selection ? '先请孩子自己说说兴趣和想法，家长再填几次考试的名次和希望保留的方向。系统按孩子的兴趣和各科表现找出值得先去了解的方向，再把本省每个选科组合和官方选科要求全表核对，看哪些选法能保住这些方向、会关上什么。报告最后给出接下来一两个月可以一起做的验证。' : '家长填分数或位次、选考科目和家里的条件，孩子自己填兴趣和想了解的方向。系统把孩子的位次和省考试院公布的往年投档表逐条对照，分出冲、稳、保三档，再找出专项计划、同校位次较低的专业、不在省会的“双一流”建设高校这些容易漏掉的路，最后说清每条路要接受什么。';
+  $('#workspace-title').textContent = selection ? '孩子的想法、成绩和兴趣' : '成绩、家里的条件和孩子的想法';
+  $('#details-title').textContent = selection ? '回到我校的选科单' : '补充几句（都可以不填）';
+  $('#subject-work').hidden = false;
   $('#admission-work').hidden = selection;
   form.elements.studyPlan.closest('.grid').hidden = selection;
   form.elements.goals.parentNode.firstChild.textContent = selection ? '想保留的专业或院校' : '想比较的院校和专业';
@@ -291,13 +338,21 @@ function openWorkspace() {
     form.elements.family.parentNode.firstChild.textContent = '学校开班、家庭和孩子还在意什么？';
     form.elements.family.placeholder = '例如：学校还没确认物生地开班；家长希望保留医学方向，孩子更想学工科。';
   } else {
-    selectPriority('');
-    form.querySelectorAll('[data-priority]').forEach(button => button.onclick = () => {
-      selectPriority(button.dataset.priority);
-      form.dispatchEvent(new Event('input'));
-    });
-    $('#student-label').firstChild.textContent = '已选科目、成绩和孩子愿意尝试的工作';
-    form.elements.studentSummary.placeholder = '例如：物化生，喜欢修设备，想做现场技术，介意长期轮夜班。';
+    // 高三：家长的成绩和条件在前，孩子自己填的部分和家长的方向在后；报名地放到最上面。
+    $('#subject-work').before($('#admission-work'));
+    $('#adm-part').prepend(form.elements.provinceCode.closest('.grid'));
+    buildSharedInputs();
+    buildAdmissionInputs();
+    for (const id of ['#admission-work', '#subject-work']) { $(id).addEventListener('input', compareAdmission); $(id).addEventListener('change', compareAdmission); }
+    compareAdmission();
+    form.elements.goals.parentNode.firstChild.textContent = '已经在考虑的学校或专业（选填）';
+    form.elements.goals.placeholder = '例如：青岛大学、电气工程及其自动化';
+    form.elements.studentSummary.required = false;
+    $('#student-label').firstChild.textContent = '家长眼里的孩子（选填）';
+    form.elements.studentSummary.placeholder = '例如：动手能力强，不太喜欢背书；性格偏内向。';
+    form.elements.family.parentNode.firstChild.textContent = '家里和孩子还在意什么？（选填）';
+    form.elements.family.placeholder = '例如：家长希望离家近；孩子愿意去外地，介意长期轮夜班。';
+    if (!form.elements.examYear.value) form.elements.examYear.value = 2027;
   }
 }
 
@@ -332,9 +387,11 @@ function renderReport(report) {
   const content = $('#report-content');
   content.replaceChildren(element('p', report.summary, 'report-summary'));
   // 高一：先是孩子和方向、组合（程序算），再是 AI 解读和行动，最后是支撑材料。
-  if (report.analysis && window.SelectionView) SelectionView.render(report.analysis, content, { locked: report.locked, part: 'top' });
+  // 高三：位次、三档、漏掉的路（程序算）在 AI 解读前面，各方向数量和来源在后面。
+  const view = report.analysis?.kind === 'admission' ? window.AdmissionView : window.SelectionView;
+  if (report.analysis && view) view.render(report.analysis, content, { locked: report.locked, part: 'top' });
   const findings = element('section');
-  findings.append(element('h2', stage === 'selection' ? (report.analysis ? 'AI 解读' : '组合门槛与学习负担') : '志愿顺序与毕业去向'));
+  findings.append(element('h2', report.analysis ? 'AI 解读' : stage === 'selection' ? '组合门槛与学习负担' : '志愿顺序与毕业去向'));
   report.findings.forEach(item => {
     findings.append(element('h3', item.title), element('p', item.analysis));
   });
@@ -342,9 +399,9 @@ function renderReport(report) {
   const actions = element('section');
   const list = element('ol');
   report.actions.forEach(item => list.append(element('li', item.action)));
-  actions.append(element('h2', report.analysis ? '接下来一两个月可以一起做的' : '这周可以做什么'), list);
+  actions.append(element('h2', report.analysis?.kind === 'admission' ? '出分前后可以做的核实' : report.analysis ? '接下来一两个月可以一起做的' : '这周可以做什么'), list);
   content.append(actions);
-  if (report.analysis && window.SelectionView) SelectionView.render(report.analysis, content, { locked: report.locked, part: 'support' });
+  if (report.analysis && view) view.render(report.analysis, content, { locked: report.locked, part: 'support' });
   if (report.unknowns?.length) {
     const unknown = element('details');
     const items = element('ul');
@@ -385,10 +442,7 @@ function fill(profile) {
   if (stage === 'selection') {
     syncModeInputs();
     fillSelection(profile.selection);
-  } else if (profile.workspace) {
-    if (profile.workspace.rank) form.elements.rank.value = profile.workspace.rank;
-    if (priorities[profile.workspace.priority]) selectPriority(profile.workspace.priority);
-  }
+  } else if (profile.admission) fillAdmission(profile.admission);
 }
 function makeProfile() {
   const values = new FormData(form);
@@ -398,7 +452,7 @@ function makeProfile() {
     goals: values.get('goals').split(/[、，,\n]/).map(goal => goal.trim()).filter(Boolean),
     constraints: [values.get('family').trim()].filter(Boolean), studyPlan: stage === 'admission' ? values.get('studyPlan') : '',
     workCity: stage === 'admission' ? values.get('workCity').trim() : '',
-    ...(stage === 'selection' ? { selection: (({ problems, ...rest }) => rest)(readSelection()) } : { workspace: { rank: values.get('rank'), priority } })
+    ...(stage === 'selection' ? { selection: (({ problems, ...rest }) => rest)(readSelection()) } : { admission: readAdmission() })
   };
 }
 // 高一报告只在已核验选科要求的省份开放：下拉框里直接标出来，选到还在核验的省份时给登记入口。
@@ -455,11 +509,19 @@ async function init() {
   }
   openWorkspace();
   // 高一：新版报告的示意案例（虚构家庭，表格由程序按江苏官方数据计算，解读部分页面上写明了由谁撰写）。
-  nav.append(stage === 'selection' ? link('先看一份示意报告', 'samples/selection-demo.html') : link('先看真实生成的样例', 'family.html?example=work'),
-    link('切换到' + (stage === 'selection' ? '高三志愿' : '高一选科'), 'family.html?stage=' + (stage === 'selection' ? 'admission' : 'selection')));
+  if (stage === 'selection') nav.append(link('先看一份示意报告', 'samples/selection-demo.html'));
+  nav.append(link('切换到' + (stage === 'selection' ? '高三志愿' : '高一选科'), 'family.html?stage=' + (stage === 'selection' ? 'admission' : 'selection')));
   const province = form.elements.provinceCode;
-  PlanningEngine.provinces.forEach(({ code, name }) => province.add(new Option(name, code)));
+  PlanningEngine.provinces.forEach(({ code, name }) => province.add(new Option(name + (stage === 'admission' ? (ADMISSION_OPEN.includes(code) ? '（已开通）' : '（暂未开通）') : ''), code)));
   if (PlanningEngine.provinces.some(p => p.code === params.get('province'))) province.value = params.get('province');
+  if (stage === 'admission') {
+    if (!province.value) province.value = ADMISSION_OPEN[0];
+    // 高三先在山东试点：选到别的省份时提示，并给登记入口。
+    province.addEventListener('change', () => {
+      $('#access').replaceChildren();
+      if (province.value && !ADMISSION_OPEN.includes(province.value)) { status.textContent = '高三志愿报告先在山东试点，这个省份的投档数据还在核对，暂时不能生成。可以先登记，开通时通知你。'; $('#access').append(provinceRequestLink(province.value)); }
+    });
+  }
   if (stage === 'selection') {
     // 换省时科目表、组合清单跟着本省的选科方式换（已填的名次按科目保留）。
     province.addEventListener('change', syncModeInputs);
@@ -505,7 +567,7 @@ form.addEventListener('submit', async event => {
   if (event.submitter?.value !== 'generate') {
     const focus = stage === 'selection'
       ? [profile.selection.exams.length ? `${profile.selection.exams.length} 次考试名次` : '未填名次', profile.selection.directions.child.length ? '孩子想了解' + profile.selection.directions.child.map(id => directionName(id, profile.selection.directions.childFocus)).join('；') : '', profile.selection.directions.parent.length ? '家长希望保留' + profile.selection.directions.parent.map(id => directionName(id, profile.selection.directions.parentFocus)).join('；') : '', profile.selection.offered.length ? `学校开设 ${profile.selection.offered.length} 种组合` : '比较全部组合']
-      : [priority && priorities[priority], profile.workspace.rank && '本省位次 ' + profile.workspace.rank, profile.workCity, profile.studyPlan];
+      : [profile.admission.rank ? '位次 ' + profile.admission.rank : profile.admission.score ? '总分 ' + profile.admission.score : '未填分数或位次', profile.admission.subjects.join('') || '未选科目', ADM_BUDGETS.find(([k]) => k === profile.admission.budget)?.[1], profile.workCity, profile.studyPlan];
     $('#free-summary').textContent = [name + ' · ' + profile.examYear + '届', ...focus, ...profile.goals, ...profile.constraints].filter(Boolean).join(' ／ ');
     return;
   }
@@ -521,9 +583,10 @@ form.addEventListener('submit', async event => {
         if (!ticket.ok) throw Error('本机演示账户未能建立，请重试。');
       }
     }
-    const {workspace, ...submission} = profile;
-    // 高一的名次、兴趣、方向放在 selection 里，由服务器计算；高三的位次和优先条件仍并入家庭条件。
-    if (stage === 'admission') submission.constraints = [...[workspace.rank && '自报省内位次：' + workspace.rank, priority && '优先条件：' + priority].filter(Boolean), ...profile.constraints];
+    // 高一的名次、兴趣、方向放在 selection 里，高三的分数、科目、预算放在 admission 里，都由服务器计算。
+    const submission = profile;
+    if (stage === 'admission' && !profile.admission.score && !profile.admission.rank) throw Error('请先填分数或位次（模考的也可以）。');
+    if (stage === 'admission' && profile.admission.subjects.length !== 3) throw Error('请选好三门选考科目。');
     const response = await fetch('/api/reports/generate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ profile: submission, reportRequestId: crypto.randomUUID?.() }) });
     let data = await response.json().catch(()=>({}));
     const remaining = data.remaining;
@@ -534,10 +597,6 @@ form.addEventListener('submit', async event => {
         const signIn = link('登录后继续', 'auth.html?next=' + encodeURIComponent(stageUrl));
         signIn.onclick = () => { try { sessionStorage.setItem('family-login-' + stage, JSON.stringify(profile)); } catch {} };
         $('#access').append(signIn);
-      } else if (data.error === 'ENTITLEMENT_REQUIRED') {
-        // 高三目前是内测：凭内测码开通；没有码的家庭先登记。
-        $('#access').append(link('使用内测码', 'redeem.html?stage=' + stage), link('登记内测', 'explore.html?type=beta#beta-feedback'));
-        throw Error('高三志愿报告正在内测，凭内测码使用。没有内测码可以先登记，开放时第一时间通知你。');
       } else if (data.error === 'PROVINCE_NOT_COVERED') $('#access').append(provinceRequestLink(profile.provinceCode));
       throw Error(data.message || '报告服务暂时不可用，请稍后重试。');
     }
@@ -558,7 +617,7 @@ function showResult(data, name, profile) {
     if (data.unlocked === false && data.report?.locked) {
       // 免费预览：服务器只下发了部分内容。点「下载完整报告」时才弹出开通窗口和价格。
       const locked = data.report.locked;
-      const more = [locked.combosHidden && `选哪三门（${locked.combos} 种组合的排序）`, locked.dirTable && '各方向逐组合对比', locked.differences && '家长和孩子想法的对照', locked.gates && '学科门类逐组合对比', locked.goals && locked.goals + ' 个目标逐条核对', locked.strength && '目标与“双一流”名单对照', locked.history && locked.history + ' 所院校往年投档', locked.findings && locked.findings + ' 条关键发现', locked.actions && locked.actions + ' 条行动建议', locked.unknowns && locked.unknowns + ' 项待核验清单'].filter(Boolean).join('、');
+      const more = [locked.bandItems && `三档里的具体院校和专业（${locked.bandItems} 个）`, locked.hiddenItems && `漏掉的路的其余 ${locked.hiddenItems} 个例子和要接受的条件`, locked.combosHidden && `选哪三门（${locked.combos} 种组合的排序）`, locked.dirTable && '各方向逐组合对比', locked.differences && '家长和孩子想法的对照', locked.gates && '学科门类逐组合对比', locked.goals && locked.goals + ' 个目标逐条核对', locked.strength && '目标与“双一流”名单对照', locked.history && locked.history + ' 所院校往年投档', locked.findings && locked.findings + ' 条关键发现', locked.actions && locked.actions + ' 条行动建议', locked.unknowns && locked.unknowns + ' 项待核验清单'].filter(Boolean).join('、');
       const unlock = element('button', '下载完整报告', 'primary');
       unlock.type = 'button';
       unlock.dataset.unlock = '1';

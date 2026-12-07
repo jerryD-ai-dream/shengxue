@@ -1,5 +1,6 @@
 import { ReportInputError, generateReviewedReport, validateEvidenceRequest } from './ai-report.mjs';
 import { buildServerEvidencePack, sanitizeFamilyProfile } from './evidence-repository.mjs';
+import { admissionOpen } from './admission-analysis.mjs';
 import { clearSessionCookie, readCookie, verifySession } from './session.mjs';
 import { createSession, sessionCookie } from './session.mjs';
 import { hasDownloadAccess, listOwnedReports, previewReport, readOwnedReport, reportStage, requireDownloadAccess, requireStageEntitlement, saveReport } from './report-access.mjs';
@@ -79,24 +80,26 @@ function ipRateLimited(request, scope, limit, windowMs) {
 //   已开通：本期服务开通后总共 REPORTS_PAID_TOTAL_LIMIT 份（默认 5），每 24 小时 REPORTS_DAILY_LIMIT 份（默认 2）。开通前生成的免费预览不算在内。
 // 填 0 表示不限。返回这次生成之后还剩几份（不限时为 null）。
 const limitOf = (value, fallback) => { const n = Number(value ?? fallback); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; };
-async function countGenerated(db, userId, since) {
-  const used = await db.prepare("SELECT COUNT(*) AS n FROM audit_events WHERE user_id = ? AND event_type = 'report_generated' AND created_at > ?").bind(userId, since).all();
+// 高一和高三分开计数：高一的免费预览不占高三的份数，反过来也一样。
+async function countGenerated(db, userId, since, stage) {
+  const like = stage === 'selection' ? '%"productId":"selection%' : '%"productId":"admission%';
+  const used = await db.prepare("SELECT COUNT(*) AS n FROM audit_events WHERE user_id = ? AND event_type = 'report_generated' AND created_at > ? AND metadata_json LIKE ?").bind(userId, since, like).all();
   return Number(used.results?.[0]?.n || 0);
 }
-async function requireReportQuota(db, userId, env, entitlement = null) {
+async function requireReportQuota(db, userId, env, entitlement = null, stage = 'selection') {
   const free = !entitlement;
   const total = free ? limitOf(env.REPORTS_FREE_TOTAL_LIMIT, 1) : limitOf(env.REPORTS_PAID_TOTAL_LIMIT, 5);
   const daily = free ? limitOf(env.REPORTS_FREE_DAILY_LIMIT, 1) : limitOf(env.REPORTS_DAILY_LIMIT, 2);
   let remaining = null;
   if (total) {
     const since = free ? '' : String(entitlement.starts_at || '');
-    const used = await countGenerated(db, userId, since);
+    const used = await countGenerated(db, userId, since, stage);
     if (used >= total) throw new ReportInputError('REPORT_QUOTA_USED', free
-      ? `免费预览每个账号可以生成 ${total} 份，已经用过了。已生成的报告可在“我的账号”查看；开通完整版后，服务期内还可以再生成 ${limitOf(env.REPORTS_PAID_TOTAL_LIMIT, 5) || '多'} 份，对比不同组合。`
+      ? `免费预览每个账号可以生成 ${total} 份，已经用过了。已生成的报告可在“我的账号”查看；开通完整版后，服务期内还可以再生成 ${limitOf(env.REPORTS_PAID_TOTAL_LIMIT, 5) || '多'} 份，${stage === 'selection' ? '对比不同组合' : '出分后用真实位次再算一次'}。`
       : `本期服务可以生成 ${total} 份报告，已经用完。已生成的报告都可以在“我的账号”查看和下载。`);
     remaining = total - used - 1;
   }
-  if (daily && await countGenerated(db, userId, new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()) >= daily) {
+  if (daily && await countGenerated(db, userId, new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), stage) >= daily) {
     throw new ReportInputError('REPORT_RATE_LIMITED', `24 小时内最多生成 ${daily} 份报告，请明天再试。已生成的报告可在“我的账号”查看。`);
   }
   return remaining;
@@ -572,13 +575,19 @@ export default {
                 AND (f.province_code = ? OR f.province_code = 'ALL') AND f.stage IN ('selection', 'all')`).bind(profile.provinceCode).all();
             if (Number(covered.results?.[0]?.n || 0) < provinceOpenMin(env)) throw new ReportInputError('PROVINCE_NOT_COVERED', '你所在省份的选科要求还在核验中，暂时不能生成报告。可以先登记，开通时第一时间通知你。');
           }
-          // 高一：免费生成，网页上看预览，付款下载后解锁完整版。高三：内测阶段仍需兑换码开通。
+          // 高三先在接好数据的省份（山东）试点；要有位次或分数和三门选考科目，程序才能分档。
+          if (profile.stage === 'admission') {
+            if (!admissionOpen(profile.provinceCode)) throw new ReportInputError('PROVINCE_NOT_COVERED', '高三志愿报告先在山东试点，你所在省份的投档数据还在核对中。可以先登记，开通时第一时间通知你。');
+            if (!profile.admission?.score && !profile.admission?.rank) throw new ReportInputError('INVALID_PROFILE', '请填写分数或位次（模考的也可以）。');
+            if (profile.admission.subjects.length !== 3) throw new ReportInputError('INVALID_PROFILE', '请选好三门选考科目。');
+          }
+          // 高一、高三都可以免费生成，网页上看预览，付款下载后解锁完整版。
           let entitlement = null;
           try { entitlement = await requireStageEntitlement(env.DB, userId, profile.stage, profile.provinceCode); }
-          catch (error) { if (!(error.code === 'ENTITLEMENT_REQUIRED' && profile.stage === 'selection')) throw error; }
-          reportProductId = entitlement ? entitlement.productId : 'selection-starter-19-9';
+          catch (error) { if (error.code !== 'ENTITLEMENT_REQUIRED') throw error; }
+          reportProductId = entitlement ? entitlement.productId : profile.stage === 'selection' ? 'selection-starter-19-9' : 'admission-199';
           unlocked = Boolean(entitlement);
-          remaining = await requireReportQuota(env.DB, userId, env, entitlement);
+          remaining = await requireReportQuota(env.DB, userId, env, entitlement, profile.stage);
         }
         if (internalQualityCheck) {
           // 内部质量检查仍是同步接口：只给受控脚本用，不面向家长。
