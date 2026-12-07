@@ -20,6 +20,7 @@ import crypto from 'node:crypto';
 import { AlipaySdk } from 'alipay-sdk';
 import { saveReport } from '../server-api/report-access.mjs';
 import { verifySession } from '../server-api/session.mjs';
+import { handleWechatSandbox, wechatEnv } from './wechat-sandbox.mjs';
 
 const PORT = Number(process.env.PORT || 8795);
 const ORIGIN = `http://127.0.0.1:${PORT}`;
@@ -99,6 +100,8 @@ export const env = {
   PAYMENTS_ENABLED: 'true',
   SESSION_SIGNING_SECRET: 'sandbox-demo-session-secret-0123456789',
   ALIPAY_SDK_FACTORY: () => gateway,
+  // 微信支付模拟器（见 wechat-sandbox.mjs）
+  ...wechatEnv,
 };
 
 console.log(`[sandbox] 演示入口 http://127.0.0.1:${PORT}/sandbox/`);
@@ -245,6 +248,7 @@ async function seedReport(req, res, env) {
 export async function handleRequest(req, res, ctx) {
   const url = new URL(req.url, ORIGIN);
   const pathname = url.pathname;
+  if (pathname.startsWith('/sandbox/wechat/') && await handleWechatSandbox(req, res, url)) return true;
 
   if (req.method === 'GET' && (pathname === '/sandbox' || pathname === '/sandbox/')) {
     html(res, LANDING);

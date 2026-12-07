@@ -14,10 +14,10 @@ on:
       key:
         description: 设置项（“修改设置”时用）
         type: choice
-        options: [REPORTS_FREE_TOTAL_LIMIT, REPORTS_FREE_DAILY_LIMIT, REPORTS_PAID_TOTAL_LIMIT, REPORTS_DAILY_LIMIT, REPORTS_ENABLED, PAYMENTS_ENABLED]
+        options: [REPORTS_FREE_TOTAL_LIMIT, REPORTS_FREE_DAILY_LIMIT, REPORTS_PAID_TOTAL_LIMIT, REPORTS_DAILY_LIMIT, REPORTS_ENABLED, PAYMENTS_ENABLED, WECHATPAY_ENABLED, WECHATPAY_H5_ENABLED, SALE_PRODUCT_IDS]
         default: REPORTS_PAID_TOTAL_LIMIT
       value:
-        description: 新的值（份数填 0–999 的整数，0 表示不限；开关填 true 或 false。改份数后记得同步改网站上写的份数）
+        description: 新的值（份数填 0–999 的整数，0 表示不限；开关填 true 或 false；WECHATPAY_ENABLED 还可填 test（仅管理员）；SALE_PRODUCT_IDS 填在售产品 id，用英文逗号隔开。改份数后记得同步改网站上写的份数）
         type: string
         default: ''
 
@@ -44,7 +44,9 @@ jobs:
             修改设置)
               case "$KEY" in
                 REPORTS_FREE_TOTAL_LIMIT|REPORTS_FREE_DAILY_LIMIT|REPORTS_PAID_TOTAL_LIMIT|REPORTS_DAILY_LIMIT) [[ "$VALUE" =~ ^[0-9]{1,3}$ ]] || { echo "::error::$KEY 要填 0–999 的整数"; exit 1; } ;;
-                REPORTS_ENABLED|PAYMENTS_ENABLED) [[ "$VALUE" =~ ^(true|false)$ ]] || { echo "::error::$KEY 要填 true 或 false"; exit 1; } ;;
+                REPORTS_ENABLED|PAYMENTS_ENABLED|WECHATPAY_H5_ENABLED) [[ "$VALUE" =~ ^(true|false)$ ]] || { echo "::error::$KEY 要填 true 或 false"; exit 1; } ;;
+                WECHATPAY_ENABLED) [[ "$VALUE" =~ ^(true|false|test)$ ]] || { echo "::error::$KEY 要填 true、false 或 test"; exit 1; } ;;
+                SALE_PRODUCT_IDS) [[ "$VALUE" =~ ^(selection-starter-19-9|admission-199|admission-399)(,(selection-starter-19-9|admission-199|admission-399))*$ ]] || { echo "::error::$KEY 只能填 selection-starter-19-9、admission-199、admission-399，用英文逗号隔开"; exit 1; } ;;
                 *) echo "::error::不支持的设置项"; exit 1 ;;
               esac
               printf 'OP=set\nSAFE_KEY=%s\nSAFE_VALUE=%s\n' "$KEY" "$VALUE" >> "$GITHUB_ENV" ;;
@@ -73,8 +75,8 @@ jobs:
           ENV_FILE="$APP_DIR/.env"
           SERVICE=shengxue-api
           HEALTH=http://127.0.0.1:8787/api/products
-          PLAIN="REPORTS_FREE_TOTAL_LIMIT REPORTS_FREE_DAILY_LIMIT REPORTS_PAID_TOTAL_LIMIT REPORTS_DAILY_LIMIT REPORTS_ENABLED PAYMENTS_ENABLED APP_ORIGIN"
-          SECRET="QWEN_API_KEY ALIPAY_APP_ID ALIPAY_APP_PRIVATE_KEY ALIPAY_PUBLIC_KEY"
+          PLAIN="REPORTS_FREE_TOTAL_LIMIT REPORTS_FREE_DAILY_LIMIT REPORTS_PAID_TOTAL_LIMIT REPORTS_DAILY_LIMIT REPORTS_ENABLED PAYMENTS_ENABLED WECHATPAY_ENABLED WECHATPAY_H5_ENABLED SALE_PRODUCT_IDS APP_ORIGIN"
+          SECRET="QWEN_API_KEY ALIPAY_APP_ID ALIPAY_APP_PRIVATE_KEY ALIPAY_PUBLIC_KEY WECHATPAY_MCHID WECHATPAY_APPID WECHATPAY_APIV3_KEY WECHATPAY_SERIAL_NO WECHATPAY_PRIVATE_KEY_B64 WECHATPAY_PUBLIC_KEY_ID WECHATPAY_PUBLIC_KEY_B64 WECHAT_MP_APPSECRET"
           current() { grep -E "^$1=" "$ENV_FILE" | tail -1 | cut -d= -f2- || true; }
           healthy() { for _ in $(seq 1 30); do curl -fsS -o /dev/null --max-time 3 "$HEALTH" 2>/dev/null && return 0; sleep 1; done; return 1; }
           show() {

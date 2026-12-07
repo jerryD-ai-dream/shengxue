@@ -3,9 +3,9 @@ const status = $('#auth-status');
 const form = $('#auth-form');
 let mode = 'login';
 const nextCandidate = new URLSearchParams(location.search).get('next');
-const safeNext = nextCandidate && (/^(planning|redeem)\.html\?stage=(selection|admission)(&admin=1)?$/.test(nextCandidate) || /^family\.html\?stage=(selection|admission)$/.test(nextCandidate) || /^report-view\.html\?id=[0-9a-f-]{36}$/.test(nextCandidate) || nextCandidate === 'review.html') ? nextCandidate : null;
+const safeNext = nextCandidate && (/^(planning|redeem)\.html\?stage=(selection|admission)(&admin=1)?$/.test(nextCandidate) || /^family\.html\?stage=(selection|admission)$/.test(nextCandidate) || /^report-view\.html\?id=[0-9a-f-]{36}$/.test(nextCandidate) || /^checkout\.html\?product=[\w-]+(&next=[^&#]*)?$/.test(nextCandidate) || nextCandidate === 'review.html') ? nextCandidate : null;
 const requestedProduct = new URLSearchParams(location.search).get('product');
-const productNames = {'selection-starter-19-9':'高一选科入门版','admission-99':'高三志愿核验版','admission-199':'高三志愿决策版','admission-399':'高三志愿全景版'};
+const productNames = {'selection-starter-19-9':'高一选科 AI 分析','admission-99':'高三志愿核验版','admission-199':'高三志愿基础版','admission-399':'高三志愿深度版'};
 
 if (productNames[requestedProduct]) $('.auth-card h1').textContent = `登录后查看「${productNames[requestedProduct]}」`;
 function setMode(nextMode) {

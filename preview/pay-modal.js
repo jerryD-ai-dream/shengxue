@@ -5,7 +5,7 @@
   const INCLUDES = {
     'selection-starter-19-9': ['完整版报告：全部发现、行动清单和待核验项', '下载 HTML 文件，可打印成 PDF', '服务期内可再生成 5 份 AI 报告（每天最多 2 份）；只改组合、方向时重算表格不计份数'],
     'admission-199': ['完整版志愿报告与证据台账', '多目标对比、家庭约束梳理', '下载 HTML 文件，可打印成 PDF'],
-    'admission-399': ['决策版全部内容', '多轮情景复评', '完整证据台账下载'],
+    'admission-399': ['基础版全部内容', '多轮情景复评', '完整证据台账下载'],
   };
   const esc = value => String(value ?? '').replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
   const yuan = cents => (Number(cents) / 100).toFixed(Number(cents) % 100 ? (Number(cents) % 10 ? 2 : 1) : 0);
@@ -28,6 +28,7 @@
 .pm ul{margin:6px 0 0;padding-left:18px;color:#3a475a;font-size:14px}
 .pm-pay{display:block;width:100%;border:0;border-radius:12px;padding:14px;background:#1677ff;color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
 .pm-pay:disabled{background:#9db8e0;cursor:not-allowed}
+.pm-wx{background:#07c160}
 .pm-note{margin:10px 0 0;font-size:13px;color:#5b6b82;text-align:center;line-height:1.7}.pm-note a{color:#1f6feb}
 .pm-msg{margin:10px 0 0;font-size:14px;color:#b42318;text-align:center}
 .pm-row{display:flex;justify-content:space-between;margin-top:14px;font-size:14px}
@@ -83,24 +84,35 @@
     }
     const wanted = STAGE_PRODUCTS[stage] || STAGE_PRODUCTS.selection;
     const products = wanted.map(id => (data.products || []).find(p => p.id === id)).filter(Boolean);
-    const checkout = Boolean(data.paymentCheckoutEnabled);
+    // 高三还在内测时不开卖：照样列出来，但不能选。
+    const sellable = products.filter(p => p.onSale !== false);
+    const alipay = Boolean(data.paymentCheckoutEnabled) && sellable.length > 0;
+    const wechat = Boolean(data.wechatCheckoutEnabled) && sellable.length > 0;
+    const online = alipay || wechat;
     box.innerHTML = `<div class="pm-in" style="position:relative">
       <button class="pm-x" type="button" aria-label="关闭">×</button>
       <p class="pm-k">${stage === 'selection' ? '高一选科' : '高三志愿'} · 开通后即可下载</p>
       <h2 id="pm-title">${esc(title)}</h2>
       <div class="pm-opts" role="radiogroup" aria-label="选择服务">
-        ${products.map((p, i) => `<label class="pm-opt"><input type="radio" name="pm-product" value="${esc(p.id)}"${i === 0 ? ' checked' : ''}>
-          <span><b>${esc(p.name)}</b><ul>${(INCLUDES[p.id] || [p.description]).map(item => `<li>${esc(item)}</li>`).join('')}</ul></span>
+        ${products.map(p => `<label class="pm-opt"${p.onSale === false ? ' style="opacity:.6;cursor:not-allowed"' : ''}><input type="radio" name="pm-product" value="${esc(p.id)}"${p.id === sellable[0]?.id ? ' checked' : ''}${p.onSale === false ? ' disabled' : ''}>
+          <span><b>${esc(p.name)}${p.onSale === false ? '（内测中，暂不开卖）' : ''}</b><ul>${(INCLUDES[p.id] || [p.description]).map(item => `<li>${esc(item)}</li>`).join('')}</ul></span>
           <span class="pm-price"><strong>¥${esc(yuan(p.priceCents))}</strong><small>${term(p.durationDays) ? '服务期 ' + esc(term(p.durationDays)) : '一次开通'}</small></span></label>`).join('')}
       </div>
-      <button class="pm-pay" type="button"${checkout && products.length ? '' : ' disabled'}>${checkout ? '使用支付宝支付' : '在线支付即将开放'}</button>
+      ${wechat ? '<button class="pm-pay pm-wx" type="button">微信支付</button>' : ''}
+      ${alipay ? `<button class="pm-pay pm-ali" type="button"${wechat ? ' style="margin-top:10px;background:#fff;color:#1677ff;border:1px solid #1677ff"' : ''}>使用支付宝支付</button>` : ''}
+      ${online ? '' : '<button class="pm-pay" type="button" disabled>在线支付即将开放</button>'}
       <p class="pm-msg" role="status" aria-live="polite"></p>
-      <p class="pm-note">${checkout ? '价格以本页为准，由支付宝完成付款；付款后回到本页即可下载。<br>一次性付费，不自动续费；付款后 7 天内未下载可全额退款。<br>付款即表示同意<a href="terms.html" target="_blank" rel="noopener">《用户服务协议》</a>。' : '暂未开放在线支付，可使用兑换码开通。'}</p>
+      <p class="pm-note">${online ? '价格以本页为准；付款后回到本页即可下载。<br>一次性付费，不自动续费；付款后 7 天内未下载可全额退款。<br>付款即表示同意<a href="terms.html" target="_blank" rel="noopener">《用户服务协议》</a>。' : '暂未开放在线支付，可使用兑换码开通。'}</p>
       <div class="pm-row"><a href="redeem.html?stage=${esc(stage)}${next ? '&next=' + encodeURIComponent(next) : ''}">我有兑换码</a><button type="button" class="pm-close">稍后再说</button></div>
     </div>`;
     if (products.length === 1) box.querySelector('.pm-opt input').hidden = true;
     box.querySelector('.pm-x').onclick = box.querySelector('.pm-close').onclick = () => box.close();
-    const button = box.querySelector('.pm-pay'), message = box.querySelector('.pm-msg');
-    button.onclick = () => pay(box.querySelector('input[name="pm-product"]:checked')?.value, next, button, message);
+    const message = box.querySelector('.pm-msg');
+    const chosen = () => box.querySelector('input[name="pm-product"]:checked')?.value;
+    // 微信支付在单独的购买页完成（扫码、微信内付款、查单都在那里）。
+    const wx = box.querySelector('.pm-wx');
+    if (wx) wx.onclick = () => { if (chosen()) location.assign(`checkout.html?product=${encodeURIComponent(chosen())}${next ? '&next=' + encodeURIComponent(next) : ''}`); };
+    const ali = box.querySelector('.pm-ali');
+    if (ali) ali.onclick = () => pay(chosen(), next, ali, message);
   };
 })();

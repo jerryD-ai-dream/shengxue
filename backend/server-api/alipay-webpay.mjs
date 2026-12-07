@@ -1,4 +1,5 @@
 import { ReportInputError } from './ai-report.mjs';
+import { markOrderPaid, markOrderRefunded, sellableProductIds } from './order-fulfillment.mjs';
 
 const money = cents => (Number(cents) / 100).toFixed(2);
 const now = () => new Date().toISOString();
@@ -66,6 +67,7 @@ export async function createPagePayment(db, env, userId, productId, next = '', {
   await config(env);
   const product = (await db.prepare('SELECT id,name,price_cents,active FROM products WHERE id=?').bind(productId).all()).results?.[0];
   if (!validProduct(product)) throw new ReportInputError('INVALID_PRODUCT', '请选择有效产品。');
+  if (!sellableProductIds(env).has(product.id)) throw new ReportInputError('PRODUCT_NOT_ON_SALE', '这项服务还在内测，暂不开放购买。');
   const outTradeNo = newOutTradeNo();
   const id = crypto.randomUUID();
   await db.prepare("INSERT INTO orders(id,user_id,product_id,amount_cents,currency,provider,provider_order_id,status,created_at) VALUES(?,?,?,?,?,'alipay_web',?,'pending',?)")
@@ -115,20 +117,8 @@ export async function queryLatestPendingOrder(db, env, userId) {
   return { found: true, ...(await queryOrder(db, env, userId, rows[0].id)) };
 }
 async function markPaid(db, order, tradeNo) {
-  const paidAt = now();
-  await db.prepare("UPDATE orders SET status='paid',paid_at=? WHERE id=? AND status='pending'").bind(paidAt, order.id).run();
-  // A notification may be retried after a transient database failure.  Grant
-  // an entitlement whenever the final order state is paid, not only on the
-  // first UPDATE, while INSERT OR IGNORE keeps the grant idempotent.
-  const current = (await db.prepare('SELECT status FROM orders WHERE id=?').bind(order.id).all()).results?.[0];
-  if (current?.status === 'paid') {
-    // 服务期从付款开通时算，天数取自 products.duration_days（NULL 表示不设到期日）。
-    const product = (await db.prepare('SELECT duration_days FROM products WHERE id=?').bind(order.product_id).all()).results?.[0];
-    const days = Number(product?.duration_days);
-    const endsAt = Number.isFinite(days) && days > 0 ? new Date(new Date(paidAt).getTime() + days * 86400000).toISOString() : null;
-    await db.prepare("INSERT OR IGNORE INTO entitlements(id,user_id,product_id,province_code,status,starts_at,ends_at,created_at) VALUES(?,?,?,?,?,?,?,?)")
-      .bind(`order:${order.id}`, order.user_id, order.product_id, null, 'active', paidAt, endsAt, paidAt).run();
-  }
+  // 回调重试、主动查单都会走到这里；开通逻辑是幂等的，见 order-fulfillment.mjs。
+  await markOrderPaid(db, order);
   return tradeNo;
 }
 export async function handleNotify(db, env, params) {
@@ -173,8 +163,7 @@ async function confirmRefund(db, order, outRequestNo, result) {
   const timestamp = now();
   await db.prepare("UPDATE alipay_refunds SET status='succeeded',provider_refund_no=?,updated_at=? WHERE out_request_no=?")
     .bind(result.tradeNo || null, timestamp, outRequestNo).run();
-  const changed = await db.prepare("UPDATE orders SET status='refunded',refunded_at=? WHERE id=? AND status='paid'").bind(timestamp, order.id).run();
-  if (changed.meta?.changes) await db.prepare("UPDATE entitlements SET status='revoked' WHERE id=? AND status='active'").bind(`order:${order.id}`).run();
+  await markOrderRefunded(db, order);
 }
 export async function queryRefund(db, env, orderId) {
   const order = await loadOrderForAdmin(db, orderId);

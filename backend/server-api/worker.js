@@ -14,6 +14,8 @@ import { createJob, failJob, findJobByRequest, finishJob, readJob, requireNoRunn
 import { issueCode, redeemCode, listCodes, revokeCode, sendCodeSms } from './redemption.mjs';
 import { alipayConfigured, closeOrder, createPagePayment, isMobileAgent, handleNotify, queryLatestPendingOrder, queryOrder, queryRefund, refundOrder, safeReturnPath } from './alipay-webpay.mjs';
 import { publicPaymentsEnabled } from './commerce-config.mjs';
+import { buildOauthUrl, closeWechatOrder, createWechatOrder, finishOauth, handleWechatNotify, queryWechatOrder, queryWechatRefund, refundWechatOrder, wechatH5Enabled, wechatJsapiReady, wechatPayConfigured, wechatPayEnabled, wechatPayTestMode } from './wechatpay.mjs';
+import { TEST_PRODUCT_ID, sellableProductIds } from './order-fulfillment.mjs';
 
 /**
  * Cloudflare Worker-compatible API shell.
@@ -36,7 +38,14 @@ const userFromSession = async (request, env) => {
   }
   return session.uid;
 };
-const paymentError = error => json({ error: error.code || 'PAYMENT_FAILED', message: error instanceof ReportInputError ? error.message : '支付服务暂不可用。' }, error.code === 'AUTH_REQUIRED' ? 401 : error.code === 'PAYMENT_NOT_CONFIGURED' ? 503 : 422);
+const paymentError = error => {
+  if (!(error instanceof ReportInputError)) console.error('[payment-error]', error);
+  return json({ error: error.code || 'PAYMENT_FAILED', message: error instanceof ReportInputError ? error.message : '支付服务暂不可用。' }, error.code === 'AUTH_REQUIRED' ? 401 : error.code === 'ACCESS_DENIED' ? 403 : error.code === 'PAYMENT_NOT_CONFIGURED' ? 503 : error.code === 'PAYMENT_UPSTREAM_FAILED' ? 502 : 422);
+};
+const isAdmin = async (db, userId) => { try { await requireRole(db, userId, 'admin'); return true; } catch { return false; } };
+const wechatOff = () => json({ error: 'WECHATPAY_DISABLED', message: '网站当前未开放微信支付，可以使用兑换码开通。' }, 503);
+// 付款页地址：只回到购买页本身，带上产品和付款后要回去的站内页面。
+const checkoutPath = (productId, next) => `checkout.html?product=${encodeURIComponent(String(productId || ''))}${safeReturnPath(next) ? `&next=${encodeURIComponent(safeReturnPath(next))}` : ''}`;
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 // 只有业务层主动抛出的 ReportInputError 文案可以给用户看；数据库或运行时异常的原文
 // （可能含 SQL、表名、文件路径）只留在服务端日志里。
@@ -173,6 +182,84 @@ export default {
         return json({ ok: true, ...(await queryRefund(env.DB, env, decodeURIComponent(url.pathname.split('/')[6]))) });
       } catch (error) { return paymentError(error); }
     }
+    // ---------- 微信支付（商户号直连） ----------
+    // 回调：微信服务器直接 POST，不带登录态。必须先读原文验签，再解密；处理成功回 204，失败回 4xx/5xx 让微信重试。
+    if (request.method === 'POST' && url.pathname === '/api/payments/wechat/notify') {
+      const fail = (status, message) => json({ code: 'FAIL', message }, status);
+      try {
+        const raw = await request.text();
+        if (raw.length > 64 * 1024) return fail(413, '通知内容过大');
+        await handleWechatNotify(env.DB, env, request.headers, raw);
+        return new Response(null, { status: 204 });
+      } catch (error) {
+        console.error('[wechatpay] notify rejected:', error?.code || error?.message);
+        return fail(error?.code === 'PAYMENT_SIGNATURE_INVALID' ? 401 : error?.code === 'PAYMENT_NOTIFY_INVALID' ? 400 : 500, '失败');
+      }
+    }
+    // 创建订单：{ productId, mode: native | jsapi | h5 }。
+    if (request.method === 'POST' && url.pathname === '/api/payments/wechat/orders') {
+      if (!wechatPayEnabled(env) && !wechatPayTestMode(env)) return wechatOff();
+      if (!sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);
+      if (ipRateLimited(request, 'wechat-order', 30, 10 * 60 * 1000)) return json({ error: 'RATE_LIMIT', message: '下单太频繁，请稍后再试。' }, 429);
+      let input = {};
+      try {
+        const userId = await userFromSession(request, env);
+        const admin = await isAdmin(env.DB, userId);
+        // 测试模式：只有管理员能下单。
+        if (!wechatPayEnabled(env) && !admin) return wechatOff();
+        input = await request.json().catch(() => ({}));
+        const order = await createWechatOrder(env.DB, env, userId, input.productId, String(input.mode || ''), { clientIp: request.headers.get('x-real-ip') || '', admin });
+        return json({ ok: true, ...order });
+      } catch (error) {
+        if (error.code === 'WECHAT_OPENID_REQUIRED') {
+          try { return json({ error: error.code, message: error.message, oauthUrl: `/api/payments/wechat/oauth?product=${encodeURIComponent(String(input.productId || ''))}${safeReturnPath(input.next) ? `&next=${encodeURIComponent(safeReturnPath(input.next))}` : ''}` }, 409); }
+          catch (inner) { return paymentError(inner); }
+        }
+        return paymentError(error);
+      }
+    }
+    // 订单状态查询：付款页轮询用；未付时会去微信查一次，查到已付就开通。
+    if (request.method === 'GET' && /^\/api\/payments\/wechat\/orders\/[^/]+$/.test(url.pathname)) {
+      try { return json({ ok: true, ...(await queryWechatOrder(env.DB, env, await userFromSession(request, env), decodeURIComponent(url.pathname.split('/').at(-1)))) }); }
+      catch (error) { return paymentError(error); }
+    }
+    if (request.method === 'POST' && /^\/api\/payments\/wechat\/orders\/[^/]+\/close$/.test(url.pathname)) {
+      if (!sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);
+      try { return json({ ok: true, ...(await closeWechatOrder(env.DB, env, await userFromSession(request, env), decodeURIComponent(url.pathname.split('/')[5]))) }); }
+      catch (error) { return paymentError(error); }
+    }
+    // 微信里付款前取 openid：跳到微信网页授权（静默，不弹确认），回来后存下 openid 再回到购买页。
+    if (request.method === 'GET' && url.pathname === '/api/payments/wechat/oauth') {
+      const product = url.searchParams.get('product') || '';
+      const back = checkoutPath(product, url.searchParams.get('next'));
+      try {
+        if (!wechatPayEnabled(env) && !wechatPayTestMode(env)) throw new ReportInputError('WECHATPAY_DISABLED', '网站当前未开放微信支付。');
+        const userId = await userFromSession(request, env);
+        return new Response(null, { status: 302, headers: { location: buildOauthUrl(env, userId, back), 'cache-control': 'no-store' } });
+      } catch (error) {
+        if (error.code === 'AUTH_REQUIRED') return new Response(null, { status: 302, headers: { location: `/auth.html?next=${encodeURIComponent(back)}` } });
+        return new Response(null, { status: 302, headers: { location: `/${back}&wx=fail` } });
+      }
+    }
+    if (request.method === 'GET' && url.pathname === '/api/payments/wechat/oauth/callback') {
+      try {
+        const userId = await userFromSession(request, env);
+        const back = await finishOauth(env.DB, env, userId, url.searchParams.get('code'), url.searchParams.get('state'));
+        const target = /^checkout\.html\?product=[\w-]+(&next=[^&#]*)?$/.test(back) ? back : 'checkout.html';
+        return new Response(null, { status: 302, headers: { location: `/${target}${target.includes('?') ? '&' : '?'}wx=ready`, 'cache-control': 'no-store' } });
+      } catch (error) {
+        return new Response(null, { status: 302, headers: { location: error.code === 'AUTH_REQUIRED' ? '/auth.html?next=checkout.html' : '/checkout.html?wx=fail' } });
+      }
+    }
+    if (/^\/api\/admin\/payments\/wechat\/orders\/[^/]+\/refund$/.test(url.pathname) && ['GET', 'POST'].includes(request.method)) {
+      if (request.method === 'POST' && !sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);
+      try {
+        const userId = await userFromSession(request, env);
+        await requireRole(env.DB, userId, 'admin');
+        const orderId = decodeURIComponent(url.pathname.split('/')[6]);
+        return json({ ok: true, ...(request.method === 'POST' ? await refundWechatOrder(env.DB, env, orderId) : await queryWechatRefund(env.DB, env, orderId)) });
+      } catch (error) { return paymentError(error); }
+    }
     if(request.method==='GET' && (url.pathname==='/api/download-access'||/^\/api\/reports\/[^/]+\/download$/.test(url.pathname))){
       try{
         const userId=await userFromSession(request,env);
@@ -204,13 +291,20 @@ export default {
     }
     if (request.method === 'GET' && url.pathname === '/api/health') {
       const smsConfigured = Boolean(env.ALIYUN_ACCESS_KEY_ID && env.ALIYUN_ACCESS_KEY_SECRET && env.ALIYUN_SMS_SIGN_NAME && env.ALIYUN_SMS_TEMPLATE_CODE && env.SMS_CODE_PEPPER && env.SESSION_SIGNING_SECRET?.length >= 32);
-      return json({ ok: true, service: 'gaokao-api', smsLoginEnabled: false, smsConfigured, redemptionSmsConfigured: Boolean(env.ALIYUN_ACCESS_KEY_ID && env.ALIYUN_ACCESS_KEY_SECRET && env.ALIYUN_SMS_SIGN_NAME && env.ALIYUN_SMS_REDEMPTION_TEMPLATE_CODE), paymentConfigured: await alipayConfigured(env), publicPaymentsEnabled: publicPaymentsEnabled(env) });
+      return json({ ok: true, service: 'gaokao-api', smsLoginEnabled: false, smsConfigured, redemptionSmsConfigured: Boolean(env.ALIYUN_ACCESS_KEY_ID && env.ALIYUN_ACCESS_KEY_SECRET && env.ALIYUN_SMS_SIGN_NAME && env.ALIYUN_SMS_REDEMPTION_TEMPLATE_CODE), paymentConfigured: await alipayConfigured(env), publicPaymentsEnabled: publicPaymentsEnabled(env), wechatPayConfigured: wechatPayConfigured(env), wechatPayMode: wechatPayEnabled(env) ? 'on' : wechatPayTestMode(env) ? 'test' : 'off', wechatJsapiReady: wechatJsapiReady(env) });
     }
     if (request.method === 'GET' && url.pathname === '/api/products') {
       try {
         const paymentConfigured = await alipayConfigured(env);
         const paymentCheckoutEnabled = paymentConfigured && publicPaymentsEnabled(env);
-        return json({ ok: true, products: await listProducts(env.DB, paymentCheckoutEnabled), paymentConfigured, paymentCheckoutEnabled });
+        // 测试模式下，只有登录的管理员看得到微信支付和 1 分钱测试商品。
+        let admin = false;
+        if (wechatPayTestMode(env)) { try { admin = await isAdmin(env.DB, await userFromSession(request, env)); } catch { admin = false; } }
+        const wechatCheckoutEnabled = (wechatPayEnabled(env) || admin) && wechatPayConfigured(env);
+        const onSale = sellableProductIds(env);
+        const products = (await listProducts(env.DB, paymentCheckoutEnabled)).map(product => ({ ...product, onSale: onSale.has(product.id) }));
+        if (admin) products.push({ id: TEST_PRODUCT_ID, name: '微信支付接通测试', tier: 'free', stage: 'test', currency: 'CNY', checkoutAvailable: true, priceCents: 1, durationDays: null, description: '只用来确认微信支付已接通，不开通任何服务。', onSale: true });
+        return json({ ok: true, products, paymentConfigured, paymentCheckoutEnabled, wechatCheckoutEnabled, wechatJsapiEnabled: wechatCheckoutEnabled && wechatJsapiReady(env), wechatH5Enabled: wechatCheckoutEnabled && wechatH5Enabled(env) });
       } catch (error) { return json({ error: error.code || 'PRODUCTS_UNAVAILABLE', message: publicMessage(error, '产品服务暂不可用。') }, 503); }
     }
     if (request.method === 'GET' && url.pathname === '/api/data-coverage') {

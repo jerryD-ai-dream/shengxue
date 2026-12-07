@@ -4,7 +4,7 @@ const PRODUCT_DETAILS = {
   'selection-starter-19-9': '高一选科通道核验、画像复评、待核验清单与云端报告保存。',
   'admission-99': '当前目标的事实核验、缺口清单与一份可追溯 AI 报告。',
   'admission-199': '在核验基础上增加多目标对比与家庭约束梳理。',
-  'admission-399': '在决策版基础上增加多轮情景复评与完整证据台账。',
+  'admission-399': '在基础版基础上增加多轮情景复评与完整证据台账。',
 };
 
 const rows = async (db, sql, values = []) => {

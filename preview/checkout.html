@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="robots" content="noindex">
+  <title>购买服务｜升学有据</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#f5f6f8;color:#141a24;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+    header{display:flex;justify-content:space-between;align-items:center;max-width:720px;margin:0 auto;padding:18px 20px}
+    header a{color:#1b2330;text-decoration:none}.brand{font-weight:800;font-size:18px}.brand span{color:#1f6feb}
+    header nav a{margin-left:16px;font-size:15px;color:#4a5668}
+    main{max-width:720px;margin:0 auto;padding:4px 20px 48px}
+    h1{font-size:26px;line-height:1.3;margin:6px 0 6px}
+    .lead{color:#4a5668;margin:0 0 20px}
+    .card{background:#fff;border:1px solid #e2e6ec;border-radius:16px;padding:22px 22px 20px;margin:0 0 16px}
+    .group{margin:0 0 6px;font-size:13px;letter-spacing:.12em;color:#5b6b82}
+    .opts{display:grid;gap:10px;margin:0 0 14px}
+    .opt{display:flex;gap:12px;align-items:flex-start;border:2px solid #e2e6ec;border-radius:12px;padding:14px;cursor:pointer;background:#fff}
+    .opt:has(input:checked){border-color:#07c160;background:#f2fbf6}
+    .opt.off{cursor:not-allowed;background:#f7f8fa;color:#8a96a8}
+    .opt input{margin-top:6px;accent-color:#07c160}
+    .opt b{display:block;font-size:17px}
+    .opt ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:#3a475a}.opt.off ul{color:#8a96a8}
+    .price{margin-left:auto;text-align:right;white-space:nowrap}
+    .price strong{display:block;font-size:26px;line-height:1.1;font-weight:800;color:#d4380d}.opt.off .price strong{color:#a0a9b8}
+    .price small{color:#5b6b82;font-size:13px}
+    .tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#eef1f5;color:#5b6b82;font-size:12px;font-weight:600;vertical-align:2px}
+    .owned{margin:6px 0 0;font-size:13px;color:#0f7b3f}
+    .agree{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#3a475a;margin:4px 0 14px}
+    .agree input{margin-top:4px;accent-color:#07c160}
+    .agree a,.note a,.row a{color:#1f6feb}
+    .pay{display:block;width:100%;border:0;border-radius:12px;padding:15px;background:#07c160;color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+    .pay:disabled{background:#a7dcbf;cursor:not-allowed}
+    .msg{margin:10px 0 0;font-size:14px;color:#b42318;text-align:center;min-height:1em}
+    .note{margin:10px 0 0;font-size:13px;color:#5b6b82;text-align:center;line-height:1.75}
+    .row{display:flex;justify-content:space-between;margin-top:14px;font-size:14px}
+    .qr{text-align:center}
+    .qr .code{width:228px;height:228px;margin:10px auto;padding:6px;border:1px solid #e2e6ec;border-radius:12px;background:#fff}
+    .qr .code svg{width:100%;height:100%;display:block}
+    .qr .amount{font-size:30px;font-weight:800;color:#d4380d;margin:4px 0 0}
+    .qr p{margin:6px 0}
+    .muted{color:#5b6b82;font-size:14px}
+    .ghost{background:none;border:1px solid #c9d1dc;border-radius:10px;padding:9px 16px;font:inherit;font-size:15px;color:#1b2330;cursor:pointer;margin:6px 4px 0}
+    .done{text-align:center}.done h2{font-size:22px;margin:4px 0 8px;color:#0f7b3f}
+    .cta{display:inline-block;margin-top:12px;background:#1f6feb;color:#fff;text-decoration:none;padding:13px 22px;border-radius:10px;font-weight:700}
+    .hint-box{background:#fff8e6;border:1px solid #f3d48a;border-radius:12px;padding:12px 14px;font-size:14px;color:#5c4a12;margin:0 0 14px}
+    @media (max-width:480px){.opt{display:grid;grid-template-columns:auto 1fr;column-gap:10px}.price{grid-column:2;margin:8px 0 0;text-align:left}.price strong{display:inline;margin-right:8px}}
+  </style>
+  <script defer src="qr.js?v=20261207"></script>
+  <script defer src="checkout.js?v=20261207"></script>
+</head>
+<body>
+  <header><a class="brand" href="index.html">升学<span>有据</span></a><nav aria-label="页面导航"><a href="index.html">首页</a><a href="account.html">我的账号</a></nav></header>
+  <main>
+    <h1>购买服务</h1>
+    <p class="lead">一次性付费，不自动续费。付款后自动开通，服务期从付款时开始计算。</p>
+    <div id="app"><div class="card"><p class="muted">正在读取…</p></div></div>
+  </main>
+  <div class="site-beian" style="text-align:center;font-size:13px;line-height:1.8;color:#8a8f99;padding:14px 16px 22px"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:inherit">鲁ICP备2026075340号-1</a></div>
+</body>
+</html>

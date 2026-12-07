@@ -2,7 +2,7 @@ const $ = selector => document.querySelector(selector);
 const status = $('#bind-status');
 const nextCandidate = new URLSearchParams(location.search).get('next');
 // 与 auth.js 保持同一份白名单，避免出现开放式跳转。
-const safeNext = nextCandidate && (/^(planning|redeem)\.html\?stage=(selection|admission)(&admin=1)?$/.test(nextCandidate) || /^family\.html\?stage=(selection|admission)$/.test(nextCandidate) || /^report-view\.html\?id=[0-9a-f-]{36}$/.test(nextCandidate) || nextCandidate === 'review.html') ? nextCandidate : null;
+const safeNext = nextCandidate && (/^(planning|redeem)\.html\?stage=(selection|admission)(&admin=1)?$/.test(nextCandidate) || /^family\.html\?stage=(selection|admission)$/.test(nextCandidate) || /^report-view\.html\?id=[0-9a-f-]{36}$/.test(nextCandidate) || /^checkout\.html\?product=[\w-]+(&next=[^&#]*)?$/.test(nextCandidate) || nextCandidate === 'review.html') ? nextCandidate : null;
 const target = safeNext || 'account.html';
 
 // 没有会话就不要让用户白填一遍，直接送回登录页并带回跳地址。

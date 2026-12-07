@@ -5,10 +5,10 @@
 const esc = value => String(value ?? '').replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
 
 const PRODUCT_NAMES = {
-  'selection-starter-19-9': '高一选科入门版',
+  'selection-starter-19-9': '高一选科 AI 分析',
   'admission-99': '高三志愿核验版',
-  'admission-199': '高三志愿决策版',
-  'admission-399': '高三志愿全景版'
+  'admission-199': '高三志愿基础版',
+  'admission-399': '高三志愿深度版'
 };
 
 // 模型按约定输出 high/medium/low，家长看到的应是中文。
