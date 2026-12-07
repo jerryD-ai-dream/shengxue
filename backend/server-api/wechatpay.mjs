@@ -146,7 +146,12 @@ export async function createWechatOrder(db, env, userId, productId, mode, { clie
   if (mode === 'h5') body.scene_info = { payer_client_ip: clientIp || '127.0.0.1', h5_info: { type: 'Wap' } };
   try {
     const { status, data } = await api(env, 'POST', `/v3/pay/transactions/${mode}`, body);
-    if (status !== 200 || !data) throw new Error(`create ${status} ${data?.code || ''}`);
+    if (status !== 200 || !data) {
+      // 微信退回的错误码（如 APPID_MCHID_NOT_MATCH、NO_AUTH）不含密钥，直接显示出来，方便对照商户平台排查。
+      const code = String(data?.code || status).replace(/[^\w]/g, '').slice(0, 40);
+      const detail = String(data?.message || '').replace(/[<>]/g, '').slice(0, 80);
+      throw new ReportInputError('PAYMENT_CREATE_FAILED', `微信支付下单失败（${code}${detail ? '：' + detail : ''}），请稍后重试。`);
+    }
     const result = { orderId: id, outTradeNo, mode, amountCents: Number(product.price_cents), productName: product.name, expiresAt: new Date(Date.now() + ORDER_MINUTES * 60000).toISOString() };
     if (mode === 'native') {
       if (!data.code_url) throw new Error('missing code_url');
