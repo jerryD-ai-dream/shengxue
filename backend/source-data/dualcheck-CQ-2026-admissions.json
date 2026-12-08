@@ -1,0 +1,26 @@
+{
+ "summary": {
+  "profile": "CQ-2026",
+  "province": "CQ",
+  "year": 2026,
+  "files": [
+   {
+    "file": "CQ-2026-bk-lishi.pdf",
+    "pages": 88,
+    "methodARows": 4021,
+    "methodBRows": 4021
+   },
+   {
+    "file": "CQ-2026-bk-wuli.pdf",
+    "pages": 273,
+    "methodARows": 12508,
+    "methodBRows": 12508
+   }
+  ],
+  "records": 16529,
+  "rowCountMatch": true,
+  "flagged": 0,
+  "notes": []
+ },
+ "issues": {}
+}

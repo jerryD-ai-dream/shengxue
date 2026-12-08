@@ -26,7 +26,7 @@ const OFFICIAL_HOSTS = {
   TJ: ['www.zhaokao.net', 'zhaokao.net'], SX: ['www.sxkszx.cn', 'sxkszx.cn'], NM: ['www.nm.zsks.cn', 'nm.zsks.cn'],
   LN: ['www.lnzsks.com', 'lnzsks.com'], JL: ['www.jleea.com.cn', 'jleea.com.cn'], HL: ['www.lzk.hl.cn', 'lzk.hl.cn'],
   SH: ['www.shmeea.edu.cn', 'shmeea.edu.cn'], AH: ['www.ahzsks.cn', 'ahzsks.cn'], FJ: ['www.eeafj.cn', 'eeafj.cn'],
-  JX: ['www.jxeea.cn', 'jxeea.cn'], HB: ['www.hbea.edu.cn', 'hbea.edu.cn'], HN: ['www.hneao.cn', 'hneao.cn'],
+  JX: ['www.jxeea.cn', 'jxeea.cn'], HB: ['www.hbea.edu.cn', 'hbea.edu.cn'], HN: ['www.hneao.cn', 'hneao.cn', 'www.hneeb.cn', 'hneeb.cn', 'jyt.hunan.gov.cn'],
   GX: ['www.gxeea.cn', 'gxeea.cn'], HI: ['ea.hainan.gov.cn'], CQ: ['www.cqksy.cn', 'cqksy.cn'],
   GZ: ['zsksy.guizhou.gov.cn'], YN: ['www.ynzs.cn', 'ynzs.cn'], XZ: ['zsks.edu.xizang.gov.cn'],
   SN: ['www.sneac.com', 'sneac.com'], GS: ['www.ganseea.cn', 'ganseea.cn'], QH: ['www.qhjyks.com', 'qhjyks.com'],

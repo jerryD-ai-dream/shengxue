@@ -1,0 +1,21 @@
+{
+ "summary": {
+  "profile": "NM-2026",
+  "province": "NM",
+  "year": 2026,
+  "files": [
+   "NM-2026-bkp-1-td.json"
+  ],
+  "objectsA": 5233,
+  "objectsB": 5233,
+  "records": 4939,
+  "skipped": {
+   "历史类（专项类）": 121,
+   "物理类（专项类）": 173
+  },
+  "rowCountMatch": true,
+  "flagged": 0,
+  "notes": []
+ },
+ "issues": {}
+}

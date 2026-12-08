@@ -10,7 +10,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { openPdf, pageGlyphs, pageRules, cellsByRules, rowsByAnchors, textBlocks } from './pdf-table-tools.mjs';
+import { openPdf, pageGlyphs, pageRules, cellsByRules, rowsByAnchors, textBlocks, columnsFromText, joinGlyphs } from './pdf-table-tools.mjs';
 
 const int = s => (/^\d+$/.test(s || '') ? Number(s) : null);
 
@@ -45,7 +45,50 @@ const js = year => ({
     },
     id: (d, file) => `JS-${year}-bk-${file.track === '历史类' ? 'ls' : 'wl'}-${d.institutionCode}-${d.programCode}`,
 });
-const PROFILES = { 'GD-2026': gd(2026), 'GD-2025': gd(2025), 'JS-2026': js(2026), 'JS-2025': js(2025) };
+// 重庆：院校代号 | 院校名称 | 专业代号 | 专业名称 | 投档最低分 | 同分排序项（语数之和、语数最高、外语、首选科目）。按院校+专业投档，没有位次。
+// 专业名称太长时在格内折成两行。方法 A 不按表头认领，而是用本页数据文字之间的空白竖带切列（textColumns），与表格线无关。
+const cq = year => ({
+    province: 'CQ', provinceName: '重庆', year, unit: '院校+专业', batch: '本科批平行志愿',
+    files: { [`CQ-${year}-bk-lishi.pdf`]: { track: '历史类' }, [`CQ-${year}-bk-wuli.pdf`]: { track: '物理类' } },
+    header: ['院校', '院校名称', '专业', '名称', '低分', '之和', '最高', '外语', '科目'],
+    fields: ['institutionCode', 'institutionName', 'programCode', 'programName', 'minScore', 't1', 't2', 't3', 't4'],
+    seq: 4, anchorRe: /^\d{3}[0-9A-Z]$/, maxDist: 12, textColumns: true, // 院校代号有“130D”这样带字母的；长专业名称最多折成三行
+    derive: f => ({ institutionCode: f.institutionCode, institutionName: f.institutionName, programCode: f.programCode, programName: f.programName, minScore: int(f.minScore), minRank: null,
+      ok: /^[0-9A-Z]{3}$/.test(f.programCode) && Boolean(f.programName),
+      extra: { tiebreak: { 语数之和: f.t1, 语数最高: f.t2, 外语: f.t3, 首选科目: f.t4 } } }),
+    id: (d, file) => `CQ-${year}-bk-${file.track === '历史类' ? 'ls' : 'wl'}-${d.institutionCode}-${d.programCode}`,
+});
+const PROFILES = { 'GD-2026': gd(2026), 'GD-2025': gd(2025), 'JS-2026': js(2026), 'JS-2025': js(2025), 'CQ-2026': cq(2026), 'CQ-2025': cq(2025) };
+
+/**
+ * 方法 A 的切行（textColumns 规则用）：院校代号所在的文字行是锚点，其余文字行（折行）归最近的锚点。
+ * 重庆 2025 年表里三行的专业名称行距和表格行距一样，最上、最下一行离本条和相邻一条的锚点一样远（相差不到 2pt）：
+ * 这时按“代号在格子里上下居中”判断——上方锚点下方已认领的折行还少于它上方的折行，就归上方锚点，否则归下方锚点。
+ * 跨页被切开的格子（上下不对称）离得近的一边明显更近，不受影响。离所有锚点都超过 maxDist 的行（页脚等）丢弃。
+ */
+function rowsBySymmetry(glyphs, anchorCol, anchorRe, note, { lineTol = 2, maxDist = 15 } = {}) {
+  const lines = [];
+  for (const g of [...glyphs].sort((a, b) => b.y - a.y)) {
+    const line = lines.find(l => Math.abs(l.y - g.y) <= lineTol);
+    if (line) line.items.push(g); else lines.push({ y: g.y, items: [g] });
+  }
+  lines.sort((a, b) => b.y - a.y);
+  const isAnchor = lines.map(l => anchorRe.test(joinGlyphs(l.items.filter(g => g.cx >= anchorCol[0] && g.cx <= anchorCol[1]))));
+  const rows = [];
+  lines.forEach((l, i) => { if (isAnchor[i]) rows.push({ y: l.y, glyphs: [...l.items], above: 0, below: 0 }); });
+  let k = -1; // 上方最近的锚点序号
+  lines.forEach((l, i) => {
+    if (isAnchor[i]) { k++; return; }
+    const U = rows[k], L = rows[k + 1];
+    const dU = U ? U.y - l.y : Infinity, dL = L ? l.y - L.y : Infinity;
+    if (Math.min(dU, dL) > maxDist) return;
+    let toU;
+    if (dU + 2 < dL) toU = true; else if (dL + 2 < dU) toU = false;
+    else { toU = U.below < U.above; note(`${(toU ? U : L).glyphs.map(g => g.str).join('').slice(0, 12)}… 的折行离上下两条一样远，按上下对称归入`); }
+    if (toU) { U.glyphs.push(...l.items); U.below++; } else { L.glyphs.push(...l.items); L.above++; }
+  });
+  return rows;
+}
 
 const [profileName, sourcesPath, outRecords, outCheck, ...pdfs] = process.argv.slice(2);
 const P = PROFILES[profileName];
@@ -80,11 +123,23 @@ for (const pdf of pdfs) {
     const all = await pageGlyphs(page);
     // 标题和表头在第一条数据行之上：找到院校代号列里最上面的一个代号，去掉它上方的文字
     const anchorsY = all.filter(g => g.cx >= hdr[0].x0 - 6 && g.cx <= hdr[0].x1 + 6 && P.anchorRe.test(g.str.trim())).map(g => g.y);
-    const top = anchorsY.length ? Math.max(...anchorsY) + P.maxDist : Infinity;
+    // textColumns（重庆）：每页表头位置相同，直接切在第 1 页表头最下一行文字之下
+    const top = P.textColumns ? Math.min(...hdr.filter(h => Math.abs(h.y - hdr[0].y) < 40).map(h => h.y)) - 2 : anchorsY.length ? Math.max(...anchorsY) + P.maxDist : Infinity;
     const glyphs = all.filter(g => g.y <= top);
     // ---- 方法 A ----
     const rowsA = [];
-    for (const row of rowsByAnchors(glyphs, [hdr[0].x0 - 6, hdr[0].x1 + 6], { maxDist: P.maxDist })) {
+    const anchored = P.textColumns ? rowsBySymmetry(glyphs, [hdr[0].x0 - 6, hdr[0].x1 + 6], P.anchorRe, msg => notes.push(`A ${name} 第${p}页 ${msg}`))
+      : rowsByAnchors(glyphs, [hdr[0].x0 - 6, hdr[0].x1 + 6], { maxDist: P.maxDist });
+    if (P.textColumns) {
+      // 只用归到各条记录的文字（不含页眉页脚）找列间空白带
+      const cols = anchored.length ? columnsFromText(anchored.flatMap(r => r.glyphs), { minGap: 3 }) : [];
+      if (anchored.length && cols.length !== P.fields.length + 1) throw new Error(`${name} 第${p}页方法 A 由文字空白切出 ${cols.length - 1} 列，不是 ${P.fields.length} 列`);
+      for (const row of anchored) {
+        const f = Object.fromEntries(P.fields.map((k, i) => [k, joinGlyphs(row.glyphs.filter(g => g.cx > cols[i] && g.cx < cols[i + 1]))]));
+        if (P.anchorRe.test(f[P.fields[0]])) rowsA.push(f);
+      }
+    }
+    for (const row of P.textColumns ? [] : anchored) {
       const blocks = textBlocks(row.glyphs, { gap: 3 });
       let i = 0;
       const f = Object.fromEntries(P.fields.map(k => [k, '']));
@@ -124,7 +179,7 @@ for (const pdf of pdfs) {
         recordId: id,
         scope: { provinceCode: P.province, provinceName: P.provinceName, year: P.year, batch: P.batch, track: fileCfg.track, unit: P.unit },
         institution: { code: d.institutionCode, name: d.institutionName },
-        program: { code: d.programCode, name: `${d.programCode}专业组`, requirement: d.requirement ?? null },
+        program: { code: d.programCode, name: d.programName || `${d.programCode}专业组`, requirement: d.requirement ?? null },
         admission: { minScore: d.minScore, minRank: d.minRank, planCount: d.planCount ?? null, ...(d.filledCount != null ? { filledCount: d.filledCount } : {}), ...(d.other ? { otherRequirement: d.other } : {}),...(d.extra ? { extra: d.extra } : {}) },
         source: { url: source.url, publisher: source.publisher, title: source.title, published: source.published, fileSha256: source.sha256, sourcePage: p, locator: `《${source.title}》PDF第${p}页第${r + 1}行`, checkedAt: new Date().toISOString().slice(0, 10), status: 'machine_checked' },
       });

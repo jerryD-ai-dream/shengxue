@@ -27,6 +27,14 @@ export const ADMISSION_PROVINCES = {
   BJ: { name: '北京', dataYear: 2026, prevYear: 2025, batch: '本科普通批', unit: '院校专业组', volunteers: 30 },
   LN: { name: '辽宁', dataYear: 2026, prevYear: 2025, batch: '普通类本科批', unit: '院校+专业', volunteers: null },
   FJ: { name: '福建', dataYear: 2026, prevYear: null, batch: '普通类本科批', unit: '院校专业组', volunteers: null },
+  // 2026-12 第二批：官方投档表 + 一分一段表都能拿到原件的省份（湖南、广西、海南只有 2026 年配套的一分一段表）
+  HL: { name: '黑龙江', dataYear: 2026, prevYear: 2025, batch: '普通本科批', unit: '院校专业组', volunteers: null },
+  HN: { name: '湖南', dataYear: 2026, prevYear: null, batch: '本科批(普通类)第一次投档', unit: '院校专业组', volunteers: null },
+  NM: { name: '内蒙古', dataYear: 2026, prevYear: 2025, batch: '本科批第一次投档', unit: '院校专业组', volunteers: null },
+  GX: { name: '广西', dataYear: 2026, prevYear: null, batch: '本科普通批', unit: '院校专业组', volunteers: null },
+  CQ: { name: '重庆', dataYear: 2026, prevYear: 2025, batch: '本科批平行志愿', unit: '院校+专业', volunteers: null },
+  HI: { name: '海南', dataYear: 2026, prevYear: null, batch: '本科普通批(含少数民族班)平行志愿', unit: '院校专业组', volunteers: null },
+  AH: { name: '安徽', dataYear: 2026, prevYear: null, batch: '普通本科批', unit: '院校专业组', volunteers: null },
 };
 export const admissionOpen = provinceCode => Boolean(ADMISSION_PROVINCES[provinceCode]);
 export const BANDS = [
@@ -160,7 +168,7 @@ async function loadAdmissions(db, provinceCode) {
 
 // 专业名、院校名、选考要求括号里的说明：专项计划、中外合作、师范、校区、走读、只招男生/女生等。
 const TAGS = [
-  ['gaoxiao', /高校专项计划/, '高校专项计划'], ['difang', /地方专项计划/, '地方专项计划'],
+  ['gaoxiao', /高校专项/, '高校专项计划'], ['difang', /地方专项/, '地方专项计划'], // 湖南等省写成“第V07组(高校专项)”
   ['coop', /中外合作办学|中外合办|中外高水平|合作办学|联合培养|学分互认|双学位项目|马来西亚分校|合作项目/, '中外合作或合作办学'],
   ['teacher', /师范类|师范兼非师范|[（(]师范[）)]/, '师范类'], ['day', /走读/, '走读'], ['campus', /校区|分校/, '分校区'],
   ['male', /只招男生|（男）|\(男\)/, '只招男生'], ['female', /只招女生|（女）|\(女\)/, '只招女生'],

@@ -14,7 +14,7 @@ let localPreview = false;
 let lastReport = null; // 本页刚生成的高一报告 { id, provinceCode, examYear }，用来“只重算表格”
 // ---------- 高三：分数或位次、选考科目、预算、专项资格、愿意考虑的路径（服务器 admission-analysis.mjs 计算） ----------
 // 已接入本省官方投档表和一分一段表的省份；其他省份数据核对完再开。
-const ADMISSION_OPEN = ['SD', 'ZJ', 'HE', 'GD', 'JS', 'BJ', 'LN', 'FJ'];
+const ADMISSION_OPEN = ['SD', 'ZJ', 'HE', 'GD', 'JS', 'BJ', 'LN', 'FJ', 'HL', 'HN', 'NM', 'GX', 'CQ', 'HI', 'AH'];
 const MUNICIPALITIES = ['BJ', 'TJ', 'SH', 'CQ'];
 const ADM_SUBJECTS = ['物理', '化学', '生物', '政治', '历史', '地理'];
 const ADM_BUDGETS = [['tight', '尽量少花钱：只看公办'], ['normal', '正常学费：民办也可以看'], ['flexible', '学费高些也行：中外合作也看']];

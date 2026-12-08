@@ -1,0 +1,21 @@
+{
+ "summary": {
+  "profile": "HI-2026",
+  "province": "HI",
+  "year": 2026,
+  "files": [
+   "HI-2026-bk-toudang.xls"
+  ],
+  "sheetsA": 1,
+  "sheetsB": 1,
+  "rowsA": 2961,
+  "rowsB": 2961,
+  "cellMismatches": 0,
+  "dataRows": 2958,
+  "records": 2958,
+  "rowCountMatch": true,
+  "flagged": 0,
+  "notes": []
+ },
+ "issues": {}
+}

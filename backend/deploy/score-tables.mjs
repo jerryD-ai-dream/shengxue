@@ -121,6 +121,12 @@ export function readTable(pages, layout) {
     // OCR 常把“370—379”拆成三个词，破折号还认成“一”“乛”：分数、横线、分数三个词相连也算区间段
     const dash = row.words.findIndex((w, i) => i > 0 && i < row.words.length - 1 && /^[一乛—–\-~→－]$/.test(w.t) && /^\d{2,3}$/.test(row.words[i - 1].t) && /^\d{2,3}$/.test(row.words[i + 1].t));
     if (dash > 0) { rangeFrom = Math.max(rangeFrom ?? 0, Number(row.words[dash + 1].t)); continue; }
+    // 海南：最高分段单独一行写成“800分及以上111人”（不分列）：本段人数 = 累计人数
+    const topLine = row.words.map(w => w.t).join('').match(/^(\d{3})分及以上(\d+)人$/);
+    if (topLine) {
+      for (const role of layout.roles) if (role.startsWith('cum:')) { const track = role.split(':')[1], score = Number(topLine[1]), n = Number(topLine[2]); put(track, score, 'top', true, page.page); put(track, score, 'count', n, page.page); put(track, score, 'cum', n, page.page); }
+      continue;
+    }
     const cells = new Array(k).fill(null);
     for (const w of row.words) {
       if (!/^\d/.test(w.t)) continue;
@@ -140,7 +146,7 @@ export function readTable(pages, layout) {
       const m = scoreText && scoreText.match(SCORE_RE);
       if (!m) continue;
       const score = Number(m[1]);
-      if (score < 100 || score > 750) continue;
+      if (score < 100 || score > (layout.maxScore || 750)) continue; // 海南用标准分，满分 900
       // 最高分段：分数后面写着“以上 / 含以上 / ↑”（OCR 会把这几个字单独认成词）
       const next = row.words[row.words.findIndex(w => w.t === scoreText) + 1];
       if (m[2] || (next && /以上|↑|及/.test(next.t))) for (const role of layout.roles) if (role.startsWith('cum:')) put(role.split(':')[1], score, 'top', true, page.page);

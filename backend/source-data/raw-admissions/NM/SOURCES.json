@@ -1,0 +1,82 @@
+[
+  {
+    "file": "NM-2026-bkp-1-td.json",
+    "url": "https://www.nm.zsks.cn/26gktdlq/zdxtdzgdf_bkp_1/data/td.json",
+    "page": "https://www.nm.zsks.cn/26gktdlq/zdxtdzgdf_bkp_1/tj/tdzgzdf.html",
+    "title": "2026年普通高考本科批第一次投档最高分最低分",
+    "publisher": "内蒙古自治区教育招生考试中心",
+    "published": "2026-08-10",
+    "year": 2026,
+    "bytes": 1737669,
+    "sha256": "d0fb132fcf97783f9a8596468586560011abf269529f2c4bd45bfc836562fb79",
+    "contentType": "application/json",
+    "fetchedAt": "2026-12-07T13:45:10.138Z",
+    "publishedNote": "页面没有写发布日期，这是官网服务器上数据文件的最后修改时间（Last-Modified）"
+  },
+  {
+    "file": "NM-2025-bkp-1-td.json",
+    "url": "https://www.nm.zsks.cn/25gktdlq/zdxtdzgdf-bk-wl-qcsj-1/data/td.json",
+    "page": "https://www.nm.zsks.cn/25gktdlq/zdxtdzgdf-bk-wl-qcsj-1/tj/tdzgzdf.html",
+    "title": "2025年普通高考本科批第一次投档最高分最低分",
+    "publisher": "内蒙古自治区教育招生考试中心",
+    "published": "2025-08-11",
+    "year": 2025,
+    "bytes": 1234321,
+    "sha256": "3d416937dfae4b5c039b78e35a187fe7bd73e3a4c0f3701da8de733125433e9d",
+    "contentType": "application/json",
+    "fetchedAt": "2026-12-07T13:45:14.492Z",
+    "publishedNote": "页面没有写发布日期，这是官网服务器上数据文件的最后修改时间（Last-Modified）"
+  },
+  {
+    "file": "NM-2026-yifenyiduan-wuli.html",
+    "url": "https://www.nm.zsks.cn/fzlm/26gktj/202606/t20260624_46462.html",
+    "page": "https://www.nm.zsks.cn/fzlm/26gktj/202606/t20260624_46462.html",
+    "title": "2026年内蒙古普通高校招生考试各分数段人数统计表-物理类",
+    "publisher": "内蒙古自治区教育招生考试中心",
+    "published": "2026-06-24",
+    "year": 2026,
+    "bytes": 80888,
+    "sha256": "fe27c70886ba49833956c58c23a1f9c4003ad3d7fd3baeac2d761244781e1954",
+    "contentType": "text/html",
+    "fetchedAt": "2026-12-07T13:45:17.937Z"
+  },
+  {
+    "file": "NM-2026-yifenyiduan-lishi.html",
+    "url": "https://www.nm.zsks.cn/fzlm/26gktj/202606/t20260624_46464.html",
+    "page": "https://www.nm.zsks.cn/fzlm/26gktj/202606/t20260624_46464.html",
+    "title": "2026年内蒙古普通高校招生考试各分数段人数统计表-历史类",
+    "publisher": "内蒙古自治区教育招生考试中心",
+    "published": "2026-06-24",
+    "year": 2026,
+    "bytes": 76594,
+    "sha256": "9479d472ed9c58b94a1071b8f0174c0c56612f2e4b369185dc996c2f2b820ac1",
+    "contentType": "text/html",
+    "fetchedAt": "2026-12-07T13:45:21.134Z"
+  },
+  {
+    "file": "NM-2025-yifenyiduan-wuli.html",
+    "url": "https://www.nm.zsks.cn/fzlm/25gktj/202506/t20250624_45794.html",
+    "page": "https://www.nm.zsks.cn/fzlm/25gktj/202506/t20250624_45794.html",
+    "title": "2025年内蒙古普通高校招生考试各分数段人数统计表-物理类",
+    "publisher": "内蒙古自治区教育招生考试中心",
+    "published": "2025-06-24",
+    "year": 2025,
+    "bytes": 81056,
+    "sha256": "294882ae0fccdeedce3f418ce687d0805139d2ea3082bfe517ea9426c24ea568",
+    "contentType": "text/html",
+    "fetchedAt": "2026-12-07T13:45:24.416Z"
+  },
+  {
+    "file": "NM-2025-yifenyiduan-lishi.html",
+    "url": "https://www.nm.zsks.cn/fzlm/25gktj/202506/t20250624_45796.html",
+    "page": "https://www.nm.zsks.cn/fzlm/25gktj/202506/t20250624_45796.html",
+    "title": "2025年内蒙古普通高校招生考试各分数段人数统计表-历史类",
+    "publisher": "内蒙古自治区教育招生考试中心",
+    "published": "2025-06-24",
+    "year": 2025,
+    "bytes": 77187,
+    "sha256": "8261a212e181cd37b9ad2ca27be30f42b4cb59767ed0f5bba110dab4f221b30c",
+    "contentType": "text/html",
+    "fetchedAt": "2026-12-07T13:45:27.971Z"
+  }
+]

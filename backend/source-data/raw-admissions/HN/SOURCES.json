@@ -1,0 +1,41 @@
+[
+  {
+    "file": "HN-2026-bk-toudang.zip",
+    "url": "https://www.hneeb.cn/hnxxg/741/742/2026071901.zip",
+    "page": "https://jyt.hunan.gov.cn/jyt/sjyt/hnsjyksy/web/ksyzkzx/202607/t20260719_34029635.html",
+    "title": "湖南省2026年普通高校招生本科批(普通类)第一次投档分数线",
+    "publisher": "湖南省教育考试院",
+    "published": "2026-07-19",
+    "year": 2026,
+    "bytes": 470491,
+    "sha256": "50c775afc5814f736a545bd02b9f5ddf671430696b00be2c65012658868b4a00",
+    "contentType": "application/x-zip-compressed",
+    "fetchedAt": "2026-12-07T13:35:22.637Z"
+  },
+  {
+    "file": "HN-2026-yifenyiduan-lishi.html",
+    "url": "https://jyt.hunan.gov.cn/jyt/sjyt/hnsjyksy/web/ksyzkzx/202606/t20260625_34013108.html",
+    "page": "https://jyt.hunan.gov.cn/jyt/sjyt/hnsjyksy/web/ksyzkzx/202606/t20260625_34013108.html",
+    "title": "湖南省2026年普通高考档分1分段统计表（历史科目组合）",
+    "publisher": "湖南省教育考试院",
+    "published": "2026-06-25",
+    "year": 2026,
+    "bytes": 598622,
+    "sha256": "93e8d4dd57f7e29d8edea264a4a14c7307e1cc891862a89492261742279f93b5",
+    "contentType": "text/html",
+    "fetchedAt": "2026-12-07T13:35:24.913Z"
+  },
+  {
+    "file": "HN-2026-yifenyiduan-wuli.html",
+    "url": "https://jyt.hunan.gov.cn/jyt/sjyt/hnsjyksy/web/ksyzkzx/202606/t20260625_34013125.html",
+    "page": "https://jyt.hunan.gov.cn/jyt/sjyt/hnsjyksy/web/ksyzkzx/202606/t20260625_34013125.html",
+    "title": "湖南省2026年普通高考档分1分段统计表（物理科目组合）",
+    "publisher": "湖南省教育考试院",
+    "published": "2026-06-25",
+    "year": 2026,
+    "bytes": 637568,
+    "sha256": "437d0e929461898197f6134c579a2754e557a6a48647ea3ba1a3b95056c09fdd",
+    "contentType": "text/html",
+    "fetchedAt": "2026-12-07T13:35:35.028Z"
+  }
+]

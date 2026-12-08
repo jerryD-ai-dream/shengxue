@@ -1,0 +1,28 @@
+[
+  {
+    "file": "HI-2026-bk-toudang.xls",
+    "url": "https://ea.hainan.gov.cn/ywdt/ptgkyjszsb/202607/P020260723552145578469.xls",
+    "page": "https://ea.hainan.gov.cn/ywdt/ptgkyjszsb/202607/t20260723_4116268.html",
+    "title": "2026年海南省普通高校招生录取本科普通批(含少数民族班)平行志愿院校专业组投档最低分",
+    "publisher": "海南省考试局",
+    "published": "2026-07-23",
+    "year": 2026,
+    "bytes": 371712,
+    "sha256": "5939d0ebbfee29f511289ade5c96e267ce45d97c225dc5d41f87172b70f94aa6",
+    "contentType": "application/vnd.ms-excel",
+    "fetchedAt": "2026-12-07T14:34:17.915Z"
+  },
+  {
+    "file": "HI-2026-yifenyiduan.pdf",
+    "url": "https://ea.hainan.gov.cn/ywdt/ptgkyjszsb/202606/P020260625627884748040.pdf",
+    "page": "https://ea.hainan.gov.cn/ywdt/ptgkyjszsb/202606/t20260625_4099593.html",
+    "title": "2026年海南省普通高考普通类考生成绩分布表",
+    "publisher": "海南省考试局",
+    "published": "2026-06-25",
+    "year": 2026,
+    "bytes": 134849,
+    "sha256": "9ee71c71ebd8c6a1641b2465fd5eff21707a9fd42306d04b219ea2aa8bca062c",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-07T14:34:20.345Z"
+  }
+]

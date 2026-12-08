@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 
 const require = createRequire((process.env.SHEETJS_DIR || (console.error('请设置环境变量 SHEETJS_DIR，指向装有 xlsx（SheetJS）的目录'), process.exit(2))).replace(/\/?$/, '/'));
 const XLSX = require('xlsx');
@@ -83,6 +84,69 @@ PROFILES['LN-2026'] = { ...PROFILES['HE-2026'], province: 'LN', provinceName: '�
   id: f => `LN-2026-bk-${f.track === '历史类' ? 'ls' : 'wl'}-${f.institutionCode}-${f.programCode}` };
 PROFILES['LN-2025'] = { ...PROFILES['LN-2026'], year: 2025, id: f => `LN-2025-bk-${f.track === '历史类' ? 'ls' : 'wl'}-${f.institutionCode}-${f.programCode}` };
 
+// 黑龙江：科类 | 院校代号 | 院校名称 | 专业组代号 | 专业组名称 | 投档分数 | 语数之和 | 语数最高 | 外语 | 首选科目 | 再选最高 | 再选次高。
+// 专业组名称里写了再选科目要求，例如“北京大学物理类第008组(化学)国家专项计划”；投档分数为空的是控制线上没有投档考生的组（同分排序项全是 0）。
+PROFILES['HL-2026'] = {
+  province: 'HL', provinceName: '黑龙江', year: 2026, batch: '普通本科批', unit: '院校专业组',
+  row(c) {
+    const [kl, ic, iname, gc, gname, score, t1, t2, t3, t4, t5, t6] = c.map(cleanText);
+    if (!/^(物理|历史)类$/.test(kl) || !/^\d{4}$/.test(ic) || !/^\d{3}$/.test(gc)) return null;
+    const m = gname.match(/第\d{3}组[(（]([^)）]*)[)）]/);
+    const extraFlags = [];
+    if (!m) extraFlags.push('专业组名称里没有读到再选科目要求');
+    if (!score) extraFlags.push('投档分数为空（控制线上没有投档考生）');
+    return { track: kl, institutionCode: ic, institutionName: iname, programCode: gc, programName: gname, requirement: m ? m[1] : null, minScore: int(score), minRank: null, rawRank: score, extraFlags,
+      extra: { tiebreak: { 语数之和: t1, 语数最高: t2, 外语: t3, 首选科目: t4, 再选最高: t5, 再选次高: t6 } } };
+  },
+  id: f => `HL-2026-bk-${f.track === '历史类' ? 'ls' : 'wl'}-${f.institutionCode}-${f.programCode}`,
+};
+PROFILES['HL-2025'] = { ...PROFILES['HL-2026'], year: 2025, id: f => `HL-2025-bk-${f.track === '历史类' ? 'ls' : 'wl'}-${f.institutionCode}-${f.programCode}` };
+
+// 湖南：科类 | 院校代号 | 院校名称 | 专业组编号 | 专业组名称 | 投档线 | 语数之和 | 语数最高 | 外语 | 首选科目 | 再选最高 | 再选次高 | 志愿序号 | 备注。
+// 官网给的是 zip（里面一个 xlsx）。专业组名称只有“第105组”“第310组(国家专项)”，没有写再选科目；投档线为空的是线上生源不足。
+PROFILES['HN-2026'] = {
+  province: 'HN', provinceName: '湖南', year: 2026, batch: '本科批(普通类)第一次投档', unit: '院校专业组',
+  row(c) {
+    const [kl, ic, iname, gc, gname, score, t1, t2, t3, t4, t5, t6, t7, remark] = c.map(cleanText);
+    const tm = kl.match(/^普通类\(首选(物理|历史)\)$/);
+    if (!tm || !/^\d{4}$/.test(ic) || !/^[0-9A-Z]{3}$/.test(gc)) return null;
+    const extraFlags = score ? [] : ['投档线为空（官方表说明：该院校专业组线上生源不足）'];
+    return { track: tm[1] + '类', institutionCode: ic, institutionName: iname, programCode: gc, programName: gname, minScore: int(score), minRank: null, rawRank: score, other: remark, extraFlags,
+      extra: { tiebreak: { 语数之和: t1, 语数最高: t2, 外语: t3, 首选科目: t4, 再选最高: t5, 再选次高: t6, 志愿序号: t7 } } };
+  },
+  id: f => `HN-2026-bk-${f.track === '历史类' ? 'ls' : 'wl'}-${f.institutionCode}-${f.programCode}`,
+};
+
+// 海南（3+3，综合）：院校专业组代码（6 位 = 院校 4 位 + 组 2 位）| 院校专业组名称（如“北京大学(03)”）| 投档最低分（标准分）| 科目要求。
+// 官方表注：4 物理、5 化学、6 生物、7 思想政治、8 历史、9 地理，000 不提选考科目；两位以上数字从大到小排表示几门都须选考，
+// 从小到大排表示选考其中一门即可。2026 年表里只有单科、从大到小和 000 三种。
+const HI_SUBJECT = { 4: '物理', 5: '化学', 6: '生物', 7: '思想政治', 8: '历史', 9: '地理' };
+function hiRequirement(code) {
+  if (code === '000') return '不限';
+  if (!/^[4-9]{1,3}$/.test(code)) return null;
+  const ds = [...code].map(Number);
+  const names = [...ds].sort((a, b) => a - b).map(d => HI_SUBJECT[d]);
+  if (ds.length === 1) return names[0];
+  const desc = ds.every((d, i) => i === 0 || ds[i - 1] > d), asc = ds.every((d, i) => i === 0 || ds[i - 1] < d);
+  const join = w => names.slice(0, -1).join('、') + w + names.at(-1); // 物理、化学和生物
+  return desc ? join('和') : asc ? join('或') : null;
+}
+PROFILES['HI-2026'] = {
+  province: 'HI', provinceName: '海南', year: 2026, batch: '本科普通批(含少数民族班)平行志愿', unit: '院校专业组',
+  row(c) {
+    const [code, name, score, req] = c.map(cleanText);
+    if (!/^\d{6}$/.test(code)) return null;
+    const m = name.match(/^(.+)\((\d{2})\)$/);
+    const requirement = hiRequirement(req);
+    const extraFlags = [];
+    if (!m || m[2] !== code.slice(4)) extraFlags.push(`院校专业组名称“${name}”末尾的组号与代码 ${code} 对不上`);
+    if (!requirement) extraFlags.push(`科目要求代码“${req}”无法按官方表注解读`);
+    return { track: '综合', institutionCode: code.slice(0, 4), institutionName: m ? m[1] : name, programCode: code.slice(4), programName: `${code.slice(4)}专业组`, requirement, minScore: int(score), minRank: null, rawRank: score, extraFlags,
+      extra: { requirementCode: req } };
+  },
+  id: f => `HI-2026-bk-${f.institutionCode}-${f.programCode}`,
+};
+
 const [profileName, sourcesPath, outRecords, outCheck, ...pairs] = process.argv.slice(2);
 const P = PROFILES[profileName];
 if (!P || !outCheck || pairs.length < 2 || pairs.length % 2) { console.error('用法：extract-admissions-xls.mjs <规则名> <SOURCES.json> <records.json> <dualcheck.json> <xls> <excel-dump.json> [...]'); process.exit(1); }
@@ -100,7 +164,8 @@ for (let k = 0; k < pairs.length; k += 2) {
   const [file, copy] = pairs[k].split('@'), dumpFile = pairs[k + 1];
   const source = sources.find(s => s.file === path.basename(file));
   if (!source) throw new Error('SOURCES.json 里没有这个文件：' + file);
-  if (copy) notes.push(`${source.file}：原件是加密工作簿，方法 A 读的是 Excel 另存的解密副本（方法 B 直接用 Excel 读原件）`);
+  if (copy && /\.zip$/i.test(file)) notes.push(`${source.file}：原件是 zip，里面只有一个工作簿 ${path.basename(copy)}（SHA-256 ${createHash('sha256').update(fs.readFileSync(copy)).digest('hex')}），方法 A、B 都读这个工作簿`);
+  else if (copy) notes.push(`${source.file}：原件是加密工作簿，方法 A 读的是 Excel 另存的解密副本（方法 B 直接用 Excel 读原件）`);
   const wb = XLSX.readFile(copy || file);
   const dump = JSON.parse(fs.readFileSync(dumpFile, 'utf8').replace(/^\uFEFF/, ''));
   const sheetsB = Array.isArray(dump.sheets) ? dump.sheets : [dump.sheets];

@@ -1,0 +1,21 @@
+{
+ "summary": {
+  "profile": "NM-2025",
+  "province": "NM",
+  "year": 2025,
+  "files": [
+   "NM-2025-bkp-1-td.json"
+  ],
+  "objectsA": 3976,
+  "objectsB": 3976,
+  "records": 3749,
+  "skipped": {
+   "历史类(专项类)": 94,
+   "物理类(专项类)": 133
+  },
+  "rowCountMatch": true,
+  "flagged": 0,
+  "notes": []
+ },
+ "issues": {}
+}

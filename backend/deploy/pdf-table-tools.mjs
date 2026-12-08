@@ -27,7 +27,8 @@ export async function openPdf(file) {
 /** 页面上所有非空字（或文字块），带中心点坐标。 */
 export async function pageGlyphs(page) {
   const tc = await page.getTextContent();
-  return tc.items.filter(it => it.str.trim()).map(it => {
+  // 斜着的字（如重庆投档表 45° 的“重庆市教育考试院”水印）不是表格内容，按水平文字算中心点会落进某个格子，一律去掉
+  return tc.items.filter(it => it.str.trim() && Math.abs(it.transform[1]) < 0.01 && Math.abs(it.transform[2]) < 0.01).map(it => {
     const x = it.transform[4], y = it.transform[5], h = Math.abs(it.transform[3]) || it.height || 8;
     return { str: it.str, x, y, w: it.width, h, cx: x + it.width / 2, cy: y + h * 0.35 };
   });
@@ -173,14 +174,14 @@ export function textBlocks(glyphs, { gap = 2.5, lineTol = 2 } = {}) {
 }
 
 /** 方法 A 的切行：序号列（x 在 anchorCol 内）里是整数的文字行是锚点，其余字归最近的锚点。 */
-export function rowsByAnchors(glyphs, anchorCol, { lineTol = 2, maxDist = 14 } = {}) {
+export function rowsByAnchors(glyphs, anchorCol, { lineTol = 2, maxDist = 14, anchorRe = /^\d+$/ } = {}) { // anchorRe：重庆有“130D”这样带字母的院校代号
   const lines = [];
   for (const g of [...glyphs].sort((a, b) => b.y - a.y)) {
     const line = lines.find(l => Math.abs(l.y - g.y) <= lineTol);
     if (line) line.items.push(g); else lines.push({ y: g.y, items: [g] });
   }
-  const anchors = lines.map(l => ({ y: l.y, seq: joinGlyphs(l.items.filter(g => g.cx >= anchorCol[0] && g.cx <= anchorCol[1])) })).filter(a => /^\d+$/.test(a.seq));
-  const rows = anchors.map(a => ({ y: a.y, seq: Number(a.seq), glyphs: [] }));
+  const anchors = lines.map(l => ({ y: l.y, seq: joinGlyphs(l.items.filter(g => g.cx >= anchorCol[0] && g.cx <= anchorCol[1])) })).filter(a => anchorRe.test(a.seq));
+  const rows = anchors.map(a => ({ y: a.y, seq: /^\d+$/.test(a.seq) ? Number(a.seq) : a.seq, glyphs: [] }));
   if (!rows.length) return rows;
   for (const l of lines) {
     let best = null, d = Infinity;

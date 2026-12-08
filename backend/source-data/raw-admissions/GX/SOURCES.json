@@ -1,0 +1,54 @@
+[
+  {
+    "file": "GX-2026-bk-wuli.html",
+    "url": "https://www.gxeea.cn/view/content_624_33107.htm",
+    "page": "https://www.gxeea.cn/view/content_624_33107.htm",
+    "title": "2026年本科普通批院校专业组投档最低分数线（首选物理科目组）",
+    "publisher": "广西壮族自治区招生考试院",
+    "published": "2026-07-18",
+    "year": 2026,
+    "bytes": 1661136,
+    "sha256": "b7b7f3534ffd33458f46f42c4639d4b9b588d7799741326f113f9566d5560820",
+    "contentType": "text/html",
+    "fetchedAt": "2026-12-07T14:09:33.902Z"
+  },
+  {
+    "file": "GX-2026-bk-lishi.html",
+    "url": "https://www.gxeea.cn/view/content_624_33106.htm",
+    "page": "https://www.gxeea.cn/view/content_624_33106.htm",
+    "title": "2026年本科普通批院校专业组投档最低分数线（首选历史科目组）",
+    "publisher": "广西壮族自治区招生考试院",
+    "published": "2026-07-18",
+    "year": 2026,
+    "bytes": 726561,
+    "sha256": "41328e51288ba14955f435ecfa92a1cb9c68feddbb49d95e05fa014ac37042bf",
+    "contentType": "text/html",
+    "fetchedAt": "2026-12-07T14:09:36.781Z"
+  },
+  {
+    "file": "GX-2026-yifenyiduan-wuli.html",
+    "url": "https://www.gxeea.cn/2026yfyd/yifenyidang/2026_yifenyidang_wuli_qg.html",
+    "page": "https://www.gxeea.cn/view/content_722_32896.htm",
+    "title": "2026年一分一档表：物理类一分一档表（总分=总成绩+全国性加分）",
+    "publisher": "广西壮族自治区招生考试院",
+    "published": "2026-06-25",
+    "year": 2026,
+    "bytes": 144050,
+    "sha256": "c93fa4618a661ddd273afff956c2550dcb5c20abe45d8870c12dc8599d8467a6",
+    "contentType": "text/html",
+    "fetchedAt": "2026-12-07T14:09:38.681Z"
+  },
+  {
+    "file": "GX-2026-yifenyiduan-lishi.html",
+    "url": "https://www.gxeea.cn/2026yfyd/yifenyidang/2026_yifenyidang_lishi_qg.html",
+    "page": "https://www.gxeea.cn/view/content_722_32896.htm",
+    "title": "2026年一分一档表：历史类一分一档表（总分=总成绩+全国性加分）",
+    "publisher": "广西壮族自治区招生考试院",
+    "published": "2026-06-25",
+    "year": 2026,
+    "bytes": 135767,
+    "sha256": "031575cd5db4f058383dc52db43d7aa4ea7a6048a0447e7c744cfdec18c44a26",
+    "contentType": "text/html",
+    "fetchedAt": "2026-12-07T14:09:39.723Z"
+  }
+]

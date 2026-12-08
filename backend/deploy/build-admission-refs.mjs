@@ -78,6 +78,89 @@ for (const year of [2025, 2026]) {
   report.checks.push(`${file}：两种读法逐格一致；${data.length} 个分数段（${data[0][0]}–${data.at(-1)[0]}），累计人数逐行连续。`);
 }
 
+// ---- 其他省份的 xls 一分一段表（一张表一个科类：分数 | 本段人数 | 累计人数，第一行是“X以上 / X及以上”的合计段） ----
+// needDown 同下方 OTHER_TABLES：该省该年该科类投档表里最低的投档最低分，表必须覆盖到这里。
+const XLS_TABLES = [
+  { p: 'HL', year: 2026, track: '物理', file: 'HL-2026-yifenyiduan-wuli.xls', needDown: 292 },
+  { p: 'HL', year: 2026, track: '历史', file: 'HL-2026-yifenyiduan-lishi.xls', needDown: 361 },
+  { p: 'HL', year: 2025, track: '物理', file: 'HL-2025-yifenyiduan-wuli.xls', needDown: 356 },
+  { p: 'HL', year: 2025, track: '历史', file: 'HL-2025-yifenyiduan-lishi.xls', needDown: 356 },
+  // 湖南：公告页正文表格；第一行（694 / 667 分）的累计含更高分的考生。官网没有找到 2025 年的表，湖南只接 2026 年。
+  { p: 'HN', year: 2026, track: '物理', file: 'HN-2026-yifenyiduan-wuli.html', needDown: 383 },
+  { p: 'HN', year: 2026, track: '历史', file: 'HN-2026-yifenyiduan-lishi.html', needDown: 418 },
+  // 内蒙古：公告页正文表格，只有“分数 累计人数”两列；只统计普通类考生（不含原民族语言授课的专项类考生，投档表里这些科类没有入库）。
+  { p: 'NM', year: 2026, track: '物理', file: 'NM-2026-yifenyiduan-wuli.html', cols: 2, needDown: 363 },
+  { p: 'NM', year: 2026, track: '历史', file: 'NM-2026-yifenyiduan-lishi.html', cols: 2, needDown: 397 },
+  { p: 'NM', year: 2025, track: '物理', file: 'NM-2025-yifenyiduan-wuli.html', cols: 2, needDown: 375 },
+  { p: 'NM', year: 2025, track: '历史', file: 'NM-2025-yifenyiduan-lishi.html', cols: 2, needDown: 413 },
+  // 广西：官网“2026年一分一档表”里的“总分=总成绩+全国性加分”那张（另一张加上地方性加分，不用）；四列“总分 人数 累计人数 名次”，取前三列。
+  // 官方说明人数、累计人数、名次都不含已确定录取的考生。官网没有找到 2025 年的表，广西只接 2026 年。
+  { p: 'GX', year: 2026, track: '物理', file: 'GX-2026-yifenyiduan-wuli.html', width: 4, needDown: 368 },
+  { p: 'GX', year: 2026, track: '历史', file: 'GX-2026-yifenyiduan-lishi.html', width: 4, needDown: 398 },
+  // 重庆：官网“各类考生分数段表”里的“物理/历史类含加分一分段表”（网页），第一行“××及以上”合并两格
+  { p: 'CQ', year: 2026, track: '物理', file: 'CQ-2026-yifenyiduan-wuli.html', topSpan: true, needDown: 406 },
+  { p: 'CQ', year: 2026, track: '历史', file: 'CQ-2026-yifenyiduan-lishi.html', topSpan: true, needDown: 403 },
+  { p: 'CQ', year: 2025, track: '物理', file: 'CQ-2025-yifenyiduan-wuli.html', topSpan: true, needDown: 425 },
+  { p: 'CQ', year: 2025, track: '历史', file: 'CQ-2025-yifenyiduan-lishi.html', topSpan: true, needDown: 380 },
+];
+// 网页版一分一段表（官网公告正文就是表格，保存的是公告页 HTML）：
+//   方法 A 按 <tr>/<td> 切行切格；方法 B 不看表格标签，把全部标签去掉后按文字顺序读“分数 本段人数 累计人数”三元组。两种读出的行必须完全一样。
+// 内蒙古的表只有“分数 累计人数”两列：cols = 2。
+// 重庆的表第一行是“684及以上”合并两格（colspan=2）后直接跟累计人数：topSpan 时这一行读成 [分数, 累计, 累计]（本段人数即累计人数）。
+function readHtmlBoth(path, cols = 3, width = cols, topSpan = false) { // width：表格实际列数（广西多一列“名次”，只取前 cols 列）
+  const html = fs.readFileSync(path, 'utf8');
+  const text = s => s.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  const scoreCell = /^\d{2,3}(以上|及以上)?$/, num = x => /^\d+$/.test(x);
+  const A = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map(m => [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(c => text(c[1])))
+    .map(r => (topSpan && r.length === 2 && /以上$/.test(r[0]) && num(r[1]) ? [r[0], r[1], r[1]] : r))
+    .filter(r => r.length >= cols && scoreCell.test(r[0]) && r.slice(1, cols).every(num)).map(r => r.slice(0, cols));
+  const body = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ');
+  const tokens = body.split(/\s+/).filter(Boolean);
+  const B = [];
+  for (let i = 0; i + width - 1 < tokens.length; i++) if (topSpan && !B.length && /^\d{2,3}(以上|及以上)$/.test(tokens[i]) && num(tokens[i + 1] || '')) { B.push([tokens[i], tokens[i + 1], tokens[i + 1]].slice(0, cols)); i += 1; }
+  else if (scoreCell.test(tokens[i]) && tokens.slice(i + 1, i + width).every(num) && (!B.length || Number(tokens[i].replace(/\D/g, '')) < Number(B.at(-1)[0].replace(/\D/g, '')))) { B.push(tokens.slice(i, i + cols)); i += width - 1; }
+  const issues = [];
+  if (A.length !== B.length) issues.push(`行数不同 ${A.length} / ${B.length}`);
+  for (let r = 0; r < Math.max(A.length, B.length); r++) if ((A[r] || []).join('|') !== (B[r] || []).join('|')) { issues.push(`第${r + 1}个数据行：${(A[r] || []).join('|')} / ${(B[r] || []).join('|')}`); if (issues.length > 20) break; }
+  return { sheets: [{ name: 'html', rows: A }], issues };
+}
+for (const t of XLS_TABLES) {
+  const dir = 'source-data/raw-admissions/' + t.p;
+  const src = sources(dir).find(item => item.file === t.file) || fail(`${t.p}/SOURCES.json 里没有 ${t.file}`);
+  const path = root + dir + '/' + t.file;
+  if (sha(path) !== src.sha256) fail(`${t.file} 的哈希与 SOURCES.json 不一致`);
+  const html = /\.html?$/.test(t.file);
+  const { sheets, issues } = html ? readHtmlBoth(path, t.cols || 3, t.width || t.cols || 3, t.topSpan) : readBoth(path);
+  if (issues.length) fail(`${t.file} 两种读法不一致：\n${issues.slice(0, 20).join('\n')}`);
+  const rows = sheets[0].rows;
+  const data = [];
+  let prev = null, gaps = 0;
+  rows.forEach((row, index) => {
+    const m = (row[0] || '').match(/^(\d{2,3})(以上|及以上)?$/);
+    if (!m) return;
+    if (m[2] && prev) fail(`${t.file} 第${index + 1}行：“以上”合计段不在第一行`);
+    const score = Number(m[1]), cumulative = Number(row[(t.cols || 3) - 1]);
+    // 两列的表没有本段人数：只能核对分数递减、累计人数递增
+    const count = t.cols === 2 ? cumulative - (prev ? prev.cumulative : 0) : Number(row[1]);
+    if (t.cols === 2 && prev && cumulative <= prev.cumulative) fail(`${t.file} 第${index + 1}行累计人数没有增加`);
+    if (!Number.isInteger(count) || !Number.isInteger(cumulative)) fail(`${t.file} 第${index + 1}行数字异常`);
+    if (prev && (prev.score <= score || prev.cumulative + count !== cumulative)) fail(`${t.file} 第${index + 1}行累计人数对不上`);
+    if (!prev && count > cumulative) fail(`${t.file} 第一行异常`);
+    // 黑龙江的表不列没有考生的分数（例如 665 下面直接是 663）：中间的分数累计人数和上一行相同，补上并指向上一行
+    if (prev) for (let s = prev.score - 1; s > score; s--) { data.push([s, prev.cumulative, prev.row]); gaps++; }
+    prev = { score, cumulative, row: index + 1 };
+    data.push([score, cumulative, index + 1]);
+  });
+  if (data.length < 50) fail(`${t.file} 只读到 ${data.length} 个分数段`);
+  if (t.needDown && data.at(-1)[0] > t.needDown) fail(`${t.file}：只到 ${data.at(-1)[0]} 分，投档表最低分是 ${t.needDown} 分`);
+  ((scoreTables[t.p] ||= {})[t.year] ||= {})[t.track] = {
+    source: { url: src.url, page: src.page, title: src.title, publisher: src.publisher, published: src.published, sha256: src.sha256 },
+    top: data[0][0], bottom: data.at(-1)[0], rowLabel: '行', rows: data,
+  };
+  report.generatedFrom.push({ file: t.file, track: t.track, sha256: src.sha256, rows: data.length });
+  report.checks.push(`${t.file} ${t.track}：${html ? "表格标签和纯文字两种读法逐行一致" : "两种读法逐格一致"}；${data.length} 个分数段（${data[0][0]}–${data.at(-1)[0]}），累计人数逐行连续${t.cols === 2 ? "（原表只有累计人数一列，核对的是分数递减、累计人数递增）" : "" }${gaps ? `（${gaps} 个分数没有考生、原表不列，按上一行累计补齐）` : ''}${t.needDown ? `，覆盖投档最低分 ${t.needDown}` : ''}。`);
+}
+
 // ---- 其他省份的一分一段表（PDF / 图片） ----
 // needDown：该省该年该科类投档表里最低的投档最低分（2026-12 入库数据），表必须覆盖到这里，否则投档分没法折算位次。
 // 只用来换算孩子分数的表（投档表本身给了位次）写 needDown: null。
@@ -97,6 +180,11 @@ const OTHER_TABLES = [
   { p: 'LN', year: 2026, file: 'LN-2026-yifenyiduan-lishi.pdf', kind: 'pdf', layout: { groups: 4, roles: ['score', 'count:历史', 'cum:历史'] }, needDown: { 历史: 413 } },
   { p: 'LN', year: 2025, file: 'LN-2025-yifenyiduan-wuli.pdf', kind: 'pdf', layout: { groups: 4, roles: ['score', 'count:物理', 'cum:物理'] }, needDown: { 物理: 367 } },
   { p: 'LN', year: 2025, file: 'LN-2025-yifenyiduan-lishi.pdf', kind: 'pdf', layout: { groups: 4, roles: ['score', 'count:历史', 'cum:历史'] }, needDown: { 历史: 429 } },
+  // 海南（3+3，标准分满分 900）：《普通类考生成绩分布表》第 1 组“全体考生”的人数、累计，后面 6 组是选考各科的考生（不用）。
+  // 最高分段单独一行“800分及以上111人”。
+  { p: 'AH', year: 2026, file: 'AH-2026-yifenyiduan.pdf', kind: 'pdf', pages: [1, 3], layout: { groups: 5, roles: ['score', 'count:历史', 'cum:历史'] }, needDown: null },
+  { p: 'AH', year: 2026, file: 'AH-2026-yifenyiduan.pdf', kind: 'pdf', pages: [4, 6], layout: { groups: 5, roles: ['score', 'count:物理', 'cum:物理'] }, needDown: null },
+  { p: 'HI', year: 2026, file: 'HI-2026-yifenyiduan.pdf', kind: 'pdf', layout: { groups: 1, maxScore: 900, roles: ['score', 'count:综合', 'cum:综合', ...Array(12).fill('skip')] }, needDown: { 综合: 479 } },
   // 福建：每科 4 张图；最高一行（685 / 668 分）的累计含更高分的考生，不写“以上”。投档最低分不会低于本科批控制线 446 / 458。
   { p: 'FJ', year: 2026, files: [1, 2, 3, 4].map(i => `FJ-2026-yifenyiduan-wuli-${i}.jpg`), kind: 'scan', topIsHighest: true, layout: { groups: 3, roles: ['score', 'count:物理', 'cum:物理'] }, needDown: { 物理: 446 } },
   { p: 'FJ', year: 2026, files: [1, 2, 3, 4].map(i => `FJ-2026-yifenyiduan-lishi-${i}.jpg`), kind: 'scan', topIsHighest: true, layout: { groups: 3, roles: ['score', 'count:历史', 'cum:历史'] }, needDown: { 历史: 458 } },
@@ -114,8 +202,10 @@ for (const t of OTHER_TABLES) {
   const src = srcs[0];
   const ocrOf = (file, lang) => { const f = root + dir + '/' + file.replace(/\.(pdf|jpg|png)$/, `.ocr-${lang}.json`); return fs.existsSync(f) ? wordsFromOcr(f) : fail(`缺少 OCR 结果 ${f}（用 deploy/ocr-table.ps1 生成）`); };
   const ocr = lang => files.flatMap((file, i) => ocrOf(file, lang).map(page => ({ ...page, page: files.length > 1 ? i + 1 : page.page })));
-  const pagesA = t.kind === 'pdf' ? await wordsFromPdf(root + dir + '/' + files[0]) : ocr('zh');
-  const pagesB = t.kind === 'pdf' ? ocr('zh') : ocr('en');
+  // 一份 PDF 里两科各占几页（安徽：第 1–3 页历史、第 4–6 页物理）：pages 给出本条用的页码范围
+  const inPages = page => !t.pages || (page.page >= t.pages[0] && page.page <= t.pages[1]);
+  const pagesA = (t.kind === 'pdf' ? await wordsFromPdf(root + dir + '/' + files[0]) : ocr('zh')).filter(inPages);
+  const pagesB = (t.kind === 'pdf' ? ocr('zh') : ocr('en')).filter(inPages);
   const A = readTable(pagesA, t.layout), B = readTable(pagesB, t.layout);
   const methods = t.kind === 'pdf' ? 'PDF 文字层 + 中文 OCR' : '中文 OCR + 英文 OCR';
   for (const track of Object.keys(A.tracks)) {

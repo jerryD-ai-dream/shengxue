@@ -11,7 +11,7 @@
  * 做的事：
  *   1. 补跑数据库迁移；给 --by 账号授予 fact_reviewer（审核台）和 admin（反馈、兑换码）角色
  *   2. 23 省 2027 选科要求：导入审核队列 → 迁移沙箱里人工核对过的山东结论 → 机器比对通过的行直接启用
- *   3. 8 省 2025/2026 历史投档：导入 → 启用
+ *   3. 15 省 2025/2026 历史投档：导入 → 启用
  *   4. 打印每个快照的启用条数，和本地沙箱的结果比对
  *
  * 可以重复执行：快照版本固定为数据冻结日 2026-12-04，已导入的候选会跳过，已审核的行不会再动。
@@ -69,6 +69,12 @@ const XLS_ADM = '官方 xls 原件分别用 SheetJS 和 Excel 两种方式读取
 // 辽宁 2025 的原件是加密工作簿（文件名 .xlsx、实际是加密的 OLE），SheetJS 打不开：方法 A 读的是 Excel 另存的解密副本，方法 B 是 Excel 直接读原件。
 const XLS_ENC_ADM = '官方加密工作簿：Excel 直接读原件，与 SheetJS 读 Excel 另存的解密副本逐行逐单元格一致，行数一致';
 // 福建只有扫描件（PDF 里每页一张图）：见 deploy/extract-admissions-ocr.mjs；没通过的 192 行（含 29 行“线上无生源”）不启用。
+// 湖南的原件是 zip（里面只有一个 xlsx），两种方法都读解压出的工作簿，zip 内文件的 SHA-256 记在核对结果里。
+const ZIP_XLS_ADM = '官方 zip 内唯一的工作簿分别用 SheetJS 和 Excel 两种方式读取，逐行逐单元格一致，行数一致';
+// 广西：投档表就是公告正文里的网页表格。内蒙古：投档查询页的数据文件（JSON）。
+const HTML_ADM = '官方公告页网页表格用按行切格和按全文格子顺序重新分组两种独立方法读取，逐行逐格一致，行数一致';
+const JSON_ADM = '官方投档查询页数据文件用 JSON 解析和逐对象正则扫描两种独立方法读取，逐条逐字段一致，条数一致';
+const OCR_IMG_ADM = '官方长图：中文、英文 OCR 各两种比例四份读法，数字字段至少两份相同、多数一致且中英文都有；名次与分数全表单调，并落在官方一分一段表该分数的累计名次区间内；院校代号符合全表升序；院校名称在教育部本科学校名单内（分校区写法以本省选科要求名单为准）；专业组代号同校升序、选考要求和括注合规';
 const OCR_ADM = '官方扫描件：中文、英文 OCR 各两种比例四份读法，数字字段多数一致且与按本表字形的像素读法一致；投档最低分不低于本科批控制线；院校代号符合全表升序；院校名称在教育部本科学校名单内、括注完整；选考要求合规且同一专业组代号全表一致';
 const ADMISSIONS = [
   { p: 'BJ', y: 2026, method: PDF_ADM, expected: 1597 }, { p: 'BJ', y: 2025, method: PDF_ADM, expected: 1397 },
@@ -79,6 +85,14 @@ const ADMISSIONS = [
   { p: 'JS', y: 2026, method: PDF_ADM, expected: 5103 }, { p: 'JS', y: 2025, method: PDF_ADM, expected: 4306 },
   { p: 'LN', y: 2026, method: XLS_ADM, expected: 15014 }, { p: 'LN', y: 2025, method: XLS_ENC_ADM, expected: 14440 },
   { p: 'FJ', y: 2026, method: OCR_ADM, expected: 4396 },
+  // 2026-12 第二批（审计报告二之二十四）：expected = 记录数 − 机器比对标出的条数
+  { p: 'HL', y: 2026, method: XLS_ADM, expected: 4702 }, { p: 'HL', y: 2025, method: XLS_ADM, expected: 4007 },
+  { p: 'HN', y: 2026, method: ZIP_XLS_ADM, expected: 6253 },
+  { p: 'NM', y: 2026, method: JSON_ADM, expected: 4939 }, { p: 'NM', y: 2025, method: JSON_ADM, expected: 3749 },
+  { p: 'GX', y: 2026, method: HTML_ADM, expected: 5858 },
+  { p: 'CQ', y: 2026, method: PDF_ADM, expected: 16529 }, { p: 'CQ', y: 2025, method: PDF_ADM, expected: 15487 },
+  { p: 'HI', y: 2026, method: XLS_ADM, expected: 2958 },
+  { p: 'AH', y: 2026, method: OCR_IMG_ADM, expected: 5596 },
 ];
 const SD_REVIEWS = 'source-data/reviews-sandbox-SD-2026-12-04.json';
 

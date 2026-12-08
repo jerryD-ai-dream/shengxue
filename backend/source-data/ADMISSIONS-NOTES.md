@@ -22,10 +22,21 @@
 | 辽宁 LN | 2026 | 普通类本科批历史/物理学科类投档最低分（xlsx，院校+专业，最低分＋同分排序项，无位次、无选考要求；2026-12-07 补入，见审计报告二之二十二） | 15,014 | 15,014 | 0 | `LN-2026-admissions` |
 | 辽宁 LN | 2025 | 同上（原件是加密工作簿，方法 A 读 Excel 另存的解密副本） | 14,440 | 14,440 | 0 | `LN-2025-admissions` |
 | 福建 FJ | 2026 | 普通类本科批常规志愿院校专业组投档最低分（物理、历史科目组；官网 zip 内扫描 PDF，没有文字层；只有最低分，无位次；2026-12-07 补入，见审计报告二之二十三） | 4,588 | 4,396 | 189（另 3 条重复，启用时驳回） | `FJ-2026-admissions` |
+| 黑龙江 HL | 2026 | 本科批平行志愿投档分数线（物理类、历史类各一份 xlsx，院校专业组，最低分，无位次，带选考要求；2026-12-07 补入，见审计报告二之二十四） | 4,803 | 4,702 | 101 | `HL-2026-admissions` |
+| 黑龙江 HL | 2025 | 同上 | 4,047 | 4,007 | 40 | `HL-2025-admissions` |
+| 湖南 HN | 2026 | 本科批（普通类）第一次投档分数线（官网 zip 内一份 xlsx，院校专业组，最低分，无位次；2025 没有官方一分一段表，只做 2026） | 6,624 | 6,253 | 371 | `HN-2026-admissions` |
+| 内蒙古 NM | 2026 | 本科批第一次投档最高分最低分（查询页数据文件 td.json，院校专业组，最低分＋同分排序项，无位次；专项类 294 行不入库） | 4,939 | 4,939 | 0 | `NM-2026-admissions` |
+| 内蒙古 NM | 2025 | 同上（专项类 227 行不入库） | 3,749 | 3,749 | 0 | `NM-2025-admissions` |
+| 广西 GX | 2026 | 本科普通批院校专业组投档最低分数线（物理、历史各一个公告网页，最低分，无位次；2025 官网没找到） | 6,051 | 5,858 | 193 | `GX-2026-admissions` |
+| 重庆 CQ | 2026 | 普通高校招生信息表本科批平行志愿（物理、历史各一份 PDF，院校＋专业，最低分＋同分排序项，无位次） | 16,529 | 16,529 | 0 | `CQ-2026-admissions` |
+| 重庆 CQ | 2025 | 同上 | 15,488 | 15,487 | 1 | `CQ-2025-admissions` |
+| 海南 HI | 2026 | 本科普通批（含少数民族班）平行志愿院校专业组投档最低分（xls，综合改革不分科，最低分，无位次，带选考要求编码；2025 一分一段表是图片，只做 2026） | 2,958 | 2,958 | 0 | `HI-2026-admissions` |
+| 安徽 AH | 2026 | 普通本科批院校投档最低分及名次（物理 17 张、历史 7 张长图，院校专业组，最低分＋官方名次＋投档人数，带选考要求；图片只能 OCR，核对方法见审计报告二之二十四；2025 也只有图片，没做） | 6,026 | 5,596 | 430 | `AH-2026-admissions` |
 | 河南 HA | — | **没有官方公开表，跳过** | — | — | — | — |
 | 四川 SC | — | **没有官方公开表，跳过** | — | — | — | — |
 
-合计 141,362 条，启用 139,346 条，待人工 2,016 条，驳回 0 条。快照版本号都是 `<标签>@2026-12-04`。
+合计 141,362 条，启用 139,346 条，待人工 2,016 条，驳回 0 条（以上合计只含最早的 6 省；辽宁、福建见审计报告二之二十二、二十三）。
+2026-12-07 补入的黑龙江、湖南、内蒙古、广西、重庆、海南 9 份快照：共 65,188 条，启用 64,482 条，待人工 706 条（705 条是官方表最低分为空：控制线上无投档考生／生源不足／无出档考生；1 条是重庆 2025 两种方法读数不同）。安徽 2026：6,026 条，启用 5,596 条，待人工 430 条（OCR 读法没有一致结果或名称核对不过，见审计报告）。快照版本号都是 `<标签>@2026-12-04`。
 `GET /api/data-coverage` 的 admission 计数：BJ 2,994、SD 45,232、ZJ 17,403、GD 11,180、HE 53,128、JS 9,409。
 
 **两种方法之间没有任何一行不一致。** 所有“待人工”都是官方表本身没有给出可用数值的行：
@@ -66,6 +77,47 @@
   - 2026 一分一段（成绩分布，各 4 张图）：物理 https://www.eeafj.cn/gkptgkgsgg/20260625/14699.html 、历史 …/20260625/14698.html ，2026-06-25
   - 2026 本科批控制线（用于拦下低于控制线的读数）：https://www.eeafj.cn/gkptgkgsgg/20260624/14697.html ，2026-06-24
   - 2025 投档表官网只有图片版，没有接入，福建报告没有上一年对照
+- **安徽**（安徽省教育招生考试院 ahzsks.cn）
+  - 2026 投档（图片）：物理 https://www.ahzsks.cn/ggl/9112.htm （17 张）、历史 https://www.ahzsks.cn/ggl/9111.htm （7 张），2026-07-24；每张图的网址和 SHA-256 在 `raw-admissions/AH/SOURCES.json`
+  - 2026 一分一段：《安徽省2026年普通高等学校招生统一考试考生成绩分档表（含加分）》https://www.ahzsks.cn/pic/file/20260625/20260625153758_335.pdf （公告页 https://www.ahzsks.cn/ggl/8996.htm），2026-06-25，`AH-2026-yifenyiduan.pdf` SHA-256 `a11a2b14…630a2b0f`
+  - 2025 投档表也只有图片（ggl/8466、8467），没做，安徽报告没有上一年对照
+- **黑龙江（黑龙江省招生考试院 lzk.hl.cn）**
+  - 黑龙江省2026年普通高校招生本科批平行志愿投档分数线（物理类）：https://www.lzk.hl.cn/gkpd/gkxx/202607/W020260721663157107902.xlsx （公告页 https://www.lzk.hl.cn/gkpd/gkxx/202607/t20260721_19918.htm），2026-07-21，`HL-2026-bk-wuli.xlsx` SHA-256 `3230ff4f…35c46c`
+  - 黑龙江省2026年普通高校招生本科批平行志愿投档分数线（历史类）：https://www.lzk.hl.cn/gkpd/gkxx/202607/W020260721663157267054.xlsx （公告页 https://www.lzk.hl.cn/gkpd/gkxx/202607/t20260721_19918.htm），2026-07-21，`HL-2026-bk-lishi.xlsx` SHA-256 `799c4848…aafe8f`
+  - 黑龙江省2025年普通高校招生本科批平行志愿投档分数线（物理类）：https://www.lzk.hl.cn/gkpd/cjfb/202507/W020250722634336753055.xlsx （公告页 https://www.lzk.hl.cn/gkpd/cjfb/202507/t20250722_19499.htm），2025-07-22，`HL-2025-bk-wuli.xlsx` SHA-256 `3f43ab1d…b51210`
+  - 黑龙江省2025年普通高校招生本科批平行志愿投档分数线（历史类）：https://www.lzk.hl.cn/gkpd/cjfb/202507/W020250722634336754138.xlsx （公告页 https://www.lzk.hl.cn/gkpd/cjfb/202507/t20250722_19499.htm），2025-07-22，`HL-2025-bk-lishi.xlsx` SHA-256 `a2a52323…0bd0f0`
+  - 黑龙江省2026年普通高考历史类文化课一分段统计表：https://www.lzk.hl.cn/gkpd/gkxx/202606/W020260624618521321776.xls （公告页 https://www.lzk.hl.cn/gkpd/gkxx/202606/t20260624_19820.htm），2026-06-24，`HL-2026-yifenyiduan-lishi.xls` SHA-256 `86e82cb1…6617a1`
+  - 黑龙江省2026年普通高考物理类文化课一分段统计表：https://www.lzk.hl.cn/gkpd/gkxx/202606/W020260624618521422685.xls （公告页 https://www.lzk.hl.cn/gkpd/gkxx/202606/t20260624_19820.htm），2026-06-24，`HL-2026-yifenyiduan-wuli.xls` SHA-256 `ace16956…cb1b3f`
+  - 黑龙江省2025年普通高考历史类文化课一分段统计表：https://www.lzk.hl.cn/gkpd/gkxx/202506/W020250624501230928960.xls （公告页 https://www.lzk.hl.cn/gkpd/gkxx/202506/t20250624_19420.htm），2025-06-24，`HL-2025-yifenyiduan-lishi.xls` SHA-256 `8498d743…62ba13`
+  - 黑龙江省2025年普通高考物理类文化课一分段统计表：https://www.lzk.hl.cn/gkpd/gkxx/202506/W020250624501230928278.xls （公告页 https://www.lzk.hl.cn/gkpd/gkxx/202506/t20250624_19420.htm），2025-06-24，`HL-2025-yifenyiduan-wuli.xls` SHA-256 `e273386a…50d1a9`
+- **湖南（湖南省教育考试院 hneeb.cn；一分一段表在湖南省教育厅网站的考试院栏目）**
+  - 湖南省2026年普通高校招生本科批(普通类)第一次投档分数线：https://www.hneeb.cn/hnxxg/741/742/2026071901.zip （公告页 https://jyt.hunan.gov.cn/jyt/sjyt/hnsjyksy/web/ksyzkzx/202607/t20260719_34029635.html），2026-07-19，`HN-2026-bk-toudang.zip` SHA-256 `50c775af…8b4a00`
+  - 湖南省2026年普通高考档分1分段统计表（历史科目组合）：https://jyt.hunan.gov.cn/jyt/sjyt/hnsjyksy/web/ksyzkzx/202606/t20260625_34013108.html，2026-06-25，`HN-2026-yifenyiduan-lishi.html` SHA-256 `93e8d4dd…9f93b5`
+  - 湖南省2026年普通高考档分1分段统计表（物理科目组合）：https://jyt.hunan.gov.cn/jyt/sjyt/hnsjyksy/web/ksyzkzx/202606/t20260625_34013125.html，2026-06-25，`HN-2026-yifenyiduan-wuli.html` SHA-256 `437d0e92…c09fdd`
+- **内蒙古（内蒙古自治区教育招生考试中心 nm.zsks.cn）**
+  - 2026年普通高考本科批第一次投档最高分最低分：https://www.nm.zsks.cn/26gktdlq/zdxtdzgdf_bkp_1/data/td.json （公告页 https://www.nm.zsks.cn/26gktdlq/zdxtdzgdf_bkp_1/tj/tdzgzdf.html），2026-08-10，`NM-2026-bkp-1-td.json` SHA-256 `d0fb132f…62fb79`
+  - 2025年普通高考本科批第一次投档最高分最低分：https://www.nm.zsks.cn/25gktdlq/zdxtdzgdf-bk-wl-qcsj-1/data/td.json （公告页 https://www.nm.zsks.cn/25gktdlq/zdxtdzgdf-bk-wl-qcsj-1/tj/tdzgzdf.html），2025-08-11，`NM-2025-bkp-1-td.json` SHA-256 `3d416937…433e9d`
+  - 2026年内蒙古普通高校招生考试各分数段人数统计表-物理类：https://www.nm.zsks.cn/fzlm/26gktj/202606/t20260624_46462.html，2026-06-24，`NM-2026-yifenyiduan-wuli.html` SHA-256 `fe27c708…1e1954`
+  - 2026年内蒙古普通高校招生考试各分数段人数统计表-历史类：https://www.nm.zsks.cn/fzlm/26gktj/202606/t20260624_46464.html，2026-06-24，`NM-2026-yifenyiduan-lishi.html` SHA-256 `9479d472…820ac1`
+  - 2025年内蒙古普通高校招生考试各分数段人数统计表-物理类：https://www.nm.zsks.cn/fzlm/25gktj/202506/t20250624_45794.html，2025-06-24，`NM-2025-yifenyiduan-wuli.html` SHA-256 `294882ae…4ea568`
+  - 2025年内蒙古普通高校招生考试各分数段人数统计表-历史类：https://www.nm.zsks.cn/fzlm/25gktj/202506/t20250624_45796.html，2025-06-24，`NM-2025-yifenyiduan-lishi.html` SHA-256 `8261a212…21b30c`
+- **广西（广西壮族自治区招生考试院 gxeea.cn）**
+  - 2026年本科普通批院校专业组投档最低分数线（首选物理科目组）：https://www.gxeea.cn/view/content_624_33107.htm，2026-07-18，`GX-2026-bk-wuli.html` SHA-256 `b7b7f353…560820`
+  - 2026年本科普通批院校专业组投档最低分数线（首选历史科目组）：https://www.gxeea.cn/view/content_624_33106.htm，2026-07-18，`GX-2026-bk-lishi.html` SHA-256 `41328e51…7042bf`
+  - 2026年一分一档表：物理类一分一档表（总分=总成绩+全国性加分）：https://www.gxeea.cn/2026yfyd/yifenyidang/2026_yifenyidang_wuli_qg.html （公告页 https://www.gxeea.cn/view/content_722_32896.htm），2026-06-25，`GX-2026-yifenyiduan-wuli.html` SHA-256 `c93fa461…8467a6`
+  - 2026年一分一档表：历史类一分一档表（总分=总成绩+全国性加分）：https://www.gxeea.cn/2026yfyd/yifenyidang/2026_yifenyidang_lishi_qg.html （公告页 https://www.gxeea.cn/view/content_722_32896.htm），2026-06-25，`GX-2026-yifenyiduan-lishi.html` SHA-256 `031575cd…c44a26`
+- **重庆（重庆市教育考试院 cqksy.cn）**
+  - 2026年重庆市普通高校招生信息表本科批-物理-平行志愿：https://www.cqksy.cn/uploadFile/infopub/202607/2079501355722481664.pdf?fileName=2026Bkp_WLl_Px0721.pdf （公告页 https://www.cqksy.cn/web/column/col1845729.html），2026-07-21，`CQ-2026-bk-wuli.pdf` SHA-256 `150987af…3ac4e3`
+  - 2026年重庆市普通高校招生信息表本科批-历史-平行志愿：https://www.cqksy.cn/uploadFile/infopub/202607/2079501355588263936.pdf?fileName=2026Bkp_LSl_Px0721.pdf （公告页 https://www.cqksy.cn/web/column/col1845729.html），2026-07-21，`CQ-2026-bk-lishi.pdf` SHA-256 `09eadc84…4b31ee`
+  - 2025年重庆市普通高校招生信息表本科批-物理-平行志愿：https://www.cqksy.cn/uploadFile/infopub/202507/1947199748985856000.pdf?fileName=2025xxb-Bkp_WLPx0721.pdf （公告页 https://www.cqksy.cn/web/column/col1845729.html），2025-07-21，`CQ-2025-bk-wuli.pdf` SHA-256 `a462efb6…c51f1e`
+  - 2025年重庆市普通高校招生信息表本科批-历史-平行志愿：https://www.cqksy.cn/uploadFile/infopub/202507/1947199599647662080.pdf?fileName=2025xxb-Bkp_LSPx0721.pdf （公告页 https://www.cqksy.cn/web/column/col1845729.html），2025-07-21，`CQ-2025-bk-lishi.pdf` SHA-256 `cca12bee…495086`
+  - 2026年物理类含加分一分段表[志愿填报]：https://www.cqksy.cn/uploadFile/infopub/2026/ptgk/yfd/lk.htm （公告页 https://www.cqksy.cn/uploadFile/infopub/2026/ptgk/yfd/fdb.htm），2026-06-24，`CQ-2026-yifenyiduan-wuli.html` SHA-256 `7d06ea15…5accb6`
+  - 2026年历史类含加分一分段表[志愿填报]：https://www.cqksy.cn/uploadFile/infopub/2026/ptgk/yfd/wk.htm （公告页 https://www.cqksy.cn/uploadFile/infopub/2026/ptgk/yfd/fdb.htm），2026-06-24，`CQ-2026-yifenyiduan-lishi.html` SHA-256 `0e167e30…bded9f`
+  - 2025年物理类含加分一分段表[志愿填报]：https://www.cqksy.cn/uploadFile/infopub/2025/pg/yfd/lk.htm （公告页 https://www.cqksy.cn/uploadFile/infopub/2025/pg/yfd/fdb.htm），2025-06-24，`CQ-2025-yifenyiduan-wuli.html` SHA-256 `a1a4fabc…43b205`
+  - 2025年历史类含加分一分段表[志愿填报]：https://www.cqksy.cn/uploadFile/infopub/2025/pg/yfd/wk.htm （公告页 https://www.cqksy.cn/uploadFile/infopub/2025/pg/yfd/fdb.htm），2025-06-24，`CQ-2025-yifenyiduan-lishi.html` SHA-256 `c3651a99…e67491`
+- **海南（海南省考试局 ea.hainan.gov.cn）**
+  - 2026年海南省普通高校招生录取本科普通批(含少数民族班)平行志愿院校专业组投档最低分：https://ea.hainan.gov.cn/ywdt/ptgkyjszsb/202607/P020260723552145578469.xls （公告页 https://ea.hainan.gov.cn/ywdt/ptgkyjszsb/202607/t20260723_4116268.html），2026-07-23，`HI-2026-bk-toudang.xls` SHA-256 `5939d0eb…f94aa6`
+  - 2026年海南省普通高考普通类考生成绩分布表：https://ea.hainan.gov.cn/ywdt/ptgkyjszsb/202606/P020260625627884748040.pdf （公告页 https://ea.hainan.gov.cn/ywdt/ptgkyjszsb/202606/t20260625_4099593.html），2026-06-25，`HI-2026-yifenyiduan.pdf` SHA-256 `9ee71c71…ca062c`
 
 完整 URL 和完整哈希以 `SOURCES.json` 为准。上线前可以复核官网文件有没有变：
 `node deploy/fetch-admission-source.mjs <省份> <文件URL> --page <公告页> --publisher <发布单位> --published <日期> --as <文件名> --verify`（一致返回 0，不一致返回 2；带 `--verify` 时不覆盖本地文件）。
@@ -78,6 +130,8 @@
   - 结果：所有数据行的单元格完全一致。河北两年各有 1 处差异，都在第 1 行大标题单元格里（换行符的写法不同），不是数据行。行数：山东 2026 两边都是 23,855 行（数据 23,853），2025 都是 21,383 行（数据 21,381）；浙江 2026 都是 18,546 行（数据 18,543）；河北 2026 都是 27,858 行（数据 27,844），2025 都是 26,165 行（数据 26,151）。
 - **PDF（北京、广东、江苏）**：方法 A 只看文字坐标：以序号或院校代号作锚点切行，行内按字距切成文字块，再按表结构和表头文字的位置认领各列。方法 B 只看 PDF 里画出的表格线：横线切行、竖线切列，每个字按落在哪一格来归格。两种方法不共用任何切分参数。
   - 结果：两种方法的行数都相同，全部字段一致。北京 2026 共 52 页 1,597 行、2025 共 46 页 1,397 行，另外核对了序号 1…N 连续、没有缺号；广东 2026 历史 1,797 + 物理 4,250 行，2025 历史 1,637 + 物理 3,503 行；江苏 2026 历史 1,424 + 物理 3,679 行，2025 历史 1,290 + 物理 3,016 行。
+- **2026-12-07 补入各省的来源格式**：黑龙江、湖南（zip 内工作簿）、海南的 xls/xlsx 同上，用 SheetJS 和 Excel 两种方式逐格比对；重庆 PDF 同上两种切表方法（先按文字旋转角度去掉斜水印）。内蒙古是官网查询页的数据文件 td.json：方法 A 用 JSON 解析，方法 B 不用解析器、按原文逐个找对象再用正则取值，对象个数和每个字段逐一比较。广西是公告网页里的表格：方法 A 按行切格，方法 B 不看行标记、把全文格子按顺序排开再按列数重新分组，逐格比较。结果都是行数相同、全部字段一致（重庆 2025 有 1 行例外，见上表）。
+- **安徽（长图）**：没有文字层，只能 OCR，不是“两种独立方法读出完全一致”。中文、英文 OCR 各两种比例四份读法投票，名次再和官方一分一段表（另一份原件）逐行核对区间（5,897 行全部吻合），院校名称以教育部名单和本省选科要求名单核对，表格结构按行距和接缝核对。规则和残留风险见审计报告二之二十四。
 - **其他自动检查**：同一院校＋专业（组）重复的会被标记为“重复”（这次没有出现）；分数和位次必须是整数；代号格式异常也会被标记。被标记的记录导入后留在待审核，`approve-machine-checked.mjs` 不会启用它们。
 - **人工抽对**（不是逐条人工审核）：对照新闻里引用的几所学校核对过，数值一致。例如北京 2026 北京大学 688/680、清华大学 686/681；浙江 2026 北京大学理科试验班类 701 分、位次 73；江苏 2026 南京大学物理类 08–12 组 685/683/679/668/667。
 - **启用方式**：按运营者对选科要求定下的做法，用 `approve-machine-checked.mjs` 直接启用机器比对全部通过的行，没有人工抽查。approve 脚本不带 `--method` 时，默认备注写的是选科要求 PDF 的核对方式。沙箱里启用时没有带 `--method`，事后用 `note-admission-approvals.mjs` 把备注改成了实际用的方法（上线时直接带 `--method` 即可，见上线步骤）。现在的备注：
@@ -130,6 +184,8 @@
 - **河南 HA（跳过）**：河南省教育考试院官网站内搜索“投档”“投档分数线”，最后一份公开的院校平行投档分数线是 2024 年本科一批、二批（旧文理科制度）。2025 年改为院校专业组以后，官网没有再发布全省投档线表，考生只能登录 pzwb.haeea.cn 查看自己填报的专业组。没有官方公开表，所以不入库，也没有用任何转载数据代替。官网首页有一道反爬虫的 JS 验证（返回 412），是用内置浏览器正常打开查的，没有绕过。
 - **四川 SC（跳过）**：四川省教育考试院官网站内搜索“调档线”，本科只到 2024 年本科一批、二批。2026 年本科提前批 A 段、本科批次 B 段的投档新闻里都没有附表，阳光公示栏目里也没有。同样不入库。
 - **浙江 2025（没提取）**：2025 年单独的“第一段平行投档分数线表”在官网栏目列表里已经找不到。官网 2026-06-22 发布了《浙江省普通高校招生投档及专业录取情况（2025）》，是一本 415 页的正式出版物 PDF（浙江摄影出版社，有 ISBN），排版是多栏混排，和投档表完全不同。原件已经下载、记了哈希（`ZJ-2025-toudang-luqu.pdf`），但这次没有为它写两种独立的提取方法，所以浙江 2025 没有入库。
+- **2026-12-07 再查 14 省，7 省没能开通**（官网上没有可用的公开全表，没有用任何转载数据代替）：天津（投档表不公布高分段，只能在志愿辅助系统里查）、江西（只有缺额院校的部分投档表，用部分表会让人误以为其他学校没有投档线）、吉林（只有一分段表，没有投档表）、陕西（没有本科批投档表，只有征集志愿公告）、甘肃（官网没有；阳光高考平台的近年录取查询要考生身份证登录）、新疆（2026 年仍是文理分科，引擎不适用）、湖北（考试院网站 hbea.edu.cn 从这台机器一直连不上，没能核对原件，以后可以再做）。
+- **只做一年的省**：湖南（2025 投档表有，但官网找不到 2025 一分一段表，没法折算位次）、海南（2025 一分一段表是 10 张图片，这次没有做 OCR 核对）、广西（2025 投档表官网没找到）。
 - 各省都只做了本科（普通类）主批次：山东常规批第 1 次志愿、浙江第一段、北京本科普通批、广东本科批次、河北本科批、江苏本科批次。提前批、征集志愿、专科、艺体类都没有做。
 
 ## 上线步骤（在服务器上，于 backend 目录执行）
