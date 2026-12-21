@@ -1,6 +1,6 @@
 /**
  * 从上海市教育考试院公布的《2027年普通高校本科专业选考科目要求》全国汇总 PDF 提取逐专业选考要求，
- * 给本省没有公布分专业清单的省份（四川、贵州、山西）使用。
+ * 给本省没有公布分专业清单的省份（四川、贵州、山西、宁夏、云南、青海）使用；上海用的就是这份本市文件。
  *
  * 来源说明：上海市教育考试院 2025-02-21《关于公布2027年普通高校本科专业选考科目要求的通知》写明，
  * 高校报送的要求“适用于2027年及以后全国各省（区、市）参加高考的考生”，附件按上海、外省市、军队院校列出全部本科专业。
@@ -40,7 +40,10 @@ const SOURCE = {
   title: '2027年普通高校本科专业选考科目要求（全国汇总，适用于2027年及以后全国各省（区、市）考生）',
   publishedAt: '2025-02-21',
 };
-const NAMES = { SC: '四川', GZ: '贵州', SX: '山西' };
+const NAMES = { SC: '四川', GZ: '贵州', SX: '山西', SH: '上海', NX: '宁夏', YN: '云南', QH: '青海' };
+// 上海：这份表就是上海市教育考试院自己公布的，选科方式是“3+3”（六选三）；其余省份是 3+1+2，表不是本省文件。
+const OWN = P === 'SH';
+const TRACK = P === 'SH' ? '3+3' : '3+1+2';
 const COLS = ['prov', 'inst', 'code', 'prog', 'req'];
 const colOfX = x => (x < 70 ? 'prov' : x < 255 ? 'inst' : x < 303 ? 'code' : x < 508 ? 'prog' : 'req');
 const ABBR = { 物: '物理', 化: '化学', 生: '生物', 政: '政治', 史: '历史', 地: '地理' };
@@ -113,7 +116,7 @@ for (let page = 1; page <= pdf.numPages; page++) {
     if (!row.prov || !row.inst || !row.prog || !row.code || !rule) { unparsed.push({ page, n: n + 1, ...row }); return; }
     const id = `${P}-2027-p${page}-${n + 1}`;
     records.push({
-      id, province: P, year: 2027, batch: '普通类本科（2027年及以后选考要求）', subjectTrack: '3+1+2',
+      id, province: P, year: 2027, batch: '普通类本科（2027年及以后选考要求）', subjectTrack: TRACK,
       institution: { name: row.inst, province: row.prov }, program: { code: row.code, name: row.prog },
       operator: rule.operator, subjects: rule.subjects, originalRequirement: rule.originalRequirement, rawRequirement: row.req,
       source: { ...SOURCE, locator: `全国汇总PDF第${page}页第${n + 1}行，院校${row.inst}，专业代码${row.code}`, checkedAt, status: 'machine_checked', sourcePage: page },
@@ -136,12 +139,14 @@ for (const r of records) {
 
 const meta = {
   recordType: 'program_requirement', provinceCode: P, year: 2027,
-  scope: `适用于2027年及以后参加高考的考生；本科。来源是全国汇总表，不是${NAMES[P] || P}本省公布的清单；表中的学校和专业不一定在${NAMES[P] || P}招生。`,
+  scope: OWN ? '适用于2027年及以后参加高考的考生；本科。来源是上海市教育考试院公布的全国汇总表（上海本市的文件，含上海、外省市和军队院校）；表中的学校和专业不一定在上海招生。'
+    : `适用于2027年及以后参加高考的考生；本科。来源是全国汇总表，不是${NAMES[P] || P}本省公布的清单；表中的学校和专业不一定在${NAMES[P] || P}招生。`,
   sourceFile: 'SH-national-2027-requirements.pdf', sourceSha256: createHash('sha256').update(bytes).digest('hex'), sourcePages: pdf.numPages,
   recordCount: records.length, extractedAt: new Date().toISOString(), verificationStatus: 'machine_checked',
   extraction: 'deploy/extract-requirements-national.mjs（几何分带 + 内容流顺序双方法比对）',
   limitations: [
-    `来源是上海市教育考试院公布的全国汇总表（写明适用于2027年及以后全国各省考生），不是${NAMES[P] || P}省教育考试院的文件。`,
+    OWN ? '来源是上海市教育考试院公布的全国汇总表（写明适用于2027年及以后全国各省考生），是上海本市的官方文件。'
+      : `来源是上海市教育考试院公布的全国汇总表（写明适用于2027年及以后全国各省考生），不是${NAMES[P] || P}省教育考试院的文件。`,
     `本表不代表高校当年一定在${NAMES[P] || P}招生，实际招生专业和计划以当年${NAMES[P] || P}招生计划为准。`,
     '原表科目为简写（物、化、生、政、史、地），已展开为全称并保留原文。',
     '本表不含计划、校区、学费、体检、单科、语种、特殊类型资格或录取结果。',
