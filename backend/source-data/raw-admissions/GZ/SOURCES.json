@@ -1,0 +1,54 @@
+[
+  {
+    "file": "GZ-2026-bk-wuli.pdf",
+    "url": "http://zsksy.guizhou.gov.cn/ygpt/tdqk/202607/P020260722030944314487.pdf",
+    "page": "http://zsksy.guizhou.gov.cn/ygpt/tdqk/202607/t20260722_90647779.html",
+    "title": "贵州省2026年高考普通类本科批投档情况（首选科目物理）",
+    "publisher": "贵州省招生考试院",
+    "published": "2026-07-22",
+    "year": 2026,
+    "bytes": 7071499,
+    "sha256": "ac521f3b78fcb05858df994543bad5db3e29906dcbc3a07fc9c37c1ff8079d7d",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-14T13:36:13.865Z"
+  },
+  {
+    "file": "GZ-2026-bk-lishi.pdf",
+    "url": "http://zsksy.guizhou.gov.cn/ygpt/tdqk/202607/P020260722030944182850.pdf",
+    "page": "http://zsksy.guizhou.gov.cn/ygpt/tdqk/202607/t20260722_90647779.html",
+    "title": "贵州省2026年高考普通类本科批投档情况（首选科目历史）",
+    "publisher": "贵州省招生考试院",
+    "published": "2026-07-22",
+    "year": 2026,
+    "bytes": 2314312,
+    "sha256": "fb060cb9b8e2363aad41f338e42d75eacf4b84528c311aad4694debc128954cf",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-14T13:36:15.615Z"
+  },
+  {
+    "file": "GZ-2025-bk-wuli.pdf",
+    "url": "http://zsksy.guizhou.gov.cn/ygpt/tdqk/202507/P020250722698227709890.pdf",
+    "page": "http://zsksy.guizhou.gov.cn/ygpt/tdqk/202507/t20250722_88320425.html",
+    "title": "贵州省2025年高考普通类本科批投档情况（首选科目物理）",
+    "publisher": "贵州省招生考试院",
+    "published": "2025-07-22",
+    "year": 2025,
+    "bytes": 6975159,
+    "sha256": "7b7a0b0e28fe829b5bd859e7a9b90bc66c75fa1bf86d0c2a1b55d73c1f8ff08d",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-14T13:36:18.489Z"
+  },
+  {
+    "file": "GZ-2025-bk-lishi.pdf",
+    "url": "http://zsksy.guizhou.gov.cn/ygpt/tdqk/202507/P020250723361496543916.pdf",
+    "page": "http://zsksy.guizhou.gov.cn/ygpt/tdqk/202507/t20250722_88320425.html",
+    "title": "贵州省2025年高考普通类本科批投档情况（首选科目历史）",
+    "publisher": "贵州省招生考试院",
+    "published": "2025-07-22",
+    "year": 2025,
+    "bytes": 2478819,
+    "sha256": "2dd33aaa87bee26d82b7907c265ec6b6ee516f8d738998bcfd557c8b715571a6",
+    "contentType": "application/pdf",
+    "fetchedAt": "2026-12-14T13:36:20.224Z"
+  }
+]

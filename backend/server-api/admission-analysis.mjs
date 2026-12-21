@@ -35,6 +35,11 @@ export const ADMISSION_PROVINCES = {
   CQ: { name: '重庆', dataYear: 2026, prevYear: 2025, batch: '本科批平行志愿', unit: '院校+专业', volunteers: null },
   HI: { name: '海南', dataYear: 2026, prevYear: null, batch: '本科普通批(含少数民族班)平行志愿', unit: '院校专业组', volunteers: null },
   AH: { name: '安徽', dataYear: 2026, prevYear: null, batch: '普通本科批', unit: '院校专业组', volunteers: null },
+  // 2026-12 第三批。湖北：2025 年投档表只有图片，只用 2026 年。贵州：投档表自带官方位次，但 2024 年起没有公开一分一段表，孩子要填位次。
+  // 贵州、山西没有本省公布的分专业选考要求清单，用上海市教育考试院公布的全国汇总表（写明适用于全国各省考生），报告里注明。
+  HB: { name: '湖北', dataYear: 2026, prevYear: null, batch: '本科普通批', unit: '院校专业组', volunteers: null },
+  GZ: { name: '贵州', dataYear: 2026, prevYear: 2025, batch: '普通类本科批', unit: '院校+专业', volunteers: null, noScoreTable: '贵州省招生考试院 2024 年起没有公开一分一段表' },
+  SX: { name: '山西', dataYear: 2026, prevYear: 2025, batch: '普通本科批', unit: '院校专业组', volunteers: null },
 };
 export const admissionOpen = provinceCode => Boolean(ADMISSION_PROVINCES[provinceCode]);
 export const BANDS = [
@@ -315,6 +320,7 @@ export async function buildAdmissionAnalysis(db, profile) {
   const converted = adm.score ? rankFromScore(P, cfg.dataYear, track, adm.score) : null;
   if (!rank && converted && !converted.below) { rank = converted.rank; rankInfo = converted; }
   if (!rank && adm.score && converted?.below) unknowns.push(`${adm.score} 分低于${cfg.name}${cfg.dataYear}年${trackText}一分一段表的最低分 ${converted.table.bottom} 分，没法换算位次（这一批次的投档线一般在这之上）。`);
+  else if (!rank && adm.score && cfg.noScoreTable) unknowns.push(`${cfg.noScoreTable}，只填分数没法换算位次；请填写高考成绩通知上的位次。`);
   else if (!rank && adm.score && !converted) unknowns.push(`${adm.score} 分不在${cfg.name}${cfg.dataYear}年${trackText}一分一段表的范围里，没法换算位次。`);
   if (!rank) unknowns.push('没有可用的位次，不能按往年投档位次分档。');
   if (adm.rankKind === 'mock') unknowns.push(adm.rank ? '填的是模考位次：模考人数、难度和高考不同，分档只能粗略参考，出分后要用真实位次重新生成。' : `填的是模考分数，按${cfg.dataYear}年高考一分一段表折算位次，模考难度和高考不同，误差可能很大；出分后用真实位次重新生成。`);

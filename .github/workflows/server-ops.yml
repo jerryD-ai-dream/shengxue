@@ -1,6 +1,7 @@
 # 不登录服务器也能做的几件维护：查看状态、修改几项非密钥设置。
 # 在 GitHub 仓库 → Actions → “服务器维护” → Run workflow 手动运行，用的是自动部署那把钥匙。
 # “导入投档数据”：把仓库里的投档数据包传到服务器，导入并启用（已导入的跳过），导入前备份数据库。
+#   同时补导后来开通、正式库里还没有的省份的选考要求（下面 sparse-checkout 里列出的 requirements_*，目前是贵州、山西）。
 # 仓库是公开的，运行日志任何人都能看：这里只打印非密钥设置的值，密钥只显示“已填/未填”，不打印日志内容。
 name: 服务器维护
 
@@ -66,13 +67,18 @@ jobs:
           sparse-checkout: |
             /backend/source-data/admissions_*_20*.json
             /backend/source-data/dualcheck-*-20*-admissions.json
+            /backend/source-data/requirements_GZ_2027_bachelor.json
+            /backend/source-data/parsecheck-GZ-2027.json
+            /backend/source-data/requirements_SX_2027_bachelor.json
+            /backend/source-data/parsecheck-SX-2027.json
 
       - name: 打包投档数据
         if: env.OP == 'import'
         run: |
           cd backend/source-data
-          tar -czf "$RUNNER_TEMP/admissions.tgz" admissions_*_20*.json dualcheck-*-20*-admissions.json
+          tar -czf "$RUNNER_TEMP/admissions.tgz" admissions_*_20*.json dualcheck-*-20*-admissions.json $(ls requirements_*_2027_bachelor.json parsecheck-*-2027.json 2>/dev/null)
           ls admissions_*_20*.json | wc -l | xargs echo "数据包份数："
+          ls requirements_*_2027_bachelor.json 2>/dev/null | wc -l | xargs echo "补导选考要求省份数："
           ls -lh "$RUNNER_TEMP/admissions.tgz"
 
       - name: 在服务器上执行
@@ -143,6 +149,11 @@ jobs:
             echo "已备份数据库（导入前）"
             cd "$APP_DIR"
             NODE_NO_WARNINGS=1 node --experimental-sqlite deploy/import-all.mjs data/app.db --by-admin --only admissions --no-roles 2>&1 | grep -v '示例原文'
+            REQ=$(cd source-data && { ls requirements_*_2027_bachelor.json 2>/dev/null || true; } | sed -E 's/requirements_([A-Z]{2})_2027_bachelor.json/\1/' | paste -sd, -)
+            if [ -n "$REQ" ]; then
+              echo "补导选考要求：$REQ"
+              NODE_NO_WARNINGS=1 node --experimental-sqlite deploy/import-all.mjs data/app.db --by-admin --only requirements --provinces "$REQ" --no-roles 2>&1 | grep -v '示例原文'
+            fi
             systemctl restart "$SERVICE"
             if healthy; then echo "服务已重启，接口自检 200"; else echo "重启后接口没有响应" >&2; exit 1; fi
             exit 0

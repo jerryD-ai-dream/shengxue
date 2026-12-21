@@ -147,6 +147,8 @@ export function readTable(pages, layout) {
       if (!m) continue;
       const score = Number(m[1]);
       if (score < 100 || score > (layout.maxScore || 750)) continue; // 海南用标准分，满分 900
+      // 这一行在图上的位置（第几页、第几栏、纵坐标）：合并时用来判断两个分数是不是表里紧挨着的上下两行
+      for (const role of layout.roles) if (role.startsWith('cum:')) put(role.split(':')[1], score, 'at', `${page.page}|${g}|${row.cy.toFixed(1)}|${row.h}`, page.page);
       // 最高分段：分数后面写着“以上 / 含以上 / ↑”（OCR 会把这几个字单独认成词）
       const next = row.words[row.words.findIndex(w => w.t === scoreText) + 1];
       if (m[2] || (next && /以上|↑|及/.test(next.t))) for (const role of layout.roles) if (role.startsWith('cum:')) put(role.split(':')[1], score, 'top', true, page.page);
@@ -177,6 +179,26 @@ export function mergeAndVerify(a, b, label, opts = {}) {
     return {};
   };
   const cell = new Map(scores.map(s => [s, { count: pick(s, 'count'), cum: pick(s, 'cum'), page: a.get(s)?.page ?? b.get(s)?.page, top: Boolean(a.get(s)?.top || b.get(s)?.top) }]));
+  // 表里紧挨着的上下两行（任一种读法里）：同一页同一栏、纵向相距约一行；或上一行是这一栏最底下一行、下一行是下一栏（下一页第一栏）最上面一行。
+  // 两行紧挨着，它们中间的分数就不在表上（不列没有考生的分数），不可能是没读出来。
+  const adjacentIn = (map, hi, lo) => {
+    const parse = s => { const v = map.get(s)?.at; if (!v) return null; const [page, g, y, h] = v.split('|').map(Number); return { page, g, y, h }; };
+    const p = parse(hi), q = parse(lo);
+    if (!p || !q) return false;
+    const cols = new Map();
+    for (const [, v] of map) if (v.at) { const [page, g, y] = v.at.split('|').map(Number); const key = page + '|' + g; cols.set(key, [...(cols.get(key) || []), y]); }
+    const ys = cols.get(p.page + '|' + p.g).sort((x, y) => x - y);
+    const pitch = (() => { const d = ys.slice(1).map((y, i) => y - ys[i]).sort((x, y) => x - y); return d[Math.floor(d.length / 2)] || p.h * 2; })();
+    if (p.page === q.page && p.g === q.g) return q.y > p.y && Math.abs(q.y - p.y - pitch) < pitch * 0.35;
+    // 换栏：上一行是本栏最低的一行、下一行是下一栏最高的一行，且两栏的最低、最高行和同页其他栏对得齐（说明栏首栏尾没漏读）
+    const nextCol = (q.page === p.page && q.g === p.g + 1) || (q.page === p.page + 1 && q.g === 0);
+    if (!nextCol) return false;
+    const qs = cols.get(q.page + '|' + q.g).sort((x, y) => x - y);
+    const allBottom = Math.max(...[...cols].filter(([k]) => k.startsWith(p.page + '|')).map(([, v]) => Math.max(...v)));
+    const allTop = Math.min(...[...cols].filter(([k]) => k.startsWith(q.page + '|')).map(([, v]) => Math.min(...v)));
+    return ys.at(-1) === p.y && qs[0] === q.y && Math.abs(p.y - allBottom) < pitch * 0.35 && Math.abs(q.y - allTop) < pitch * 0.35;
+  };
+  const adjacent = (hi, lo) => adjacentIn(a, hi, lo) || adjacentIn(b, hi, lo);
   // 最高分段：标着“以上”的那一行（有的表这一行不写本段人数）；没有标记时取累计 = 本段人数的最高一行
   // 两种方法在最高分段的累计上不一致时，用另外两个独立数字裁决：最高段累计 = 本段人数，或 = 下一行累计 − 下一行人数；只有唯一一个候选对得上才采用。
   const optionsOf = v => v.value !== undefined ? [v.value] : v.conflict || [];
@@ -193,8 +215,9 @@ export function mergeAndVerify(a, b, label, opts = {}) {
   // opts.topIsHighest：有的表（福建）最高一行不写“以上”，累计里却含更高分的人（如 685 分本段 3 人、累计 52 人）。
   // 这时取最高分这一行作最高分段，但它的累计要被下一行印证：下一行累计 − 下一行本段人数 = 它。
   // 下一行本段人数没读到（一位数常被 OCR 漏掉）时，退一步：两种读法读到的累计相同，且下一行累计更大。
+  // 下一行取下一个列出的分数（湖北的表不列没有考生的分数：710 下面直接是 705）。
   const confirmedByNext = s => {
-    const c = cell.get(s), n = cell.get(s - 1);
+    const c = cell.get(s), n = cell.get(scores.find(x => x < s));
     if (c.cum.value === undefined || !n) return false;
     if (optionsOf(n.cum).some(nc => optionsOf(n.count).some(nn => nc - nn === c.cum.value))) return true;
     return a.get(s)?.cum === c.cum.value && b.get(s)?.cum === c.cum.value && n.cum.value > c.cum.value;
@@ -214,7 +237,17 @@ export function mergeAndVerify(a, b, label, opts = {}) {
       // 有的表只列有考生的分数（辽宁）：中间空着的分数是 0 人，累计不变。
       // 只有下一个列出的分数自己对得上（累计 = 上一行累计 + 本段人数）才这样认；否则当成没读出来，停下报错。
       const n = cell.get(lower), counts = optionsOf(n.count), cums = optionsOf(n.cum);
-      if (counts.some(k => cums.includes(prevCum + k))) {
+      // 下一个列出的分数本段人数没读到（一位数常被 OCR 漏掉）时：它的累计只比上一行多 1，就只可能是它自己 1 人、中间都是 0 人
+      // （列出的分数至少 1 人）。这个累计还要有第二个来源印证：两种读法相同，或再下一个分数的“累计 − 本段人数”等于它。
+      // 再一种情况：两个列出的分数在图上紧挨着（见 adjacent），中间的分数确实不在表上；这时下一个分数的累计只要有两个来源印证
+      // （两种读法相同，或再下一个分数的“累计 − 本段人数”等于它），本段人数没读到也可以接受。
+      const nn = cell.get(scores.find(x => x < lower));
+      const confirmed = v => (a.get(lower)?.cum === v && b.get(lower)?.cum === v) || (nn && optionsOf(nn.cum).some(c2 => optionsOf(nn.count).some(k2 => c2 - k2 === v)));
+      const oneMore = !counts.length && cums.includes(prevCum + 1) && confirmed(prevCum + 1);
+      const prevScore = rows.at(-1)[0];
+      const byLayout = !counts.length && adjacent(prevScore, lower) && cums.some(v => v > prevCum && confirmed(v));
+      if (counts.some(k => cums.includes(prevCum + k)) || oneMore || byLayout) {
+        if (byLayout && !oneMore) stats.layoutGaps = (stats.layoutGaps || 0) + 1;
         for (let z = s; z > lower; z--) rows.push([z, prevCum, n.page]);
         stats.zeroRows = (stats.zeroRows || 0) + (s - lower);
         s = lower + 1;

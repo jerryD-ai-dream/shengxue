@@ -5,13 +5,14 @@
  *   node --experimental-sqlite deploy/import-all.mjs data/app.db --by <你的登录名>
  * 可选：
  *   --only requirements|admissions   只做选科要求或只做投档
+ *   --provinces GZ,SX                选科要求只做这几省（服务器维护流程补导新开通的省份用，不用上传全部选科要求数据包）
  *   --no-roles                       不给 --by 账号授予审核员和管理员角色
  *   --by-admin                       代替 --by：用库里唯一一个管理员账号（GitHub“服务器维护”流程用，日志里不出现登录名）
  *
  * 做的事：
  *   1. 补跑数据库迁移；给 --by 账号授予 fact_reviewer（审核台）和 admin（反馈、兑换码）角色
- *   2. 23 省 2027 选科要求：导入审核队列 → 迁移沙箱里人工核对过的山东结论 → 机器比对通过的行直接启用
- *   3. 15 省 2025/2026 历史投档：导入 → 启用
+ *   2. 25 省 2027 选科要求（四川、贵州、山西用全国汇总表）：导入审核队列 → 迁移沙箱里人工核对过的山东结论 → 机器比对通过的行直接启用
+ *   3. 18 省 2025/2026 历史投档：导入 → 启用
  *   4. 打印每个快照的启用条数，和本地沙箱的结果比对
  *
  * 可以重复执行：快照版本固定为数据冻结日 2026-12-04，已导入的候选会跳过，已审核的行不会再动。
@@ -31,6 +32,7 @@ const dbArg = args[0];
 let by = optValue('--by');
 const byAdmin = args.includes('--by-admin');
 const only = optValue('--only');
+const provinces = optValue('--provinces') ? optValue('--provinces').split(',') : null;
 if (!dbArg || dbArg.startsWith('--') || (!by && !byAdmin) || (only && !['requirements', 'admissions'].includes(only))) {
   console.error('用法：node --experimental-sqlite deploy/import-all.mjs <数据库> --by <登录名>|--by-admin [--only requirements|admissions] [--no-roles]');
   process.exit(2);
@@ -46,7 +48,7 @@ const PDF12 = `省级官方 PDF 附件，两种独立读取（几何分带与内
 const XLSX3 = '官方 xlsx 附件用两种独立读取方法逐格一致，且与其他省份官方文件交叉核对一致';
 
 // expected：本地沙箱里该快照最终启用的条数（用于事后比对）。
-const REQUIREMENTS = [
+const REQUIREMENTS_ALL = [
   { p: 'SD', checks: ['crosscheck', 'rowcheck'], reviewPdf: 'source-pdfs/SD-2027-requirements.pdf', method: null, expected: 52557 },
   { p: 'ZJ', checks: ['crosscheck', 'dualcheck'], reviewPdf: 'source-pdfs/ZJ-2027-requirements.pdf', method: null, expected: 48997 },
   { p: 'HA', checks: ['parsecheck', 'dualcheck'], method: XLSX3, expected: 54173 },
@@ -54,6 +56,8 @@ const REQUIREMENTS = [
   { p: 'JS', checks: ['parsecheck', 'dualcheck'], method: XLSX3, expected: 50465 },
   { p: 'GD', checks: ['dualcheck'], method: '广东省教育考试院查询系统逐校详情页存档，两种独立 HTML 解析方法逐行一致，且与其他省份官方文件交叉核对一致', expected: 48025 },
   { p: 'SC', checks: ['parsecheck'], method: '上海市教育考试院全国汇总 PDF（写明适用于全国各省考生；非四川本省文件）用文字坐标和内容流顺序两种独立方法读取，逐行一致；与河南、河北、江苏、广东、山东五省官方文件交叉核对一致', expected: 40173 },
+  // 贵州、山西也没有本省的分专业清单，用同一份全国汇总表（与四川相同的文件、相同的读法）
+  ...['GZ', 'SX'].map(p => ({ p, checks: ['parsecheck'], method: `上海市教育考试院全国汇总 PDF（写明适用于全国各省考生；非${p === 'GZ' ? '贵州' : '山西'}本省文件）用文字坐标和内容流顺序两种独立方法读取，逐行一致；与四川使用的是同一份文件`, expected: 40173 })),
   ...Object.entries({ NM: 47190, LN: 48044, FJ: 49074, HB: 49785, HN: 50547, GX: 50273, HI: 46833 })
     .map(([p, expected]) => ({ p, checks: ['parsecheck', 'dualcheck'], method: XLSX12, expected })),
   ...Object.entries({ HL: 48264, AH: 51949, CQ: 48547, SN: 49255, XJ: 45372 })
@@ -63,6 +67,8 @@ const REQUIREMENTS = [
   { p: 'GS', checks: ['dualcheck'], method: `甘肃省教育考试院官方 PDF 附件（官网拒绝脚本下载，文件取自阳光高考转载件，SHA-256 与官网文件一致）；几何分行与内容流文字规则两种读取逐条一致；${CROSS23}`, expected: 48247 },
   { p: 'JX', checks: ['dualcheck'], method: `江西省教育考试院官方 PDF 附件；几何分行与内容流分行两种读取逐条一致；${CROSS23}`, expected: 50892 },
 ];
+const REQUIREMENTS = provinces ? REQUIREMENTS_ALL.filter(r => provinces.includes(r.p)) : REQUIREMENTS_ALL;
+if (provinces && provinces.some(p => !REQUIREMENTS_ALL.some(r => r.p === p))) { console.error('--provinces 里有不认识的省份：' + provinces.join(',')); process.exit(2); }
 
 const PDF_ADM = '官方 PDF 用文字坐标和表格线两种独立方法切表，逐行逐字段一致，行数一致';
 const XLS_ADM = '官方 xls 原件分别用 SheetJS 和 Excel 两种方式读取，逐行逐单元格一致，行数一致';
@@ -93,6 +99,10 @@ const ADMISSIONS = [
   { p: 'CQ', y: 2026, method: PDF_ADM, expected: 16529 }, { p: 'CQ', y: 2025, method: PDF_ADM, expected: 15487 },
   { p: 'HI', y: 2026, method: XLS_ADM, expected: 2958 },
   { p: 'AH', y: 2026, method: OCR_IMG_ADM, expected: 5596 },
+  // 2026-12 第三批（审计报告二之二十五）：湖北只用 2026 年（2025 年投档表只有图片）
+  { p: 'HB', y: 2026, method: PDF_ADM, expected: 5331 },
+  { p: 'GZ', y: 2026, method: PDF_ADM, expected: 24859 }, { p: 'GZ', y: 2025, method: PDF_ADM, expected: 24406 },
+  { p: 'SX', y: 2026, method: PDF_ADM, expected: 6239 }, { p: 'SX', y: 2025, method: PDF_ADM, expected: 5125 },
 ];
 const SD_REVIEWS = 'source-data/reviews-sandbox-SD-2026-12-04.json';
 

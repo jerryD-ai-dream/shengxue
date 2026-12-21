@@ -14,7 +14,9 @@ let localPreview = false;
 let lastReport = null; // 本页刚生成的高一报告 { id, provinceCode, examYear }，用来“只重算表格”
 // ---------- 高三：分数或位次、选考科目、预算、专项资格、愿意考虑的路径（服务器 admission-analysis.mjs 计算） ----------
 // 已接入本省官方投档表和一分一段表的省份；其他省份数据核对完再开。
-const ADMISSION_OPEN = ['SD', 'ZJ', 'HE', 'GD', 'JS', 'BJ', 'LN', 'FJ', 'HL', 'HN', 'NM', 'GX', 'CQ', 'HI', 'AH'];
+const ADMISSION_OPEN = ['SD', 'ZJ', 'HE', 'GD', 'JS', 'BJ', 'LN', 'FJ', 'HL', 'HN', 'NM', 'GX', 'CQ', 'HI', 'AH', 'HB', 'GZ', 'SX'];
+// 没有公开一分一段表的省份：只填分数没法换算位次，要填位次。
+const NEED_RANK = { GZ: '贵州省招生考试院 2024 年起没有公开一分一段表，只填分数没法换算位次：请填高考成绩通知上的位次（模考位次也可以）。' };
 const MUNICIPALITIES = ['BJ', 'TJ', 'SH', 'CQ'];
 const ADM_SUBJECTS = ['物理', '化学', '生物', '政治', '历史', '地理'];
 const ADM_BUDGETS = [['tight', '尽量少花钱：只看公办'], ['normal', '正常学费：民办也可以看'], ['flexible', '学费高些也行：中外合作也看']];
@@ -608,6 +610,7 @@ form.addEventListener('submit', async event => {
     // 高一的名次、兴趣、方向放在 selection 里，高三的分数、科目、预算放在 admission 里，都由服务器计算。
     const submission = profile;
     if (stage === 'admission' && !profile.admission.score && !profile.admission.rank) throw Error('请先填分数或位次（模考的也可以）。');
+    if (stage === 'admission' && !profile.admission.rank && NEED_RANK[profile.provinceCode]) throw Error(NEED_RANK[profile.provinceCode]);
     if (stage === 'admission' && profile.admission.subjects.length !== 3) throw Error('请选好三门选考科目。');
     const response = await fetch('/api/reports/generate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ profile: submission, reportRequestId: crypto.randomUUID?.() }) });
     let data = await response.json().catch(()=>({}));

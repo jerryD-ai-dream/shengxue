@@ -107,6 +107,30 @@
       "rows": 473
     },
     {
+      "file": "SX-2026-yifenyiduan-wuli.html",
+      "track": "物理",
+      "sha256": "4e38e5e71ed970a25ec8826a111a268587ea1dacb8075c9ccadef852f3268daf",
+      "rows": 295
+    },
+    {
+      "file": "SX-2026-yifenyiduan-lishi.html",
+      "track": "历史",
+      "sha256": "75c48ef3422b33a91b68c1127990dcab15ace8ba687ada3cca8119ee15220412",
+      "rows": 260
+    },
+    {
+      "file": "SX-2025-yifenyiduan-wuli.html",
+      "track": "物理",
+      "sha256": "fdd921e76e0165aa7c63ebed2d2df0b988df0f89ffe4a9780e628539fee56303",
+      "rows": 286
+    },
+    {
+      "file": "SX-2025-yifenyiduan-lishi.html",
+      "track": "历史",
+      "sha256": "af0dcc0ad1a06c1f438b1c658ec3040f8947e445984f432472c174ad730048b6",
+      "rows": 229
+    },
+    {
       "file": "BJ-2026-yifenyiduan.pdf",
       "track": "综合",
       "sha256": "39f1e77097c56cbd7e1cd2971793e6231ba2ca9230811ba502a830153c4556a8",
@@ -273,6 +297,66 @@
       "track": "历史",
       "sha256": "ab7ad78fa4d94fa8843c38b9f0741633c444a8e55a0af985476ca6744c14564e",
       "rows": 454
+    },
+    {
+      "file": "HB-2026-yifenyiduan-1.png",
+      "track": "物理",
+      "sha256": "63da2aa4625a03a79ad545859ad751bcc713575fe7a220d9d84ff99b3d5c0852",
+      "rows": 312
+    },
+    {
+      "file": "HB-2026-yifenyiduan-2.png",
+      "track": "物理",
+      "sha256": "c432b26e9a343cd1e02cf1621210fb24dc614ff376780fdf174ead057f1cf150",
+      "rows": 312
+    },
+    {
+      "file": "HB-2026-yifenyiduan-3.png",
+      "track": "物理",
+      "sha256": "ccb76e0cb1c8cac2d9ab5da369bcc6f6708f446dfd04dd4549247a9e327b00ef",
+      "rows": 312
+    },
+    {
+      "file": "HB-2026-yifenyiduan-4.png",
+      "track": "物理",
+      "sha256": "f49151376869451c7c770db0586206b00eb3549e472a9697310f0a1ce1d8cde4",
+      "rows": 312
+    },
+    {
+      "file": "HB-2026-yifenyiduan-5.png",
+      "track": "物理",
+      "sha256": "5aeace7d8c79f73bfafebed01031e98286dcdb32ced59aa88c75715316cb4bf1",
+      "rows": 312
+    },
+    {
+      "file": "HB-2026-yifenyiduan-6.png",
+      "track": "历史",
+      "sha256": "1ab68a60b209d41c959857256525bdbe2a2a5d56dfddd11adbc652d126f7e8f0",
+      "rows": 531
+    },
+    {
+      "file": "HB-2026-yifenyiduan-7.png",
+      "track": "历史",
+      "sha256": "047fe79b935097d6c7cbb0aecd5650df0deea85ccc8f10bac25e6f5901073241",
+      "rows": 531
+    },
+    {
+      "file": "HB-2026-yifenyiduan-8.png",
+      "track": "历史",
+      "sha256": "f1bb2e445f9892f4d2508f4d2729bb29ae2cd9aa941314b07b44d4d1479c372f",
+      "rows": 531
+    },
+    {
+      "file": "HB-2026-yifenyiduan-9.png",
+      "track": "历史",
+      "sha256": "5b30acc4930f902d7ee0284063f17a54d4af6b4c4cf483c9e3c364fa00df35be",
+      "rows": 531
+    },
+    {
+      "file": "HB-2026-yifenyiduan-10.png",
+      "track": "历史",
+      "sha256": "196be259e933c6131849f2ffb623321c56cfb14d3cece7deffbdca79170c4a15",
+      "rows": 531
     }
   ],
   "checks": [
@@ -294,6 +378,10 @@
     "CQ-2026-yifenyiduan-lishi.html 历史：表格标签和纯文字两种读法逐行一致；484 个分数段（663–180），累计人数逐行连续，覆盖投档最低分 403。",
     "CQ-2025-yifenyiduan-wuli.html 物理：表格标签和纯文字两种读法逐行一致；502 个分数段（681–180），累计人数逐行连续，覆盖投档最低分 425。",
     "CQ-2025-yifenyiduan-lishi.html 历史：表格标签和纯文字两种读法逐行一致；473 个分数段（652–180），累计人数逐行连续，覆盖投档最低分 380。",
+    "SX-2026-yifenyiduan-wuli.html 物理：表格标签和纯文字两种读法逐行一致；295 个分数段（695–401），累计人数逐行连续，覆盖投档最低分 401。",
+    "SX-2026-yifenyiduan-lishi.html 历史：表格标签和纯文字两种读法逐行一致；260 个分数段（668–409），累计人数逐行连续，覆盖投档最低分 409。",
+    "SX-2025-yifenyiduan-wuli.html 物理：表格标签和纯文字两种读法逐行一致；286 个分数段（704–419），累计人数逐行连续，覆盖投档最低分 419。",
+    "SX-2025-yifenyiduan-lishi.html 历史：表格标签和纯文字两种读法逐行一致；229 个分数段（671–443），累计人数逐行连续，覆盖投档最低分 443。",
     "BJ-2026-yifenyiduan.pdf 综合：PDF 文字层 + 中文 OCR；313 个分数段（692–380）累计人数逐行连续，覆盖投档最低分 429。两种读法一致 605 格、只一种读到 21 格、不一致按上下行核对后采用 0 格、由累计差推出 0 格。",
     "BJ-2025-yifenyiduan.pdf 综合：PDF 文字层 + 中文 OCR；319 个分数段（698–380）累计人数逐行连续，覆盖投档最低分 430。两种读法一致 607 格、只一种读到 30 格、不一致按上下行核对后采用 1 格、由累计差推出 0 格。",
     "GD-2026-yifenyiduan-wuli.pdf 物理：PDF 文字层 + 中文 OCR；600 个分数段（699–100）累计人数逐行连续。两种读法一致 1058 格、只一种读到 128 格、不一致按上下行核对后采用 14 格、由累计差推出 0 格。",
@@ -316,6 +404,8 @@
     "HI-2026-yifenyiduan.pdf 综合：PDF 文字层 + 中文 OCR；547 个分数段（800–254）累计人数逐行连续，覆盖投档最低分 479。两种读法一致 1009 格、只一种读到 85 格、不一致按上下行核对后采用 0 格、由累计差推出 0 格。",
     "FJ-2026-yifenyiduan-wuli.jpg 物理：中文 OCR + 英文 OCR；471 个分数段（685–215）累计人数逐行连续，覆盖投档最低分 446。两种读法一致 899 格、只一种读到 39 格、不一致按上下行核对后采用 3 格、由累计差推出 1 格。",
     "FJ-2026-yifenyiduan-lishi.jpg 历史：中文 OCR + 英文 OCR；454 个分数段（668–215）累计人数逐行连续，覆盖投档最低分 458。两种读法一致 807 格、只一种读到 73 格、不一致按上下行核对后采用 6 格、由累计差推出 0 格。",
+    "HB-2026-yifenyiduan.png 物理：中文 OCR + 英文 OCR（每种都读原图和去水印图，两图不一致 81 格当没读到）；312 个分数段（710–399）累计人数逐行连续，覆盖投档最低分 405。两种读法一致 969 格、只一种读到 103 格、不一致按上下行核对后采用 5 格、由累计差推出 4 格。表尾截断：HB-2026-yifenyiduan.png 物理：398 分读不全或对不上（累计 76555，本段 547/1547，上一行累计 176008）",
+    "HB-2026-yifenyiduan-6.png 历史：中文 OCR + 英文 OCR（每种都读原图和去水印图，两图不一致 62 格当没读到）；531 个分数段（680–150）累计人数逐行连续，覆盖投档最低分 410。两种读法一致 932 格、只一种读到 87 格、不一致按上下行核对后采用 6 格、由累计差推出 10 格。",
     "SD-2026-junshi-zigexian.xls：两种读法逐格一致；男 426、女 532。",
     "MOE-2026-gxmd.xls：两种读法逐格一致；普通高校 2952 所、本科 1412 所，与教育部页面说明一致。"
   ]

@@ -102,23 +102,36 @@ const XLS_TABLES = [
   { p: 'CQ', year: 2026, track: '历史', file: 'CQ-2026-yifenyiduan-lishi.html', topSpan: true, needDown: 403 },
   { p: 'CQ', year: 2025, track: '物理', file: 'CQ-2025-yifenyiduan-wuli.html', topSpan: true, needDown: 425 },
   { p: 'CQ', year: 2025, track: '历史', file: 'CQ-2025-yifenyiduan-lishi.html', topSpan: true, needDown: 380 },
+  // 山西：公告正文表格，左右两栏并排，第一行“695分以上”的累计含更高分的考生；表只列到本科控制线（2026 年物理 401、历史 409；2025 年 419、443）。2026 年有 4 个组投档分低于控制线，换算不出位次，报告里不用它们。
+  { p: 'SX', year: 2026, track: '物理', file: 'SX-2026-yifenyiduan-wuli.html', halves: true, needDown: 401 },
+  { p: 'SX', year: 2026, track: '历史', file: 'SX-2026-yifenyiduan-lishi.html', halves: true, needDown: 409 },
+  { p: 'SX', year: 2025, track: '物理', file: 'SX-2025-yifenyiduan-wuli.html', halves: true, needDown: 419 },
+  { p: 'SX', year: 2025, track: '历史', file: 'SX-2025-yifenyiduan-lishi.html', halves: true, needDown: 443 },
 ];
 // 网页版一分一段表（官网公告正文就是表格，保存的是公告页 HTML）：
 //   方法 A 按 <tr>/<td> 切行切格；方法 B 不看表格标签，把全部标签去掉后按文字顺序读“分数 本段人数 累计人数”三元组。两种读出的行必须完全一样。
 // 内蒙古的表只有“分数 累计人数”两列：cols = 2。
 // 重庆的表第一行是“684及以上”合并两格（colspan=2）后直接跟累计人数：topSpan 时这一行读成 [分数, 累计, 累计]（本段人数即累计人数）。
-function readHtmlBoth(path, cols = 3, width = cols, topSpan = false) { // width：表格实际列数（广西多一列“名次”，只取前 cols 列）
+// 山西的表左右两栏并排（一行里“分数 本分人数 累计人数 | 空格 | 分数 本分人数 累计人数”），第一行写“695分以上”：halves 时
+//   方法 A 把每行的格子按 width + 1 个一组切开，左栏读完再读右栏；方法 B 照样按文字顺序读三元组（两栏交替出现），最后按分数从高到低排好。
+function readHtmlBoth(path, cols = 3, width = cols, topSpan = false, halves = false) { // width：表格实际列数（广西多一列“名次”，只取前 cols 列）
   const html = fs.readFileSync(path, 'utf8');
   const text = s => s.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
-  const scoreCell = /^\d{2,3}(以上|及以上)?$/, num = x => /^\d+$/.test(x);
-  const A = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map(m => [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(c => text(c[1])))
+  const scoreCell = /^\d{2,3}(以上|及以上|分以上)?$/, num = x => /^\d+$/.test(x);
+  const byScore = rows => rows.sort((x, y) => Number(y[0].replace(/\D/g, '')) - Number(x[0].replace(/\D/g, '')));
+  const trs = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map(m => [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(c => text(c[1])));
+  const pieces = halves ? [0, 1].flatMap(h => trs.map(r => r.slice(h * (width + 1), h * (width + 1) + width))) : trs;
+  let A = pieces
     .map(r => (topSpan && r.length === 2 && /以上$/.test(r[0]) && num(r[1]) ? [r[0], r[1], r[1]] : r))
     .filter(r => r.length >= cols && scoreCell.test(r[0]) && r.slice(1, cols).every(num)).map(r => r.slice(0, cols));
-  const body = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ');
+  if (halves) A = byScore(A);
+  const body = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ')
+    .replace(/(\d{2,3})\s+分以上/g, '$1分以上');
   const tokens = body.split(/\s+/).filter(Boolean);
-  const B = [];
+  let B = [];
   for (let i = 0; i + width - 1 < tokens.length; i++) if (topSpan && !B.length && /^\d{2,3}(以上|及以上)$/.test(tokens[i]) && num(tokens[i + 1] || '')) { B.push([tokens[i], tokens[i + 1], tokens[i + 1]].slice(0, cols)); i += 1; }
-  else if (scoreCell.test(tokens[i]) && tokens.slice(i + 1, i + width).every(num) && (!B.length || Number(tokens[i].replace(/\D/g, '')) < Number(B.at(-1)[0].replace(/\D/g, '')))) { B.push(tokens.slice(i, i + cols)); i += width - 1; }
+  else if (scoreCell.test(tokens[i]) && tokens.slice(i + 1, i + width).every(num) && (halves || !B.length || Number(tokens[i].replace(/\D/g, '')) < Number(B.at(-1)[0].replace(/\D/g, '')))) { B.push(tokens.slice(i, i + cols)); i += width - 1; }
+  if (halves) B = byScore(B);
   const issues = [];
   if (A.length !== B.length) issues.push(`行数不同 ${A.length} / ${B.length}`);
   for (let r = 0; r < Math.max(A.length, B.length); r++) if ((A[r] || []).join('|') !== (B[r] || []).join('|')) { issues.push(`第${r + 1}个数据行：${(A[r] || []).join('|')} / ${(B[r] || []).join('|')}`); if (issues.length > 20) break; }
@@ -130,13 +143,13 @@ for (const t of XLS_TABLES) {
   const path = root + dir + '/' + t.file;
   if (sha(path) !== src.sha256) fail(`${t.file} 的哈希与 SOURCES.json 不一致`);
   const html = /\.html?$/.test(t.file);
-  const { sheets, issues } = html ? readHtmlBoth(path, t.cols || 3, t.width || t.cols || 3, t.topSpan) : readBoth(path);
+  const { sheets, issues } = html ? readHtmlBoth(path, t.cols || 3, t.width || t.cols || 3, t.topSpan, t.halves) : readBoth(path);
   if (issues.length) fail(`${t.file} 两种读法不一致：\n${issues.slice(0, 20).join('\n')}`);
   const rows = sheets[0].rows;
   const data = [];
   let prev = null, gaps = 0;
   rows.forEach((row, index) => {
-    const m = (row[0] || '').match(/^(\d{2,3})(以上|及以上)?$/);
+    const m = (row[0] || '').match(/^(\d{2,3})(以上|及以上|分以上)?$/);
     if (!m) return;
     if (m[2] && prev) fail(`${t.file} 第${index + 1}行：“以上”合计段不在第一行`);
     const score = Number(m[1]), cumulative = Number(row[(t.cols || 3) - 1]);
@@ -188,6 +201,9 @@ const OTHER_TABLES = [
   // 福建：每科 4 张图；最高一行（685 / 668 分）的累计含更高分的考生，不写“以上”。投档最低分不会低于本科批控制线 446 / 458。
   { p: 'FJ', year: 2026, files: [1, 2, 3, 4].map(i => `FJ-2026-yifenyiduan-wuli-${i}.jpg`), kind: 'scan', topIsHighest: true, layout: { groups: 3, roles: ['score', 'count:物理', 'cum:物理'] }, needDown: { 物理: 446 } },
   { p: 'FJ', year: 2026, files: [1, 2, 3, 4].map(i => `FJ-2026-yifenyiduan-lishi-${i}.jpg`), kind: 'scan', topIsHighest: true, layout: { groups: 3, roles: ['score', 'count:历史', 'cum:历史'] }, needDown: { 历史: 458 } },
+  // 湖北：公告页上 10 张图，第 1–5 张首选物理、第 6–10 张首选历史；每张三栏；最高一行（710 / 680 分）的累计含更高分的考生，没有考生的分数不列。
+  { p: 'HB', year: 2026, files: [1, 2, 3, 4, 5].map(i => `HB-2026-yifenyiduan-${i}.png`), kind: 'scan', cleaned: true, topIsHighest: true, layout: { groups: 3, roles: ['score', 'count:物理', 'cum:物理'] }, needDown: { 物理: 405 } },
+  { p: 'HB', year: 2026, files: [6, 7, 8, 9, 10].map(i => `HB-2026-yifenyiduan-${i}.png`), kind: 'scan', cleaned: true, topIsHighest: true, layout: { groups: 3, roles: ['score', 'count:历史', 'cum:历史'] }, needDown: { 历史: 410 } },
 ];
 for (const t of OTHER_TABLES) {
   const dir = 'source-data/raw-admissions/' + t.p;
@@ -206,8 +222,34 @@ for (const t of OTHER_TABLES) {
   const inPages = page => !t.pages || (page.page >= t.pages[0] && page.page <= t.pages[1]);
   const pagesA = (t.kind === 'pdf' ? await wordsFromPdf(root + dir + '/' + files[0]) : ocr('zh')).filter(inPages);
   const pagesB = (t.kind === 'pdf' ? ocr('zh') : ocr('en')).filter(inPages);
-  const A = readTable(pagesA, t.layout), B = readTable(pagesB, t.layout);
-  const methods = t.kind === 'pdf' ? 'PDF 文字层 + 中文 OCR' : '中文 OCR + 英文 OCR';
+  // cleaned：原图上有彩色水印（湖北），一位数常读不出来。另用 deploy/ocr-clean-image.ps1 把原图去水印、去表格线、放大两倍后再 OCR
+  // （结果存为 *.clean.ocr-zh.json / *.clean.ocr-en.json，坐标缩回原图尺寸）。同一种语言的两份结果合成一种读法：
+  // 两份读到的数相同或只一份读到就用；两份不同就当没读到（交给另一种语言和上下行核对）。两种语言仍各自独立。
+  const withClean = (pages, lang) => {
+    if (!t.cleaned) return readTable(pages, t.layout);
+    const cleanPages = files.flatMap((file, i) => {
+      const f = root + dir + '/' + file.replace(/\.(jpg|png)$/, `.clean.ocr-${lang}.json`);
+      if (!fs.existsSync(f)) fail(`缺少去水印图的 OCR 结果 ${f}`);
+      return wordsFromOcr(f).map(page => ({ ...page, page: i + 1, width: page.width / 2, height: page.height / 2, words: page.words.map(w => ({ ...w, x: w.x / 2, y: w.y / 2, w: w.w / 2, h: w.h / 2 })) }));
+    });
+    const P = readTable(pages, t.layout), Q = readTable(cleanPages, t.layout);
+    for (const [track, q] of Object.entries(Q.tracks)) {
+      const p = P.tracks[track] ||= new Map();
+      for (const [score, qc] of q) {
+        const pc = p.get(score);
+        if (!pc) { p.set(score, { ...qc, at: undefined }); continue; }
+        for (const field of ['count', 'cum', 'top']) {
+          if (qc[field] === undefined) continue;
+          if (pc[field] === undefined) pc[field] = qc[field];
+          else if (pc[field] !== qc[field]) { delete pc[field]; cleanConflicts++; }
+        }
+      }
+    }
+    return P;
+  };
+  let cleanConflicts = 0;
+  const A = withClean(pagesA, 'zh'), B = t.kind === 'pdf' ? readTable(pagesB, t.layout) : withClean(pagesB, 'en');
+  const methods = t.kind === 'pdf' ? 'PDF 文字层 + 中文 OCR' : t.cleaned ? `中文 OCR + 英文 OCR（每种都读原图和去水印图，两图不一致 ${cleanConflicts} 格当没读到）` : '中文 OCR + 英文 OCR';
   for (const track of Object.keys(A.tracks)) {
     const v = mergeAndVerify(A.tracks[track], B.tracks[track] || new Map(), `${t.file} ${track}`, { topIsHighest: Boolean(t.topIsHighest) });
     if (!v.rows) fail(v.problems.join('\n'));
