@@ -164,8 +164,8 @@ const PUBLISHED = `f.active = 1 AND f.verification_status = 'human_verified' AND
 
 // 高三报告（admission-analysis.mjs）也用这份选科要求，判断能不能报、专业组里可能有哪些专业。
 export async function loadRequirements(db, provinceCode) {
-  const versions = (await rowsOf(db, `SELECT DISTINCT s.version FROM official_facts f JOIN official_fact_snapshots s ON s.id = f.snapshot_id
-    WHERE ${PUBLISHED} AND f.fact_type = 'program_requirement' AND f.province_code = ? AND f.stage IN ('selection', 'all')`, [provinceCode])).map(row => row.version).sort();
+  const versions = (await rowsOf(db, `SELECT DISTINCT s.version FROM official_fact_counts n JOIN official_fact_snapshots s ON s.id = n.snapshot_id
+    WHERE n.verified_count > 0 AND s.status = 'published' AND n.fact_type = 'program_requirement' AND n.province_code = ? AND n.stage IN ('selection', 'all')`, [provinceCode])).map(row => row.version).sort();
   const key = provinceCode + '|' + versions.join(',');
   if (cache.has(key)) return cache.get(key);
   const rows = await rowsOf(db, `SELECT f.claim, f.source_locator, f.source_url, f.source_publisher, f.checked_at, s.version, c.payload_json

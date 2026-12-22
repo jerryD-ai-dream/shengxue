@@ -26,8 +26,8 @@ export function normalizeContactPhone(value) {
 
 function validatePassword(value) {
   const password = String(value || '');
-  if (password.length < 10 || password.length > 128) {
-    throw new ReportInputError('INVALID_PASSWORD', '密码须为 10–128 位。');
+  if (password.length < 6 || password.length > 128) {
+    throw new ReportInputError('INVALID_PASSWORD', '密码须为 6–128 位。');
   }
   return password;
 }

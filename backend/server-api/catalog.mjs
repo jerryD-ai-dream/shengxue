@@ -50,13 +50,15 @@ export async function listEntitlements(db, userId, now = new Date().toISOString(
 // 避免审核刚开始、只通过了几页时，家长就拿到一份几乎全是“待核验”的报告。部署时可用环境变量调整。
 export const provinceOpenMin = env => Math.max(1, Math.floor(Number(env?.PROVINCE_OPEN_MIN_REQUIREMENTS)) || 1000);
 
+// 条数读汇总表 official_fact_counts（触发器自动更新，见 drizzle/0022），不要直接统计 official_facts：
+// 那张表有一百多万行，统计一次要十几秒，期间整个网站都没法响应。
 export async function publicFactCoverage(db, env) {
   const minimum = provinceOpenMin(env);
-  const facts = await rows(db, `SELECT f.province_code, f.stage, COUNT(*) AS count,
-      SUM(CASE WHEN f.fact_type = 'program_requirement' THEN 1 ELSE 0 END) AS requirements
-    FROM official_facts f JOIN official_fact_snapshots s ON f.snapshot_id = s.id
-    WHERE f.active = 1 AND f.verification_status = 'human_verified' AND s.status = 'published'
-    GROUP BY f.province_code, f.stage ORDER BY f.province_code, f.stage`);
+  const facts = await rows(db, `SELECT n.province_code, n.stage, SUM(n.verified_count) AS count,
+      SUM(CASE WHEN n.fact_type = 'program_requirement' THEN n.verified_count ELSE 0 END) AS requirements
+    FROM official_fact_counts n JOIN official_fact_snapshots s ON n.snapshot_id = s.id
+    WHERE n.verified_count > 0 AND s.status = 'published'
+    GROUP BY n.province_code, n.stage ORDER BY n.province_code, n.stage`);
   const snapshots = await rows(db, `SELECT version, status, imported_at
     FROM official_fact_snapshots WHERE status = 'published' ORDER BY imported_at DESC LIMIT 10`);
   const byProvince = {};

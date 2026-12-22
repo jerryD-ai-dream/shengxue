@@ -570,9 +570,9 @@ export default {
           if(!verified.results?.length)throw new ReportInputError('AUTH_REQUIRED','请先登录有效账户。');
           // 本省还没有人工核验过的选科要求时，报告只会是一堆「待核验」，不生成，也就不会让家长为空报告付费。
           if (profile.stage === 'selection') {
-            const covered = await env.DB.prepare(`SELECT COUNT(*) AS n FROM official_facts f JOIN official_fact_snapshots s ON s.id = f.snapshot_id
-              WHERE f.active = 1 AND f.verification_status = 'human_verified' AND s.status = 'published' AND f.fact_type = 'program_requirement'
-                AND (f.province_code = ? OR f.province_code = 'ALL') AND f.stage IN ('selection', 'all')`).bind(profile.provinceCode).all();
+            const covered = await env.DB.prepare(`SELECT SUM(c.verified_count) AS n FROM official_fact_counts c JOIN official_fact_snapshots s ON s.id = c.snapshot_id
+              WHERE s.status = 'published' AND c.fact_type = 'program_requirement'
+                AND (c.province_code = ? OR c.province_code = 'ALL') AND c.stage IN ('selection', 'all')`).bind(profile.provinceCode).all();
             if (Number(covered.results?.[0]?.n || 0) < provinceOpenMin(env)) throw new ReportInputError('PROVINCE_NOT_COVERED', '你所在省份的选科要求还在核验中，暂时不能生成报告。可以先登记，开通时第一时间通知你。');
           }
           // 高三只在接好数据（投档表 + 一分一段表）的省份开放；要有位次或分数和三门选考科目，程序才能分档。
