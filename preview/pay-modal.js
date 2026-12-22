@@ -3,8 +3,8 @@
 (() => {
   const STAGE_PRODUCTS = { selection: ['selection-starter-19-9'], admission: ['admission-199', 'admission-399'] };
   const INCLUDES = {
-    'selection-starter-19-9': ['完整版报告：全部发现、行动清单和待核验项', '下载 HTML 文件，可打印成 PDF', '服务期内可再生成 5 份 AI 报告（每天最多 2 份）；只改组合、方向时重算表格不计份数'],
-    'admission-199': ['完整版志愿报告与证据台账', '多目标对比、家庭约束梳理', '下载 HTML 文件，可打印成 PDF'],
+    'selection-starter-19-9': ['完整版报告：全部发现、行动清单和待核验项', '下载 PDF 报告', '服务期内可再生成 5 份 AI 报告（每天最多 2 份）；只改组合、方向时重算表格不计份数'],
+    'admission-199': ['完整版志愿报告与证据台账', '多目标对比、家庭约束梳理', '下载 PDF 报告'],
     'admission-399': ['基础版全部内容', '多轮情景复评', '完整证据台账下载'],
   };
   const esc = value => String(value ?? '').replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));

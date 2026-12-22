@@ -109,7 +109,7 @@ step "已备份数据库：${BACKUP}"
 node --experimental-sqlite "${APP_DIR}/deploy/migrate.mjs" "${APP_DIR}/data/app.db"
 
 # ------------------------------------------------------------ 依赖
-step "安装服务端依赖（仅 alipay-sdk）"
+step "安装服务端依赖（alipay-sdk、pdfmake）"
 cd "${APP_DIR}"
 npm install --omit=dev --no-audit --no-fund --loglevel=error
 

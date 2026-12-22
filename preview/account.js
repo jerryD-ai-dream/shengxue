@@ -4,7 +4,7 @@ const fmtTime=value=>{const date=new Date(value);if(Number.isNaN(date.getTime())
 async function get(path){const response=await fetch('/api/'+path),data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.message||'读取失败');return data;}
 async function load(){
  try{
-  const me=await get('me');$('#account-status').textContent='已登录。已获取的资料可直接下载，下载的是单个 HTML 文件，手机上也能看。';$('#account-user').hidden=false;$('#account-user').textContent=me.user.loginName?`账户：${me.user.loginName}`:`已验证手机号尾号 ${me.user.phoneLast4}`;
+  const me=await get('me');$('#account-status').textContent='已登录。已获取的资料可直接下载，下载的是 PDF 文件。';$('#account-user').hidden=false;$('#account-user').textContent=me.user.loginName?`账户：${me.user.loginName}`:`已验证手机号尾号 ${me.user.phoneLast4}`;
   // 家里电脑常是几个人共用，必须能退出登录。
   $('#account-actions').hidden=false;
   // 管理员才看得到后台入口：反馈与登记、事实审核、兑换码。

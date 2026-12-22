@@ -1,0 +1,4 @@
+NotoSansSC-Regular.ttf / NotoSansSC-Bold.ttf
+由 Noto Sans SC 可变字体固定字重（400 / 700）并裁剪到 GBK 字符集和常用符号得到，只用来生成报告 PDF。
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org

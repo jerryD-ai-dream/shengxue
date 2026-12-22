@@ -5,8 +5,8 @@
   const ORDER = ['selection-starter-19-9', 'admission-199', 'admission-399', 'paytest-1fen'];
   const INCLUDES = {
     'paytest-1fen': ['只用来确认微信支付已接通，不开通任何服务', '付款后可在后台退款'],
-    'selection-starter-19-9': ['完整版报告：全部发现、行动清单和待核验项', '下载 HTML 文件，可打印成 PDF', '服务期内可再生成 5 份 AI 报告（每天最多 2 份）；只改组合、方向时重算表格不计份数'],
-    'admission-199': ['完整版志愿报告与证据台账', '多目标对比、家庭约束梳理', '下载 HTML 文件，可打印成 PDF'],
+    'selection-starter-19-9': ['完整版报告：全部发现、行动清单和待核验项', '下载 PDF 报告', '服务期内可再生成 5 份 AI 报告（每天最多 2 份）；只改组合、方向时重算表格不计份数'],
+    'admission-199': ['完整版志愿报告与证据台账', '多目标对比、家庭约束梳理', '下载 PDF 报告'],
     'admission-399': ['基础版全部内容', '多轮情景复评', '完整证据台账下载'],
   };
   const params = new URLSearchParams(location.search);
@@ -52,7 +52,7 @@
     const info = state.info;
     if (!info.wechatCheckoutEnabled) return { mode: null, hint: '在线支付暂未开放，可以使用兑换码开通。' };
     if (inWeChat) return info.wechatJsapiEnabled ? { mode: 'jsapi' } : { mode: null, hint: '微信里暂时不能直接付款。请用电脑打开本页，用微信扫码付款。' };
-    if (mobile) return info.wechatH5Enabled ? { mode: 'h5' } : { mode: null, hint: '手机浏览器里暂时不能用微信付款。请把本页链接发到微信里打开再付款，或用电脑打开本页扫码。', copy: true };
+    if (mobile) return info.wechatH5Enabled ? { mode: 'h5' } : { mode: null, hint: '手机浏览器里暂时不能用微信付款。请把本页链接发到微信里打开再付款，或用电脑打开本页扫码。', steps: true };
     return { mode: 'native' };
   }
 
@@ -67,27 +67,34 @@
 
   function renderChoose(message = '') {
     stopPolling();
-    const { mode, hint, copy } = payMode();
+    const { mode, hint, steps } = payMode();
     const groups = [['高一选科', state.products.filter(p => p.stage === 'selection')], ['高三志愿', state.products.filter(p => p.stage === 'admission')], ['支付接通测试（仅管理员可见）', state.products.filter(p => p.stage === 'test')]].filter(([, list]) => list.length);
     const consent = sessionStorage.getItem(CONSENT_KEY) === '1';
     const current = state.products.find(p => p.id === state.productId);
     app.innerHTML = `<div class="card">
       ${groups.map(([title, list]) => `<p class="group">${title}</p><div class="opts" role="radiogroup" aria-label="${title}">${list.map(productCard).join('')}</div>`).join('')}
-      ${hint ? `<div class="hint-box">${esc(hint)}${copy ? '<br><button type="button" class="ghost" id="copy">复制本页链接</button>' : ''}</div>` : ''}
-      <label class="agree"><input type="checkbox" id="agree"${consent ? ' checked' : ''}><span>我已阅读并同意<a href="terms.html" target="_blank" rel="noopener">《用户服务协议》</a>：一次性付费、不自动续费；付款后 7 天内未下载完整报告可全额退款。</span></label>
-      <button class="pay" type="button" id="pay"${mode && current ? '' : ' disabled'}>${current ? `微信支付 ¥${esc(yuan(current.priceCents))}` : '暂无可购买的服务'}</button>
+      ${steps && current ? `<button class="pay" type="button" id="copy">复制链接，去微信付款 ¥${esc(yuan(current.priceCents))}</button>
+      <ol class="steps" id="steps" tabindex="-1"><li>点上面的按钮，复制付款链接。</li><li>打开微信，把链接发给“文件传输助手”。</li><li>在微信里点开这个链接，登录同一个账号后付款。</li></ol>` : hint ? `<div class="hint-box">${esc(hint)}</div>` : ''}
+      ${steps ? '' : `<label class="agree"><input type="checkbox" id="agree"${consent ? ' checked' : ''}><span>我已阅读并同意<a href="terms.html" target="_blank" rel="noopener">《用户服务协议》</a>：一次性付费、不自动续费；付款后 7 天内未下载完整报告可全额退款。</span></label>
+      <button class="pay" type="button" id="pay"${mode && current ? '' : ' disabled'}>${current ? `微信支付 ¥${esc(yuan(current.priceCents))}` : '暂无可购买的服务'}</button>`}
       <p class="msg" id="msg" role="status" aria-live="polite">${esc(message)}</p>
       <p class="note">价格以本页为准，付款由微信支付完成，网站不保存你的支付信息。</p>
       <div class="row"><a href="redeem.html?stage=${current?.stage === 'admission' ? 'admission' : 'selection'}${next ? '&next=' + encodeURIComponent(next) : ''}">我有兑换码</a><a href="${esc(next || 'account.html')}">返回</a></div>
     </div>`;
     app.querySelectorAll('input[name="product"]').forEach(input => input.addEventListener('change', () => { state.productId = input.value; history.replaceState(null, '', selfUrl(state.productId)); renderChoose(); }));
-    app.querySelector('#agree').addEventListener('change', event => sessionStorage.setItem(CONSENT_KEY, event.target.checked ? '1' : '0'));
+    app.querySelector('#agree')?.addEventListener('change', event => sessionStorage.setItem(CONSENT_KEY, event.target.checked ? '1' : '0'));
     app.querySelector('#copy')?.addEventListener('click', async () => {
       const link = new URL(selfUrl(state.productId), location.href).href;
-      try { await navigator.clipboard.writeText(link); app.querySelector('#msg').textContent = '链接已复制，发到微信里打开即可付款。'; }
-      catch { app.querySelector('#msg').textContent = '复制没有成功，请手动复制地址栏里的链接。'; }
+      try {
+        await navigator.clipboard.writeText(link);
+        app.querySelector('#copy').textContent = '链接已复制，请打开微信';
+        app.querySelector('#steps').classList.add('on');
+      } catch {
+        const box = document.createElement('input'); box.readOnly = true; box.value = link; box.className = 'link';
+        app.querySelector('#msg').replaceChildren('没能自动复制，请长按复制下面的链接：', box); box.select();
+      }
     });
-    app.querySelector('#pay').addEventListener('click', () => startPay(mode));
+    app.querySelector('#pay')?.addEventListener('click', () => startPay(mode));
   }
 
   async function startPay(mode, auto = false) {
@@ -190,7 +197,7 @@
       <p class="group">付款成功</p>
       <h2>已开通「${esc(ent?.productName || product?.name || '所购服务')}」</h2>
       <p class="muted">${ent?.endsAt ? '服务期到 ' + esc(day(ent.endsAt)) + '。' : ''}在“我的账号”里可以随时查看。</p>
-      <a class="cta" href="${esc(next || 'account.html#entitlements')}">${next ? '回到报告，下载完整版 →' : '去我的账号 →'}</a>
+      <a class="cta" href="${esc(next || 'account.html#entitlements')}">${next ? inWeChat && next.startsWith('report-view') ? '查看完整报告 →' : '回到报告，下载完整版 →' : '去我的账号 →'}</a>
     </div>`;
   }
 

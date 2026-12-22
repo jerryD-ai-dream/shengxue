@@ -14,11 +14,11 @@ const PRODUCT_NAMES = {
 // 模型按约定输出 high/medium/low，家长看到的应是中文。
 const PRIORITY_LABELS = { high: '优先做', medium: '接着做', low: '有空再做' };
 
-export function reportFileName(report) {
+export function reportFileName(report, extension = 'html') {
   const product = PRODUCT_NAMES[report?.derived?.productId] || '规划资料';
   // 文件名里只保留安全字符，避免不同系统解压/保存时出现乱码或非法字符。
   const safe = String(product).replace(/[\\/:*?"<>|\s]/g, '');
-  return `升学有据-${safe}-${String(report?.id || 'report').slice(0, 8)}.html`;
+  return `升学有据-${safe}-${String(report?.id || 'report').slice(0, 8)}.${extension}`;
 }
 
 // 家长看到的应该是「2026-11-15 11:00」，不是带 T/Z 的 ISO 串。
@@ -249,7 +249,7 @@ function analysisSupportHtml(a) {
   return html;
 }
 
-export function buildReportHtml(report, { generatedAt = new Date().toISOString() } = {}) {
+export function buildReportHtml(report, { generatedAt = new Date().toISOString(), pdf = false } = {}) {
   const content = report?.report || {};
   const productName = PRODUCT_NAMES[report?.derived?.productId] || '规划资料';
   const findings = Array.isArray(content.findings) ? content.findings : [];
@@ -295,6 +295,6 @@ ${sources ? '<h2>家庭自述和原始依据</h2><ul>' + sources + '</ul>' : ''}
 ${content.disclaimer ? `<p class="disclaimer">${esc(content.disclaimer)}</p>` : ''}
 <footer>报告编号 ${esc(report?.id || '')} · 省份 ${esc(report?.provinceCode || '')} · 事实快照 ${esc(report?.factSnapshotVersion || '')} · 导出时间 ${esc(formatTime(generatedAt))}<br>
 肥城峰歌数创软件开发商行（个体工商户）· 统一社会信用代码 92370983MABW1T8B16<br>
-本文件为离线副本，双击即可打开；如需 PDF，可在浏览器中用「打印 → 另存为 PDF」生成。</footer>
+${pdf ? '本文件为离线副本。' : '本文件为离线副本，双击即可打开；如需 PDF，可在浏览器中用「打印 → 另存为 PDF」生成。'}</footer>
 </main></body></html>`;
 }

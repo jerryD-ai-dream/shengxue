@@ -128,6 +128,15 @@ async function main() {
   check(html.startsWith('<!doctype html>') || html.startsWith('<!DOCTYPE html>'), '是完整 HTML 文档', `${(html.length / 1024).toFixed(1)} KB`);
   check(html.includes('<style>') && !/<link[^>]+stylesheet/i.test(html), '样式内联、无外部依赖');
   check(html.includes('演示报告'), '报告正文已渲染');
+  // PDF：登录后换取临时链接；链接本身不需要登录（微信会转到手机浏览器里下载）。
+  res = await call(`/api/reports/${reportId}/pdf-link`, { method: 'POST' });
+  body = await res.json().catch(() => ({}));
+  check(res.ok && /^\/api\/report-files\//.test(body.url || ''), '拿到 PDF 临时下载链接', `${res.status}`);
+  res = await fetch(BASE + body.url);
+  const pdf = Buffer.from(await res.arrayBuffer());
+  check(res.ok && res.headers.get('content-type') === 'application/pdf' && pdf.subarray(0, 5).toString() === '%PDF-', '不登录也能凭链接下载 PDF', `${(pdf.length / 1024).toFixed(0)} KB`);
+  res = await fetch(BASE + body.url.slice(0, -2) + 'xx');
+  check(res.status === 410, '改动过的链接不能下载', `${res.status}`);
 
   /* 8. 幂等：重复回调不重复开通 */
   console.log('\n\x1b[1m[8] 幂等性\x1b[0m');

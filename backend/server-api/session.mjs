@@ -30,6 +30,23 @@ export async function verifySession(token, secret, now = Date.now()) {
   } catch { return null; }
 }
 
+// 报告 PDF 的临时下载链接：微信会把下载转到手机自带浏览器，那里没有登录状态，所以链接本身带签名，10 分钟后失效。
+// v 写成 'pdf'，不会被 verifySession 当成登录凭证，登录凭证也不能当下载链接用。
+export async function createPdfLink({ userId, reportId }, secret, now = Date.now(), ttlSeconds = 600) {
+  if (!secret || secret.length < 32) throw new Error('SESSION_SIGNING_SECRET must be at least 32 characters');
+  const payload = b64url(JSON.stringify({ v: 'pdf', uid: userId, rid: reportId, exp: Math.floor(now / 1000) + ttlSeconds }));
+  return `${payload}.${await hmac(secret, payload)}`;
+}
+export async function verifyPdfLink(token, secret, now = Date.now()) {
+  if (!token || !secret) return null;
+  const [payload, signature, ...extra] = token.split('.');
+  if (!payload || !signature || extra.length || !constantTimeEqual(await hmac(secret, payload), signature)) return null;
+  try {
+    const value = JSON.parse(fromB64url(payload));
+    return value?.v === 'pdf' && typeof value.uid === 'string' && typeof value.rid === 'string' && Number.isInteger(value.exp) && value.exp > Math.floor(now / 1000) ? value : null;
+  } catch { return null; }
+}
+
 export const sessionCookie = (token, secure = true) => `gaokao_session=${token}; HttpOnly; ${secure ? 'Secure; ' : ''}SameSite=Lax; Path=/; Max-Age=${60 * 60 * 24 * 14}`;
 // 备案期间站点只有 HTTP：浏览器会拒绝 http 页面设置带 Secure 的 cookie，退出登录就会静默失效。
 // 所以清除时与下发时一样，按当前协议决定是否带 Secure。

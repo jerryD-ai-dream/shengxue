@@ -1,7 +1,7 @@
 import { ReportInputError, generateReviewedReport, validateEvidenceRequest } from './ai-report.mjs';
 import { buildServerEvidencePack, sanitizeFamilyProfile } from './evidence-repository.mjs';
 import { admissionOpen, admissionMode, ADMISSION_PROVINCES } from './admission-analysis.mjs';
-import { clearSessionCookie, readCookie, verifySession } from './session.mjs';
+import { clearSessionCookie, createPdfLink, readCookie, verifyPdfLink, verifySession } from './session.mjs';
 import { createSession, sessionCookie } from './session.mjs';
 import { hasDownloadAccess, listOwnedReports, previewReport, readOwnedReport, reportStage, requireDownloadAccess, requireStageEntitlement, saveReport } from './report-access.mjs';
 import { buildReportHtml, reportFileName } from './report-export.mjs';
@@ -54,6 +54,11 @@ const publicMessage = (error, fallback) => {
   if (error instanceof ReportInputError) return error.message;
   console.error('[api-error]', error);
   return fallback;
+};
+// PDF 由部署环境提供（deploy/report-pdf.mjs，在单独线程里生成）。缓存键不含导出时间，内容没变就不重算。
+const reportPdf = (env, report) => {
+  if (typeof env.RENDER_REPORT_PDF !== 'function') throw new Error('RENDER_REPORT_PDF 未配置');
+  return env.RENDER_REPORT_PDF(report.id + JSON.stringify(report.report), buildReportHtml(report, { pdf: true }), { title: reportFileName(report, 'pdf').replace(/\.pdf$/, ''), footerText: `升学有据 · 报告编号 ${report.id.slice(0, 8)}` });
 };
 const sameOrigin = (request, url) => request.headers.get('origin') === url.origin;
 
@@ -280,6 +285,42 @@ export default {
         const fileName=reportFileName(report);
         return new Response(buildReportHtml(report),{headers:{'content-type':'text/html; charset=utf-8','content-disposition':`attachment; filename="report-${report.id}.html"; filename*=UTF-8''${encodeURIComponent(fileName)}`,'cache-control':'no-store'}});
       }catch(error){return json({error:error.code||'DOWNLOAD_FAILED',message:error instanceof ReportInputError?error.message:'资料下载暂不可用。'},error.code==='AUTH_REQUIRED'?401:error.code==='ENTITLEMENT_REQUIRED'?403:422);}
+    }
+    // 下载 PDF 第一步：检查权限、生成好 PDF、记一次下载，返回 10 分钟内有效的链接。
+    if (request.method === 'POST' && /^\/api\/reports\/[^/]+\/pdf-link$/.test(url.pathname)) {
+      if (!sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);
+      if (ipRateLimited(request, 'pdf-link', 30, 10 * 60 * 1000)) return json({ error: 'PDF_RATE_LIMITED', message: '下载过于频繁，请 10 分钟后再试。' }, 429);
+      try {
+        const userId = await userFromSession(request, env);
+        const report = await readOwnedReport(env.DB, userId, url.pathname.split('/')[3]);
+        await requireDownloadAccess(env.DB, userId, reportStage(report), report.provinceCode);
+        await reportPdf(env, report);
+        await env.DB.prepare(`INSERT INTO audit_events (id, user_id, event_type, subject_type, subject_id, metadata_json, created_at) VALUES (?, ?, 'report_downloaded', 'report', ?, '{"format":"pdf"}', ?)`)
+          .bind(crypto.randomUUID(), userId, report.id, new Date().toISOString()).run();
+        return json({ ok: true, url: `/api/report-files/${await createPdfLink({ userId, reportId: report.id }, env.SESSION_SIGNING_SECRET)}`, fileName: reportFileName(report, 'pdf') });
+      } catch (error) {
+        if (!(error instanceof ReportInputError)) console.error('[report-pdf]', error);
+        return json({ error: error.code || 'PDF_FAILED', message: error instanceof ReportInputError ? error.message : 'PDF 暂时没有生成成功，请稍后再试。' }, error.code === 'AUTH_REQUIRED' ? 401 : error.code === 'ENTITLEMENT_REQUIRED' ? 403 : error instanceof ReportInputError ? 422 : 503);
+      }
+    }
+    // 第二步：凭链接取文件，不看登录状态（微信会转到没有登录的浏览器里下载）。地址不能以 .pdf 结尾，否则会被 Nginx 当成静态文件。
+    if (['GET', 'HEAD'].includes(request.method) && url.pathname.startsWith('/api/report-files/')) {
+      if (ipRateLimited(request, 'pdf-file', 120, 10 * 60 * 1000)) return new Response('下载过于频繁，请 10 分钟后再试。', { status: 429, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      const link = await verifyPdfLink(url.pathname.slice('/api/report-files/'.length), env.SESSION_SIGNING_SECRET);
+      const notice = (text, status) => new Response(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>升学有据</title><body style="font:17px/1.8 sans-serif;padding:32px 20px;max-width:520px;margin:auto"><p>${text}</p><p><a href="/account.html">去我的账号</a></p></body></html>`, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+      if (!link) return notice('这个下载链接已经过期。请回到报告页，再点一次“下载 PDF”。', 410);
+      try {
+        const report = await readOwnedReport(env.DB, link.uid, link.rid);
+        await requireDownloadAccess(env.DB, link.uid, reportStage(report), report.provinceCode);
+        const file = await reportPdf(env, report);
+        // 苹果手机的微信不能存文件，但能直接打开 PDF，所以用 inline；其他情况都按下载处理。
+        const agent = request.headers.get('user-agent') || '';
+        const inline = /MicroMessenger/i.test(agent) && /iPhone|iPad|iPod|Macintosh/i.test(agent);
+        return new Response(request.method === 'HEAD' ? null : file, { headers: { 'content-type': 'application/pdf', 'content-length': String(file.byteLength), 'content-disposition': `${inline ? 'inline' : 'attachment'}; filename="report-${report.id.slice(0, 8)}.pdf"; filename*=UTF-8''${encodeURIComponent(reportFileName(report, 'pdf'))}`, 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' } });
+      } catch (error) {
+        if (!(error instanceof ReportInputError)) console.error('[report-pdf]', error);
+        return notice(error instanceof ReportInputError ? escapeHtml(error.message) : 'PDF 暂时没有生成成功，请回到报告页再试一次。', error instanceof ReportInputError ? 403 : 503);
+      }
     }
     if((request.method==='GET' && url.pathname==='/api/admin/redemption-codes') || (request.method==='POST' && ['/api/redeem','/api/admin/redemption-codes','/api/admin/redemption-codes/revoke','/api/admin/redemption-codes/send-sms'].includes(url.pathname))){
       if(request.method==='POST' && request.headers.get('origin')!==url.origin)return json({message:'请从本站提交。'},403);
