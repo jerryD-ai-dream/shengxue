@@ -317,5 +317,21 @@
       }
     ],
     "fetchedAt": "2026-12-04"
+  },
+  "BJ": {
+    "notice": "https://www.bjeea.cn/html/gkgz/tzgg/2026/0621/88227.html",
+    "publisher": "北京教育考试院",
+    "published": "2026-10-23",
+    "title": "普通高校本科专业选考科目要求（2027版）",
+    "files": [
+      {
+        "url": "https://www.bjeea.cn/uploads/soft/261021/%E6%99%AE%E9%80%9A%E9%AB%98%E6%A0%A1%E6%9C%AC%E7%A7%91%E4%B8%93%E4%B8%9A%E9%80%89%E8%80%83%E7%A7%91%E7%9B%AE%E8%A6%81%E6%B1%82%EF%BC%882027%E7%89%88%EF%BC%89.pdf",
+        "name": "BJ-2027-requirements.pdf",
+        "bytes": 12411060,
+        "sha256": "70d5da88b69c87234babad00603e064e0edbc11790bf6f3f175f2de06045b056",
+        "magic": "%PDF-1.7"
+      }
+    ],
+    "fetchedAt": "2026-12-23"
   }
 }

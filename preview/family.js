@@ -505,6 +505,11 @@ function showCoverageNote() {
     status.textContent = '四川的选科要求来自上海市教育考试院公布的全国汇总表（写明适用于 2027 年及以后全国各省考生），不是四川本省的清单。表中约 985 所院校，部分在川招生的学校不在表里；查不到时报告会写明，请以学校和四川省教育考试院公布的为准。';
     return;
   }
+  if (code === 'BJ' && coveredProvinces?.has(code)) {
+    // 北京原件只写“2027版”，没有写“2027年及以后”，2028、2029 届只能按现行版本参考。
+    status.textContent = '北京的选科要求来自北京教育考试院公布的“2027版”。原件没有写明 2028 年及以后是否适用，2028、2029 届按现行版本参考，以当年公布的为准。';
+    return;
+  }
   if (!code || !coveredProvinces || coveredProvinces.has(code)) return;
   status.textContent = '这个省份的选科要求还在核对，暂时不能生成报告。可以先填写看看免费整理，或者登记，开通时通知你。';
   $('#access').append(provinceRequestLink(code));

@@ -1,0 +1,28 @@
+{
+ "checkedAt": "2026-12-23T03:14:37.216Z",
+ "summary": {
+  "province": "BJ",
+  "pages": 731,
+  "rowsA": 43816,
+  "rowsB": 43816,
+  "records": 43816,
+  "bothMethodsAgree": 43816,
+  "flagged": 1,
+  "pagesWithLayoutProblems": 0
+ },
+ "pageProblems": [],
+ "leftovers": [
+  {
+   "page": 731,
+   "a": [
+    "注：实际在京招生的院校和专业以2027年公布的招生专业目录为准。"
+   ],
+   "b": "注：实际在京招生的院校和专业以2027年公布的招生专业目录为准。"
+  }
+ ],
+ "issues": {
+  "BJ-2027-p729-20": [
+   "重复行（与 BJ-2027-p729-7 相同）"
+  ]
+ }
+}

@@ -11,7 +11,7 @@
  *
  * 做的事：
  *   1. 补跑数据库迁移；给 --by 账号授予 fact_reviewer（审核台）和 admin（反馈、兑换码）角色
- *   2. 29 省 2027 选科要求（四川、贵州、山西、宁夏、云南、青海用全国汇总表；上海用的是本市公布的同一份表）：导入审核队列 → 迁移沙箱里人工核对过的山东结论 → 机器比对通过的行直接启用
+ *   2. 30 省 2027 选科要求（四川、贵州、山西、宁夏、云南、青海用全国汇总表；上海用的是本市公布的同一份表）：导入审核队列 → 迁移沙箱里人工核对过的山东结论 → 机器比对通过的行直接启用
  *   3. 18 省 2025/2026 历史投档：导入 → 启用
  *   4. 打印每个快照的启用条数，和本地沙箱的结果比对
  *
@@ -67,6 +67,8 @@ const REQUIREMENTS_ALL = [
   { p: 'TJ', checks: ['parsecheck', 'dualcheck'], method: `天津市教育招生考试院官方 Excel 附件，两种独立读取（自写 xlsx 解析器与 .NET）逐格一致；${CROSS23}`, expected: 45092 },
   { p: 'JL', checks: ['dualcheck'], method: `吉林省教育考试院公布、阳光高考平台转载的官方 PDF 附件（考试院网站改版后原公告已不可见）；几何分带与内容流顺序两种读取逐行一致；${CROSS23}`, expected: 47485 },
   { p: 'GS', checks: ['dualcheck'], method: `甘肃省教育考试院官方 PDF 附件（官网拒绝脚本下载，文件取自阳光高考转载件，SHA-256 与官网文件一致）；几何分行与内容流文字规则两种读取逐条一致；${CROSS23}`, expected: 48247 },
+  // 北京：原件只写“2027版”，没有写“及以后”。yearLabel 里注明版本；适用届别的依据见审计报告二之三十。
+  { p: 'BJ', checks: ['dualcheck'], yearLabel: '2027年及以后（北京2027版，以当年公布为准）', method: '北京教育考试院官方 PDF（2027版）用坐标切栏和纯文字规则两种独立方法读取，逐行一致；与河北、山东、天津官方文件和全国汇总表交叉核对，能对上的条目只有 1 条不同（以北京原表为准）', expected: 43815 },
   { p: 'JX', checks: ['dualcheck'], method: `江西省教育考试院官方 PDF 附件；几何分行与内容流分行两种读取逐条一致；${CROSS23}`, expected: 50892 },
 ];
 const REQUIREMENTS = provinces ? REQUIREMENTS_ALL.filter(r => provinces.includes(r.p)) : REQUIREMENTS_ALL;
@@ -159,7 +161,7 @@ if (only !== 'admissions') {
     const label = `${r.p}-2027-requirements`;
     console.log(`\n--- ${label}`);
     run(`${r.p} 导入`, big('deploy/import-requirements.mjs', dbPath, `source-data/requirements_${r.p}_2027_bachelor.json`,
-      '--label', label, '--year-label', '2027年及以后', '--version', VERSION,
+      '--label', label, '--year-label', r.yearLabel || '2027年及以后', '--version', VERSION,
       ...r.checks.flatMap(c => ['--checks', `source-data/${c}-${r.p}-2027.json`]),
       ...(r.reviewPdf ? ['--review-pdf', r.reviewPdf] : [])));
     // 山东：先迁移沙箱里逐页人工核对过的结论，剩下的再机器启用

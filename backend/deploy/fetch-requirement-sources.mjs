@@ -47,6 +47,9 @@ export const SOURCES = {
   // 吉林省教育考试院 2025-04-17 发布；该院网站 2025 年 5 月改版后找不到这条公告，附件只在阳光高考（来源注明吉林省教育考试院）上能取到。
   JL: { notice: 'https://gaokao.chsi.com.cn/gkxx/zc/ss/202504/20250417/2293374009.html', publisher: '吉林省教育考试院（经阳光高考平台发布）', published: '2025-04-17', title: '2027年及以后拟在吉林省招生普通高校专业选考科目要求汇总表（本科）',
     files: [{ url: 'https://t3.chei.com.cn/news/getfile/2293374010-2293374009-4461aeb65456647cf8ae56d96a36168c.pdf', name: 'JL-2027-requirements.pdf' }, { url: 'https://t3.chei.com.cn/news/getfile/2293374012-2293374009-f810cda52bf9fdb44e1e7b1863f70667.pdf', name: 'JL-2027-military.pdf' }] },
+  // 北京：2026-10-23 公布，PDF 只写“2027版”，没有写“2027年及以后”（适用届别的依据见审计报告二之三十）。
+  BJ: { notice: 'https://www.bjeea.cn/html/gkgz/tzgg/2026/0621/88227.html', publisher: '北京教育考试院', published: '2026-10-23', title: '普通高校本科专业选考科目要求（2027版）',
+    files: [{ url: 'https://www.bjeea.cn/uploads/soft/261021/%E6%99%AE%E9%80%9A%E9%AB%98%E6%A0%A1%E6%9C%AC%E7%A7%91%E4%B8%93%E4%B8%9A%E9%80%89%E8%80%83%E7%A7%91%E7%9B%AE%E8%A6%81%E6%B1%82%EF%BC%882027%E7%89%88%EF%BC%89.pdf', name: 'BJ-2027-requirements.pdf' }] },
 };
 
 const sha256 = buf => crypto.createHash('sha256').update(buf).digest('hex');

@@ -426,7 +426,10 @@ export async function buildSelectionAnalysis(db, profile) {
 
   // ---- 交给 AI 的事实与推导 ----
   const facts = [];
-  if (source) facts.push({ id: 'F_DATA_REQ', claim: `${source.publisher}${source.title ? '《' + source.title + '》' : ''}：本报告用其中适用于${profile.examYear || '本'}届的${provinceName}本科专业选考要求 ${judged.length} 条做组合统计（逐条可在原表查到）。`, source: { url: source.url, publisher: source.publisher, locator: '全表统计（按院校、专业逐条判断）', snapshot: source.version, checkedAt: source.checkedAt, status: 'human_verified' } });
+  // 北京原件只写“2027版”，没有写“2027年及以后”（见审计报告二之三十）：2028 届起要说明是按现行版本参考。
+  const versionNote = profile.provinceCode === 'BJ' && profile.examYear > 2027
+    ? `北京教育考试院目前公布的是“2027版”，没有写明是否适用于${profile.examYear}届；这里按现行版本参考，${profile.examYear}届以当年公布的要求为准。` : '';
+  if (source) facts.push({ id: 'F_DATA_REQ', claim: `${source.publisher}${source.title ? '《' + source.title + '》' : ''}：本报告用其中${versionNote ? '' : `适用于${profile.examYear || '本'}届的`}${provinceName}本科专业选考要求 ${judged.length} 条做组合统计（逐条可在原表查到）。${versionNote}`, source: { url: source.url, publisher: source.publisher, locator: '全表统计（按院校、专业逐条判断）', snapshot: source.version, checkedAt: source.checkedAt, status: 'human_verified' } });
   history.forEach((item, index) => {
     const first = item.sources[0];
     if (first) facts.push({ id: `F_DATA_ADM${index + 1}`, claim: `${first.publisher}公布的${provinceName}投档线表中，${item.school}的记录 ${item.groups.reduce((n, g) => n + g.count, 0)} 条（${[...new Set(item.groups.map(g => g.year))].join('、')} 年）。`, source: { url: first.url, publisher: first.publisher, locator: `${first.title}，表中“${item.school}”各行`, snapshot: '', checkedAt: '', status: 'human_verified' } });
@@ -505,6 +508,7 @@ export async function buildSelectionAnalysis(db, profile) {
     derivations.push({ id: 'D_DIFF', statement: `家长和孩子选的方向：${parts.join('；')}。`, basedOn: [...pDirs, ...pTraits] });
   }
   const unknowns = [];
+  if (versionNote) unknowns.push(versionNote);
   if (!hasScores) unknowns.push('没有填写各科年级名次，组合只按专业覆盖排序，没有结合成绩。');
   if (analysis.unknownPrograms) unknowns.push(`${analysis.unknownPrograms} 条选科要求写法特殊，没有参与统计。`);
   if (goals.some(goal => goal.school) && !history.length) unknowns.push(`${provinceName}的历年投档数据还没有入库，或目标院校没有投档记录。`);
