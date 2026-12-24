@@ -15,6 +15,7 @@ import { Readable } from 'node:stream';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createD1 } from './d1-shim.mjs';
 import { createReportPdfRenderer } from './report-pdf.mjs';
+import { createRequirementLookup } from './requirement-lookup.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -50,6 +51,7 @@ const DB_PATH = path.resolve(ROOT, env.DB_PATH || 'data/app.db');
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 env.DB = createD1(DB_PATH);
 env.RENDER_REPORT_PDF = createReportPdfRenderer();
+env.LOOKUP_REQUIREMENTS = createRequirementLookup(DB_PATH);
 
 /* ---------------------------------------------------------------- 沙箱联调扩展点
  * 仅本地联调用：SANDBOX_DEMO_MODULE 指向的模块在启动时合并进 env（可以注入函数型绑定，

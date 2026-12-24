@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="description" content="免费查高一选科要求：按选科组合、按学校、按专业三种查法，每条附官方来源；还有赋分、选科时间等常见问题。">
+  <title>免费查选科要求｜升学有据</title>
+  <link rel="stylesheet" href="family.css?v=20261221d">
+  <link rel="stylesheet" href="xuanke.css?v=20261222">
+  <script defer src="xuanke.js?v=20261222"></script>
+</head>
+<body class="workspace-selection">
+  <header><a class="brand" href="index.html">升学<span>有据</span></a><nav aria-label="页面导航"><a href="index.html">首页</a><a href="family.html?stage=selection">高一报告</a></nav></header>
+  <main>
+    <p class="kicker">免费 · 不用登录</p>
+    <h1>查选科要求</h1>
+    <p class="intro">选哪三门能报哪些专业，想去的学校要求什么，直接查官方公布的要求。</p>
+
+    <form id="lookup" class="lookup">
+      <label>高考报名地<select id="province" required><option value="">请选择</option></select></label>
+      <div class="tabs" role="group" aria-label="查询方式">
+        <button type="button" data-by="combo" aria-pressed="true">按选科组合</button>
+        <button type="button" data-by="school" aria-pressed="false">按学校</button>
+        <button type="button" data-by="major" aria-pressed="false">按专业</button>
+      </div>
+      <div id="keyword-row" hidden><label><span id="keyword-label">学校名称</span><input id="keyword" maxlength="40" autocomplete="off"></label></div>
+      <fieldset id="subjects" hidden>
+        <legend id="subjects-label">选三门</legend>
+        <div class="subject-list" id="subject-list"></div>
+        <p class="hint" id="subject-hint"></p>
+      </fieldset>
+      <button class="primary" type="submit">查询</button>
+      <p class="status" id="status" role="status"></p>
+    </form>
+
+    <section id="result" class="lookup-result" aria-live="polite" hidden></section>
+
+    <section class="faq" id="faq">
+      <h2>选科之前，先弄清这几件事</h2>
+      <details open><summary>选科有哪几种方式？</summary>
+        <p><strong>3+3</strong>：北京、天津、上海、山东、海南从物理、化学、生物、历史、地理、政治里任选三门；浙江多一门技术，七选三。</p>
+        <p><strong>3+1+2</strong>：其他已改革的省份，先在物理和历史里选一门，再从化学、生物、地理、政治里选两门。</p>
+      </details>
+      <details><summary>什么是赋分？为什么要赋分？</summary>
+        <p>每门选考科目的考生不同，试卷难度也不同，原始分不好直接比。赋分是按考生在这一科里的位置，把原始分换算成等级分，再计入高考总分。</p>
+        <p>3+3 省份，三门选考科目都赋分。3+1+2 省份，物理或历史直接用原始分，另外两门赋分。具体怎么换算，每个省自己规定。</p>
+        <p>所以看孩子一科强不强，<strong>看年级名次比看分数更有用</strong>。</p>
+      </details>
+      <details><summary>什么时候定下来？</summary>
+        <p>按教学安排，选科不早于高一年级期末。进了高一就可以先了解，但不用急着定。有的学校会提前摸底，确切时间问学校。</p>
+      </details>
+      <details><summary>“不提科目要求”和“均须选考”是什么意思？</summary>
+        <p><strong>不提科目要求</strong>（有的省写“不限”）：选哪三门都能报。</p>
+        <p><strong>均须选考</strong>：写出来的几门必须全都选了才能报。例如“物理、化学均须选考”，只选物理不选化学，就不能报。</p>
+      </details>
+      <details><summary>能报的专业越多，组合就越好吗？</summary>
+        <p>不一定。能报得多，只说明以后的路没有被关上。孩子学不动、不喜欢，三年会很辛苦。建议按这个顺序想：</p>
+        <ol><li>孩子想了解哪些方向，这个组合会不会关上它们；</li><li>这三门孩子的年级名次怎么样，愿不愿意学；</li><li>学校开不开这个组合，老师和班级怎么安排。</li></ol>
+      </details>
+      <details><summary>要不要跟着国家重点发展的领域选？</summary>
+        <p>可以当作了解的线索。人工智能、集成电路、新能源、生物技术这类领域，对应的专业很多要求物理和化学，用上面的“按专业”就能查到。但领域重要，不等于每个学生都适合，也不等于毕业一定好就业。</p>
+        <p>教育部的阳光选科平台整理了各领域对应的专业：<a href="https://gaokao.chsi.com.cn/xkkm/zt/hydc" target="_blank" rel="noopener">重点领域专业需求 ↗</a></p>
+      </details>
+      <p class="muted">以上依据教育部学生服务与素质发展中心<a href="https://gaokao.chsi.com.cn/xkkm/zt/xkzd" target="_blank" rel="noopener">阳光选科 · 选科指导 ↗</a>整理，用我们自己的话写成。各省细则以本省教育考试院公布的为准。</p>
+    </section>
+
+    <section class="next">
+      <h2>查完了，还拿不定主意？</h2>
+      <p>高一报告会把孩子的名次、兴趣和你们各自的想法放在一起，看哪三门更合适。预览免费。</p>
+      <p><a class="primary" id="to-report" href="family.html?stage=selection">带孩子一起填</a></p>
+    </section>
+  </main>
+  <footer><a href="data-method.html">数据与方法</a> · <a href="services.html">服务说明</a> · 查询结果是选科要求，不是录取预测；填报以当年公布的为准。</footer>
+  <div class="site-beian" style="text-align:center;font-size:13px;line-height:1.8;color:#8a8f99;padding:14px 16px 22px"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:inherit">鲁ICP备2026075340号-1</a></div>
+</body>
+</html>

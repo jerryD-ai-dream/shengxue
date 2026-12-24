@@ -160,6 +160,9 @@ export const appliesTo = (scope, examYear) => !examYear || scope.years.includes(
 // ---------- 读库（按省缓存，快照变了自动重读） ----------
 const rowsOf = async (db, sql, bindings) => { const result = await db.prepare(sql).bind(...bindings).all(); return Array.isArray(result?.results) ? result.results : []; };
 const cache = new Map();
+let cacheMax = 8;
+// 免费查询的线程（deploy/requirement-lookup-worker.mjs）少记几个省，省内存。
+export const setRequirementCacheMax = max => { cacheMax = max; };
 const PUBLISHED = `f.active = 1 AND f.verification_status = 'human_verified' AND s.status = 'published'`;
 
 // 高三报告（admission-analysis.mjs）也用这份选科要求，判断能不能报、专业组里可能有哪些专业。
@@ -184,11 +187,11 @@ export async function loadRequirements(db, provinceCode) {
     const sourceKey = [row.source_publisher, payload?.source?.title || '', payload?.source?.notice || row.source_url].join('|');
     const source = sources.get(sourceKey) || { publisher: row.source_publisher, title: payload?.source?.title || '', url: payload?.source?.notice || row.source_url, version: row.version, checkedAt: row.checked_at, count: 0 };
     source.count++; sources.set(sourceKey, source);
-    return { inst, prog, mask, requirement, gate: gateOf(prog), dir: directionOf(prog), cls: classOf(prog), scope: yearScope(row.source_locator + ' ' + row.claim) };
+    return { inst, prog, mask, requirement, gate: gateOf(prog), dir: directionOf(prog), cls: classOf(prog), scope: yearScope(row.source_locator + ' ' + row.claim), locator: row.source_locator };
   });
   const value = { versions, programs, sources: [...sources.values()].sort((a, b) => b.count - a.count) };
   cache.set(key, value);
-  while (cache.size > 8) cache.delete(cache.keys().next().value);
+  while (cache.size > cacheMax) cache.delete(cache.keys().next().value);
   return value;
 }
 

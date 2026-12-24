@@ -1,3 +1,4 @@
+import { LookupInputError } from './requirement-lookup.mjs';
 import { ReportInputError, generateReviewedReport, validateEvidenceRequest } from './ai-report.mjs';
 import { buildServerEvidencePack, sanitizeFamilyProfile } from './evidence-repository.mjs';
 import { admissionOpen, admissionMode, ADMISSION_PROVINCES } from './admission-analysis.mjs';
@@ -354,6 +355,17 @@ export default {
     if (request.method === 'GET' && url.pathname === '/api/data-coverage') {
       try { return json({ ok: true, coverage: await publicFactCoverage(env.DB, env) }); }
       catch (error) { return json({ error: error.code || 'COVERAGE_UNAVAILABLE', message: publicMessage(error, '数据覆盖状态暂不可用。') }, 503); }
+    }
+    // 免费选科要求查询：不登录、不调用 AI。由部署环境在单独线程里查（deploy/requirement-lookup.mjs）。
+    if (request.method === 'GET' && url.pathname === '/api/requirements') {
+      if (ipRateLimited(request, 'requirements', 120, 10 * 60 * 1000)) return json({ error: 'LOOKUP_RATE_LIMITED', message: '查询太频繁，请 10 分钟后再试。' }, 429);
+      try {
+        const get = key => url.searchParams.get(key) || '';
+        return json({ ok: true, result: await env.LOOKUP_REQUIREMENTS({ province: get('province'), by: get('by'), combo: get('combo'), q: get('q') }) });
+      } catch (error) {
+        if (error instanceof LookupInputError) return json({ error: 'LOOKUP_INPUT', message: error.message }, 422);
+        return json({ error: 'LOOKUP_UNAVAILABLE', message: '查询暂时不可用，请稍后再试。' }, 503);
+      }
     }
     if (request.method === 'POST' && url.pathname === '/api/feedback') {
       if (!sameOrigin(request, url)) return json({ message: '请从本站提交。' }, 403);

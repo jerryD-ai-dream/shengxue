@@ -1,0 +1,28 @@
+.lookup { background: #f0efde; border-left: 4px solid #758665; padding: clamp(18px,4vw,30px); }
+.tabs, .subject-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; }
+.tabs button, .subject-list button, .names button { border: 1px solid #b9b59f; background: #fffefa; color: var(--ink); padding: 8px 16px; border-radius: 24px; min-height: 44px; }
+.tabs [aria-pressed="true"], .subject-list [aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.lookup legend { font-size: 15px; font-weight: 580; margin-bottom: 6px; }
+.lookup .hint { color: var(--muted); font-size: 14px; margin: -8px 0 14px; }
+.lookup-result { background: #fffefa; border-radius: 10px; padding: clamp(18px,4vw,32px); margin-top: 22px; box-shadow: 0 10px 35px #4b411512; }
+.lookup-result .big { font-size: 20px; font-weight: 650; }
+.lookup-result h3 { margin-top: 24px; }
+.lookup-result .note { color: #744d1a; font-size: 14px; margin-top: 10px; }
+.names { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.rows { list-style: none; margin: 10px 0 0; padding: 0; }
+.rows li { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+.rows small { grid-column: 1 / -1; color: var(--muted); overflow-wrap: anywhere; }
+.rows .req { color: var(--muted); font-size: 15px; }
+.yes { color: #2c6b42; font-weight: 600; white-space: nowrap; }
+.no { color: #a5382f; font-weight: 600; white-space: nowrap; }
+.bar { grid-column: 1 / -1; height: 6px; border-radius: 6px; background: #e8e4d6; overflow: hidden; margin-top: 4px; }
+.bar i { display: block; height: 100%; background: #758665; }
+.bar.low i { background: #b5573f; }
+.lookup-result .source { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 12px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.faq, .next { margin-top: 48px; }
+.faq details { border-top: 1px solid var(--line); padding: 12px 0; }
+.faq details p, .faq details ol { margin: 8px 0 0; }
+.faq details ol { padding-left: 22px; }
+.faq summary { min-height: 32px; }
+.faq .muted { border-top: 1px solid var(--line); padding-top: 14px; }
+.next p { margin-top: 10px; }
