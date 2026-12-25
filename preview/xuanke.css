@@ -26,7 +26,8 @@
 .faq summary { min-height: 32px; }
 .faq .muted { border-top: 1px solid var(--line); padding-top: 14px; }
 .next p { margin-top: 10px; }
-.lead-next { margin: -8px 0 20px; }
+.lead-next { margin: -8px 0 24px; line-height: 2.7; }
+.lead-next .primary { padding: 7px 16px; margin-inline: 0 6px; line-height: 1.6; white-space: nowrap; }
 .report-card { background: #f0efde; border-radius: 10px; padding: 16px 18px; margin: 14px 0 18px; }
 .report-card .card-title { font-weight: 650; }
 .report-card .primary { margin-top: 10px; }
