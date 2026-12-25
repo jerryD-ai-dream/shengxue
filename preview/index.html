@@ -6,6 +6,13 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml"><title>升学有据｜高一选科与高三志愿 AI 分析</title>
   <meta name="description" content="先听孩子自己怎么说，再结合各科名次找出值得了解的方向，看选哪三门能保住它们。每条选科要求附官方原文。">
   <link rel="stylesheet" href="home-v2.css?v=20261206">
+  <link rel="stylesheet" href="home-hero.css?v=20261224">
+  <link rel="stylesheet" href="home-balloon.css?v=20261224">
+  <link rel="stylesheet" href="home-flow.css?v=20261224">
+  <script src="home-hero-data.js?v=20261224" defer></script>
+  <script src="home-hero.js?v=20261224" defer></script>
+  <script src="home-balloon.js?v=20261224" defer></script>
+  <script src="home-flow.js?v=20261224" defer></script>
   <script src="homepage.js?v=20261203" defer></script>
 </head>
 <body>
@@ -25,12 +32,20 @@
   </header>
 
   <main>
-    <!-- 首屏：一句狠话 + 一句点破 + 一个按钮。干净、大字，不放价格 -->
-    <section class="hero wrap" aria-labelledby="hero-title">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="clouds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <h1 id="hero-title">先看清孩子，<br>再定<span class="hl">选哪三门</span></h1>
+      <p class="lead">选三门课，看看哪些方向飞得起来，哪些会落地。</p>
+      <a class="cta" href="xuanke.html">带孩子一起填，免费看预览</a>
+      <div class="pick" role="group" aria-label="选三门课"><button type="button" aria-pressed="false">物理</button><button type="button" aria-pressed="false">化学</button><button type="button" aria-pressed="false">生物</button><button type="button" aria-pressed="false">历史</button><button type="button" aria-pressed="false">地理</button><button type="button" aria-pressed="false">政治</button></div>
+      <p class="read"></p>
+      <div class="stage" aria-hidden="true"></div>
+      <p class="fine">按<a href="https://www.bjeea.cn/html/gkgz/tzgg/2026/0621/88227.html" target="_blank" rel="noopener">北京 2027 版官方选科要求</a>计算。能报得多，不等于更适合孩子。<button type="button" class="pause">暂停</button></p>
+    </section>
+
+    <section class="hm-more wrap" aria-label="我们怎么帮你">
       <p class="hero-punch">不替孩子填志愿，帮你们把兴趣、成绩和想法摆在一起看。</p>
       <p class="hero-copy">请孩子自己说说喜欢什么、怕什么、将来看重什么，家长再填几次考试的名次。系统找出值得先去了解的方向，把本省每个选科组合和<strong>官方选科要求</strong>逐条核对，告诉你哪三门能保住这些方向、会关上什么；家长和孩子想得不一样，也会摆出来。</p>
-      <a class="cta" href="family.html?stage=selection">带孩子一起填，免费看预览</a>
       <p class="cta-note">孩子自己填一部分 · 预览免费 · 每条选科要求附官方原文 · <a href="samples/selection-demo.html">先看一份示意报告</a> · <a href="xuanke.html">只想查选科要求？免费查</a></p>
 
       <dl class="stats">
@@ -40,6 +55,46 @@
         <div><dt>0 个</dt><dd>录取概率<br>我们不替你赌</dd></div>
       </dl>
     </section>
+
+    <!-- 怎么工作：左边连线，右边步骤逐格出现 -->
+    <section class="fx" aria-labelledby="steps-title">
+      <div class="wrap">
+        <p class="fx-eye">怎么得出来的</p>
+        <h2 id="steps-title" class="title">从三门课，到一份报告</h2>
+        <p class="subtitle">每一步都有依据，可以回头查</p>
+        <div class="fx-grid">
+          <div class="fx-box fx-net"><h3>点一个方向，看它要哪几门</h3><div class="fx-map"><svg aria-hidden="true"></svg><div class="fx-col is-left"></div><div class="fx-col is-right"></div></div><p class="fx-say"></p><p class="fx-src">按北京教育考试院 2027 版选科要求统计，连线是最常见的要求。</p></div>
+          <div class="fx-box fx-steps"><h3>你家的报告，是这样写出来的</h3><ol class="fx-tree">
+            <li style="--n:0"><div class="fx-two"><div class="fx-card a"><b>孩子自己填</b>喜欢什么、怕什么、看重什么</div><div class="fx-card b"><b>家长来填</b>几次考试的名次，不收身份证</div></div></li>
+            <li style="--n:1"><div class="fx-card c"><b>对照官方选科要求</b>来自考试院原文，附链接和位置，没核过的不进报告</div></li>
+            <li style="--n:2"><div class="fx-card b"><b>找出值得了解的方向</b>哪三门能保住它们，会关上什么</div></li>
+            <li style="--n:3"><div class="fx-two"><div class="fx-card d"><b>AI 写分析</b>每句结论标出依据编号</div><div class="fx-card e"><b>另一个模型再审</b>夸大或没依据，直接拦下</div></div></li>
+            <li style="--n:4"><div class="fx-card f"><b>一份能和孩子一起看的报告</b>预览免费。<a href="samples/selection-demo.html">先看一份示意报告</a></div></li>
+          </ol></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 家庭案例：目前是模拟的。有真实反馈并征得同意后再替换，替换前不能去掉“模拟案例” -->
+    <section class="mq" aria-labelledby="mq-title">
+      <div class="wrap"><p class="fx-eye">家庭案例</p><h2 id="mq-title" class="title">别人家，都卡在哪一步？</h2><p class="subtitle">看看不同的家庭，怎么把一句“不知道”聊清楚</p></div>
+      <div class="mq-view">
+          <div class="mq-row">
+            <article class="mq-card" style="--c:#2f7de1"><header><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="21" fill="var(--c)" opacity=".2"/><circle cx="21" cy="23" r="11" fill="#f8d9b8"/><path fill="#2b3350" d="M9.500 22C8 11 15 8 22 8.500 30 9 34 13 32.500 22c-3-1-5-3-6-6-5 3-11 3-14 1z"/><path d="M17 23v1.500M25 23v1.500M17.500 28q3.500 3 7 0" fill="none" stroke="#1b2742" stroke-width="1.700" stroke-linecap="round"/></svg><h3>差点放弃化学</h3><span class="mq-mock">模拟案例</span><small>高一 · 想学计算机</small></header><p>孩子嫌化学难，想换成地理。一查，选物理、生物、地理，计算机方向只剩 2% 能报。全家决定先去找化学老师聊聊。</p><footer><b>100% → 2%</b><span>用到：查选科要求</span></footer></article>
+            <article class="mq-card" style="--c:#2aa57a"><header><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="21" fill="var(--c)" opacity=".2"/><circle cx="21" cy="23" r="11" fill="#fbe0c4"/><path fill="#7a4a2c" d="M10 20c0-8 5-11.500 11-11.500S32 12 32 20c-7-5-15-5-22 0z"/><circle cx="21" cy="7.500" r="3.500" fill="#7a4a2c"/><path d="M17 23v1.500M25 23v1.500M17.500 28q3.500 3 7 0" fill="none" stroke="#1b2742" stroke-width="1.700" stroke-linecap="round"/></svg><h3>问什么都说不知道</h3><span class="mq-mock">模拟案例</span><small>高一 · 还没有方向</small></header><p>报告里有一部分请孩子自己填。填完才发现，孩子喜欢动手做实验，最怕大段背书。</p><footer><b>孩子自己填</b><span>用到：高一报告</span></footer></article>
+            <article class="mq-card" style="--c:#e0566f"><header><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="21" fill="var(--c)" opacity=".2"/><circle cx="21" cy="23" r="11" fill="#f2c9a1"/><path fill="#5a3b2e" d="M9 31C6 13 13 8 21 8s15 5 12 23h-3.500c2-7 1-11-1.500-14-6 3-12 2-14 0-3 3-3.500 7-1.500 14z"/><path d="M17 23v1.500M25 23v1.500M17.500 28q3.500 3 7 0" fill="none" stroke="#1b2742" stroke-width="1.700" stroke-linecap="round"/></svg><h3>家长想稳定，孩子想做设计</h3><span class="mq-mock">模拟案例</span><small>高一 · 想法不一样</small></header><p>报告把两边填的内容放在一起对照，哪里一样、哪里不一样，一眼能看到。先从一样的地方聊起。</p><footer><b>两边想法对照</b><span>用到：高一报告</span></footer></article>
+            <article class="mq-card" style="--c:#c79a1c"><header><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="21" fill="var(--c)" opacity=".2"/><circle cx="21" cy="23" r="11" fill="#fbe0c4"/><path fill="#7a4a2c" d="M10 20c0-8 5-11.500 11-11.500S32 12 32 20c-7-5-15-5-22 0z"/><circle cx="21" cy="7.500" r="3.500" fill="#7a4a2c"/><path d="M17 23v1.500M25 23v1.500M17.500 28q3.500 3 7 0" fill="none" stroke="#1b2742" stroke-width="1.700" stroke-linecap="round"/></svg><h3>两边说法对不上</h3><span class="mq-mock">模拟案例</span><small>高一 · 听了太多建议</small></header><p>亲戚一个说法，网上一个说法。点开出处，直接看考试院的原文，不用再猜谁对。</p><footer><b>附官方原文</b><span>用到：查选科要求</span></footer></article>
+          </div>
+          <div class="mq-row back">
+            <article class="mq-card" style="--c:#d9822b"><header><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="21" fill="var(--c)" opacity=".2"/><circle cx="21" cy="23" r="11" fill="#f2c9a1"/><path fill="#5a3b2e" d="M9 31C6 13 13 8 21 8s15 5 12 23h-3.500c2-7 1-11-1.500-14-6 3-12 2-14 0-3 3-3.500 7-1.500 14z"/><path d="M17 23v1.500M25 23v1.500M17.500 28q3.500 3 7 0" fill="none" stroke="#1b2742" stroke-width="1.700" stroke-linecap="round"/></svg><h3>就是喜欢历史</h3><span class="mq-mock">模拟案例</span><small>高一 · 想当老师</small></header><p>一直担心不选物理就没路了。查完才知道，选历史、地理、政治，教育和体育方向还有 90% 能报。</p><footer><b>还有 90% 能报</b><span>用到：查选科要求</span></footer></article>
+            <article class="mq-card" style="--c:#8a5bd6"><header><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="21" fill="var(--c)" opacity=".2"/><circle cx="21" cy="23" r="11" fill="#f8d9b8"/><path fill="#2b3350" d="M9.500 22C8 11 15 8 22 8.500 30 9 34 13 32.500 22c-3-1-5-3-6-6-5 3-11 3-14 1z"/><path d="M17 23v1.500M25 23v1.500M17.500 28q3.500 3 7 0" fill="none" stroke="#1b2742" stroke-width="1.700" stroke-linecap="round"/></svg><h3>想学法律，又不想丢掉理工科</h3><span class="mq-mock">模拟案例</span><small>高一 · 两边都想要</small></header><p>把生物换成政治：法学方向从 54% 变成 94%，计算机方向还是几乎都能报。</p><footer><b>54% → 94%</b><span>用到：查选科要求</span></footer></article>
+            <article class="mq-card" style="--c:#1d9aa6"><header><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="21" fill="var(--c)" opacity=".2"/><circle cx="21" cy="23" r="11" fill="#f8d9b8"/><path fill="#2b3350" d="M9.500 22C8 11 15 8 22 8.500 30 9 34 13 32.500 22c-3-1-5-3-6-6-5 3-11 3-14 1z"/><path d="M17 23v1.500M25 23v1.500M17.500 28q3.500 3 7 0" fill="none" stroke="#1b2742" stroke-width="1.700" stroke-linecap="round"/></svg><h3>想学医，生物要不要选？</h3><span class="mq-mock">模拟案例</span><small>高一 · 目标明确</small></header><p>物理、化学、生物都选，临床和口腔方向全部能报。不选生物，还能报 86%。差多少，心里有数了。</p><footer><b>100% 和 86%</b><span>用到：查选科要求</span></footer></article>
+            <article class="mq-card" style="--c:#4f6bd8"><header><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="21" fill="var(--c)" opacity=".2"/><circle cx="21" cy="23" r="11" fill="#f2c9a1"/><path fill="#5a3b2e" d="M9 31C6 13 13 8 21 8s15 5 12 23h-3.500c2-7 1-11-1.500-14-6 3-12 2-14 0-3 3-3.500 7-1.500 14z"/><path d="M17 23v1.500M25 23v1.500M17.500 28q3.500 3 7 0" fill="none" stroke="#1b2742" stroke-width="1.700" stroke-linecap="round"/></svg><h3>名次忽上忽下</h3><span class="mq-mock">模拟案例</span><small>高一 · 不知道看哪次</small></header><p>把几次考试的年级名次都填进去，哪几科稳、哪几科起伏大，比只看一次分数清楚。</p><footer><b>看名次，不只看分数</b><span>用到：高一报告</span></footer></article>
+          </div>
+      </div>
+      <p class="mq-note">以上是模拟案例，不是真实客户。数字来自北京教育考试院 2027 版选科要求。<button type="button">暂停滚动</button></p>
+    </section>
+
 
     <!-- 对比表：常见做法 vs 升学有据 -->
     <section class="band" aria-labelledby="diff-title">
@@ -109,18 +164,6 @@
           <p class="case-note">高三志愿报告目前凭内测码使用。<a class="text-link" href="explore.html?type=beta#beta-feedback">登记内测，开放时通知我 →</a></p>
         </div>
       </div>
-    </section>
-
-    <!-- 怎么工作：四步 -->
-    <section class="steps-section wrap" aria-labelledby="steps-title">
-      <h2 id="steps-title" class="title">这份报告是怎么写出来的？</h2>
-      <p class="subtitle">四步，每一步都留痕，可以回头查</p>
-      <ol class="steps">
-        <li><span class="num">01</span><div><h3>说说孩子的情况</h3><p>成绩起伏、喜欢什么、介意什么、家里愿意支持到哪一步。不收集身份证和考生号。</p></div></li>
-        <li><span class="num">02</span><div><h3>只用核对过的官方事实</h3><p>每条规则都来自考试院和高校原文，并和原文逐条比对过，报告里附原文链接和页码，随时可以对照。没核过的，一律不进报告。</p></div></li>
-        <li><span class="num">03</span><div><h3>AI 对照你家的条件写分析</h3><p>比较两条路各要取舍什么，给出这周就能做的事。每句结论都要标出依据编号。</p></div></li>
-        <li><span class="num">04</span><div><h3>另一个模型再审一遍</h3><p>检查有没有越过依据、有没有夸大、有没有承诺录取。审不过，报告直接拦下，不给你看。</p></div></li>
-      </ol>
     </section>
 
     <!-- 饭桌问题：代替“用户评价”，内容真实可用 -->
