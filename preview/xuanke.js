@@ -48,11 +48,12 @@ function comboText() {
   return ORDER.filter(item => chosen.includes(item)).join('+');
 }
 const mark = ok => (ok === null ? null : el('span', ok ? '能报' : '不能报', ok ? 'yes' : 'no'));
+const reportHref = () => 'family.html?stage=selection' + ($('province').value ? '&province=' + $('province').value : '');
 const comboName = combo => combo.replaceAll('+', '、');
 
 function drawCombo(box, r) {
   box.append(el('p', `${comboName(r.combo)}：${r.total.toLocaleString()} 条本科专业要求里，能报 ${r.eligible.toLocaleString()} 条（${(r.eligible / r.total * 100).toFixed(1)}%）`, 'big'));
-  box.append(el('p', '同一个专业在不同学校各算一条。', 'muted'));
+  box.append(el('p', '同一个专业在不同学校各算一条。', 'muted'), reportCard());
   box.append(el('h3', '各个方向能报多少（受影响最大的在前）'));
   const list = el('ul', undefined, 'rows');
   for (const item of r.directions) {
@@ -62,6 +63,13 @@ function drawCombo(box, r) {
     list.append(li);
   }
   box.append(list);
+}
+// 放在结果第一行下面：结果可能有几百行，放在最后家长看不到。
+function reportCard() {
+  const card = el('div', undefined, 'report-card'), link = el('a', '带孩子一起填', 'primary');
+  link.href = reportHref();
+  card.append(el('p', '查完还拿不定主意？', 'card-title'), el('p', '这里只说能不能报。孩子适不适合，还要看名次、兴趣和你们各自的想法。填一份高一报告，预览免费。'), link);
+  return card;
 }
 function drawRows(box, r, showSchool) {
   const list = el('ul', undefined, 'rows');
@@ -88,7 +96,7 @@ function draw(r) {
   } else if (!r.total) box.append(el('p', '没有找到这个专业。', 'big'), el('p', '换个写法试试，例如只写“计算机”。有的学校按大类招生，专业名会写成“计算机类”。'));
   else {
     const title = r.by === 'school' ? r.school : `名称里有“${$('keyword').value.trim()}”的专业`;
-    box.append(el('p', `${title}：${r.total.toLocaleString()} 条${r.combo ? `，选${comboName(r.combo)}能报 ${r.eligible.toLocaleString()} 条` : ''}`, 'big'));
+    box.append(el('p', `${title}：${r.total.toLocaleString()} 条${r.combo ? `，选${comboName(r.combo)}能报 ${r.eligible.toLocaleString()} 条` : ''}`, 'big'), reportCard());
     if (r.similar?.length) box.append(el('p', '名称相近的学校：', 'muted'), nameButtons(r.similar));
     if (r.groups) {
       box.append(el('h3', '各种要求各有多少条'));
@@ -129,8 +137,7 @@ for (const button of document.querySelectorAll('[data-by]')) button.addEventList
 $('lookup').addEventListener('submit', event => { event.preventDefault(); search(); });
 $('province').addEventListener('change', () => {
   $('result').hidden = true; say(''); drawSubjects();
-  const code = $('province').value;
-  $('to-report').href = 'family.html?stage=selection' + (code ? '&province=' + code : '');
+  for (const link of document.querySelectorAll('[data-report]')) link.href = reportHref();
 });
 const wanted = new URLSearchParams(location.search).get('province');
 for (const [code, name] of Object.entries(PROVINCES)) $('province').append(new Option(name, code));
